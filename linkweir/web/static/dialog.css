@@ -1,0 +1,14 @@
+dialog {width:min(650px,calc(100% - 28px));max-height:88vh;padding:0;border:1px solid var(--line);border-radius:11px;color:var(--ink);box-shadow:0 24px 80px #172d2855}
+dialog::backdrop {background:#132c24a6}
+.dialog-head,.dialog-actions,.record-row {display:flex;justify-content:space-between;gap:9px;align-items:center}
+.dialog-head {border-bottom:1px solid var(--line);padding:15px 18px}
+.dialog-body {padding:16px 18px}
+.dialog-body p {margin:6px 0;color:var(--muted)}
+.dialog-body .error {color:#963a2c}
+.dialog-body label {display:block;font-weight:700}
+textarea {width:100%;resize:vertical;padding:11px;border-radius:7px;border:1px solid #b7c7bd;background:#f2f7ee;color:var(--ink);font:13px/1.5 ui-monospace,monospace}
+.dialog-actions {justify-content:end}
+.record-row {padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.record-row span {flex:1;min-width:80px}
+.record-row a {white-space:nowrap}
+#archive-result {overflow-wrap:anywhere;color:var(--green)}

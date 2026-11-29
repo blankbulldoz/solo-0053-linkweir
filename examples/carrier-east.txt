@@ -1,0 +1,7 @@
+鹭峡切换交接 B · 接入台抄录（虚构）
+方向写作「收端 <- 发端」。此单“线名”是本台别名。
+北-1 北坪 <- 东堤，CIR 0.090 Gbps，时延 6 ms，口 shared-port
+返汇 东堤 <- 北坪，CIR 100 Mbps，时延 10 ms，口 shared-port
+南支 小湾 <- 苇汊，CIR 135 Mbps，时延 4 ms，管道 south-bank
+南支 苇汊 <- 小湾，峰值 135 Mbps，CIR 95 Mbps，时延 4 ms，管道 south-bank
+峡闸收 北坪方向待接续确认，标称峰值 80 Mbps，CIR 空白。

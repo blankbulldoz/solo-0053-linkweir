@@ -1,0 +1,439 @@
+{
+  "project_name": "Linkweir",
+  "project_shape": "fullstack",
+  "description": "骨干网流量工程维护预演服务。网络规划人员在交互式 Web 工作台提交离线有向拓扑与需求，选择检修窗口，依据逐分钟容量占用和时延约束决定是否放行，并封存可复算证据。",
+  "modules": [
+    {
+      "id": "http",
+      "name": "请求及 API 浏览入口",
+      "paths": [
+        "linkweir/web/endpoints.py",
+        "linkweir/web/server.py",
+        "linkweir/web/httpio.py"
+      ],
+      "responsibility": "请求及 API 浏览入口",
+      "owned_facts": "HTTP 路由与失败状态",
+      "consumers": [
+        "application",
+        "screen"
+      ]
+    },
+    {
+      "id": "screen",
+      "name": "检修工作台",
+      "paths": [
+        "linkweir/web/index.html",
+        "linkweir/web/static/main.js",
+        "linkweir/web/static/topology.js",
+        "linkweir/web/static/timeline.js",
+        "linkweir/web/static/readout.js",
+        "linkweir/web/static/library.js"
+      ],
+      "responsibility": "检修工作台",
+      "owned_facts": "用户当前时段、路线对照及导入交互",
+      "consumers": [
+        "http"
+      ]
+    },
+    {
+      "id": "application",
+      "name": "变更用例调度",
+      "paths": [
+        "linkweir/application.py"
+      ],
+      "responsibility": "变更用例调度",
+      "owned_facts": "通过已保存拓扑解析本次工作请求",
+      "consumers": [
+        "http"
+      ]
+    },
+    {
+      "id": "topology",
+      "name": "网络拓扑与业务约束",
+      "paths": [
+        "linkweir/domain/snapshot.py",
+        "linkweir/domain/sites.py",
+        "linkweir/domain/spans.py",
+        "linkweir/domain/demand.py",
+        "linkweir/domain/revisions.py",
+        "linkweir/engine/topology.py"
+      ],
+      "responsibility": "网络拓扑与业务约束",
+      "owned_facts": "站点身份、边方向、业务等级、风险映射和代际差异",
+      "consumers": [
+        "application",
+        "window",
+        "routing",
+        "evaluation"
+      ]
+    },
+    {
+      "id": "window",
+      "name": "观察时间轴和作业语义",
+      "paths": [
+        "linkweir/domain/interval.py",
+        "linkweir/domain/plan.py",
+        "linkweir/domain/maintenance.py",
+        "linkweir/domain/bindings.py",
+        "linkweir/engine/clock.py"
+      ],
+      "responsibility": "观察时间轴和作业语义",
+      "owned_facts": "作业、固定线路及事件边界",
+      "consumers": [
+        "application",
+        "evaluation",
+        "routing"
+      ]
+    },
+    {
+      "id": "routing",
+      "name": "逐段容量与路径核算",
+      "paths": [
+        "linkweir/engine/replay.py",
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py",
+        "linkweir/engine/capacity.py"
+      ],
+      "responsibility": "逐段容量与路径核算",
+      "owned_facts": "逐路径可达、时延及承载、全段线路余量",
+      "consumers": [
+        "evaluation"
+      ]
+    },
+    {
+      "id": "evaluation",
+      "name": "方案对照及影响计算",
+      "paths": [
+        "linkweir/engine/simulation.py",
+        "linkweir/engine/delta.py",
+        "linkweir/engine/metrics.py",
+        "linkweir/engine/risks.py"
+      ],
+      "responsibility": "方案对照及影响计算",
+      "owned_facts": "两次重放对照、时段影响、风险关联与总量",
+      "consumers": [
+        "application",
+        "archive",
+        "screen"
+      ]
+    },
+    {
+      "id": "archive",
+      "name": "内容寻址及复算证据",
+      "paths": [
+        "linkweir/vault/folder.py",
+        "linkweir/vault/canonical.py",
+        "linkweir/vault/records.py",
+        "linkweir/vault/recheck.py"
+      ],
+      "responsibility": "内容寻址及复算证据",
+      "owned_facts": "原子证据发布、摘要和独立复算契约",
+      "consumers": [
+        "application",
+        "http"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "import",
+      "name": "导入有向拓扑及需求",
+      "entry": "POST /api/topologies",
+      "success": "有效拓扑内容寻址并可读回",
+      "failure": "重复实体或非法外部引用拒绝整份输入",
+      "verification": "python3 -m linkweir --check=import",
+      "steps": [
+        "解析站点、线路与需求",
+        "将拓扑规范化并存储"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "topology",
+        "archive"
+      ]
+    },
+    {
+      "id": "inventory",
+      "name": "浏览拓扑版本与线路清单",
+      "entry": "GET /api/topologies/<id>",
+      "success": "保存过的站点、边和需求完全可读",
+      "failure": "未知拓扑摘要无法访问",
+      "verification": "python3 -m linkweir --check=inventory",
+      "steps": [
+        "枚举当前库拓扑 ID",
+        "核对原始身份并读归一化拓扑"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "archive"
+      ]
+    },
+    {
+      "id": "maintenance",
+      "name": "登记维护草案并核对影响区间",
+      "entry": "POST /api/draft",
+      "success": "作业排序、观察期和固定路段通过检查",
+      "failure": "观察期外及未知线路拒绝",
+      "verification": "python3 -m linkweir --check=maintenance",
+      "steps": [
+        "获取持久化拓扑",
+        "检查作业范围和固定路径引用"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "archive",
+        "window"
+      ]
+    },
+    {
+      "id": "sweep",
+      "name": "按边界重放负载与维护限额",
+      "entry": "POST /api/rehearse",
+      "success": "限额关闭、剩余带宽与承载票一致",
+      "failure": "一段时期内业务容量无法满足时给阻断",
+      "verification": "python3 -m linkweir --check=sweep",
+      "steps": [
+        "解析草案和拓扑",
+        "逐段执行优先顺序与容量预留"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "topology",
+        "window",
+        "routing",
+        "evaluation",
+        "archive"
+      ]
+    },
+    {
+      "id": "route",
+      "name": "核对需求逐跳占用和固定路径",
+      "entry": "POST /api/rehearse",
+      "success": "固定路径的阻断候选准确定位限额边",
+      "failure": "方向、时延、容量依次形成不同限制",
+      "verification": "python3 -m linkweir --check=route",
+      "steps": [
+        "解析路径各段",
+        "核对时延及剩余容量并生成票据"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "window",
+        "topology",
+        "routing",
+        "evaluation",
+        "archive"
+      ]
+    },
+    {
+      "id": "compare",
+      "name": "比较同一拓扑下维护前后",
+      "entry": "POST /api/rehearse",
+      "success": "维护前后保留同业务的路线或阻断差异",
+      "failure": "有恢复和恶化或明确数量为零",
+      "verification": "python3 -m linkweir --check=compare",
+      "steps": [
+        "保持两侧事件边界一致",
+        "同时求两侧状态和变化"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "window",
+        "routing",
+        "evaluation",
+        "archive"
+      ]
+    },
+    {
+      "id": "impact",
+      "name": "按物理共同风险组核对候选线路",
+      "entry": "POST /api/rehearse",
+      "success": "风险组区分候选线路、可用线路和经过需求",
+      "failure": "相同端点的并行链路可能同时受影响",
+      "verification": "python3 -m linkweir --check=impact",
+      "steps": [
+        "构造物理风险组到有向边映射",
+        "由当段票据关联实际负载"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "topology",
+        "routing",
+        "evaluation",
+        "archive"
+      ]
+    },
+    {
+      "id": "timeline",
+      "name": "检查每段承载与阻断累计分钟",
+      "entry": "POST /api/rehearse",
+      "success": "每段首尾相接，汇总保留 27 需求分钟阻断",
+      "failure": "相邻与重叠事件不能重复记时",
+      "verification": "python3 -m linkweir --check=timeline",
+      "steps": [
+        "拼接事件时轴",
+        "累计受影响的需求分钟"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "window",
+        "routing",
+        "evaluation",
+        "archive"
+      ]
+    },
+    {
+      "id": "seal",
+      "name": "封存拓扑、草案与完整推导",
+      "entry": "POST /api/archive",
+      "success": "重复封存只生成一条可读档案",
+      "failure": "同一证据只能得到一个身份",
+      "verification": "python3 -m linkweir --check=seal",
+      "steps": [
+        "在拓扑和草案上重放",
+        "生成摘要后完整发布"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "window",
+        "routing",
+        "evaluation",
+        "archive"
+      ]
+    },
+    {
+      "id": "evidence",
+      "name": "打开或下载完整的可移交归档",
+      "entry": "GET /api/archive/<id>/download",
+      "success": "下载内容与正本读回一致",
+      "failure": "不存在的归档不得被代替",
+      "verification": "python3 -m linkweir --check=evidence",
+      "steps": [
+        "读取按内容寻址的档案",
+        "核对摘要后设置下载响应"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "archive"
+      ]
+    },
+    {
+      "id": "verify",
+      "name": "独立重算已归档的影响",
+      "entry": "GET /api/archive/<id>/verify",
+      "success": "归档可不依赖原拓扑文件独立复算",
+      "failure": "无效摘要与跨规约证据给出明确错误",
+      "verification": "python3 -m linkweir --check=verify",
+      "steps": [
+        "校验内容摘要与规约",
+        "按档案内原输入执行当前规约并比对摘要"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "archive",
+        "topology",
+        "window",
+        "routing",
+        "evaluation"
+      ]
+    },
+    {
+      "id": "revision",
+      "name": "核对两份拓扑版本的身份变化",
+      "entry": "GET /api/revisions/<left>/<right>",
+      "success": "同名端点改变标记为 replaced",
+      "failure": "同名链路改变端点显示为替换",
+      "verification": "python3 -m linkweir --check=revision",
+      "steps": [
+        "按摘要独立打开两个版本",
+        "对照稳定对象 ID 和端点"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "archive",
+        "topology"
+      ]
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "snapshot_consistency",
+      "policy_rules",
+      "time_semantics",
+      "capacity",
+      "ranking_reorder",
+      "versioning_audit",
+      "idempotency",
+      "export_freeze",
+      "error_propagation",
+      "lineage",
+      "recovery_rollback",
+      "concurrency",
+      "state_machine"
+    ],
+    "mechanism_evidence": {
+      "snapshot_consistency": [
+        "import",
+        "compare"
+      ],
+      "policy_rules": [
+        "route",
+        "maintenance"
+      ],
+      "time_semantics": [
+        "timeline",
+        "maintenance"
+      ],
+      "capacity": [
+        "sweep",
+        "route"
+      ],
+      "ranking_reorder": [
+        "route"
+      ],
+      "versioning_audit": [
+        "revision",
+        "verify"
+      ],
+      "idempotency": [
+        "seal",
+        "import"
+      ],
+      "export_freeze": [
+        "seal",
+        "evidence"
+      ],
+      "error_propagation": [
+        "import",
+        "maintenance",
+        "verify"
+      ],
+      "lineage": [
+        "impact",
+        "revision"
+      ],
+      "recovery_rollback": [
+        "verify"
+      ],
+      "concurrency": [
+        "seal"
+      ],
+      "state_machine": [
+        "timeline",
+        "compare"
+      ]
+    }
+  }
+}

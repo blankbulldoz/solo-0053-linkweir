@@ -1,0 +1,290 @@
+{
+  "snapshot": {
+    "version": 1,
+    "name": "鹭峡骨干环",
+    "sites": [
+      {
+        "id": "ferry",
+        "name": "渡口",
+        "x": 8,
+        "y": 49
+      },
+      {
+        "id": "north",
+        "name": "北坪",
+        "x": 29,
+        "y": 22
+      },
+      {
+        "id": "marsh",
+        "name": "苇汊",
+        "x": 29,
+        "y": 77
+      },
+      {
+        "id": "spire",
+        "name": "石脊",
+        "x": 53,
+        "y": 22
+      },
+      {
+        "id": "inlet",
+        "name": "小湾",
+        "x": 53,
+        "y": 77
+      },
+      {
+        "id": "east",
+        "name": "东堤",
+        "x": 75,
+        "y": 49
+      },
+      {
+        "id": "isle",
+        "name": "外汊",
+        "x": 93,
+        "y": 49
+      },
+      {
+        "id": "lock",
+        "name": "峡闸",
+        "x": 75,
+        "y": 21
+      }
+    ],
+    "spans": [
+      {
+        "id": "fn-a",
+        "source": "ferry",
+        "target": "north",
+        "capacity": 160,
+        "delay": 3,
+        "risks": [
+          "west-duct"
+        ]
+      },
+      {
+        "id": "fn-b",
+        "source": "ferry",
+        "target": "north",
+        "capacity": 70,
+        "delay": 4,
+        "risks": [
+          "west-duct"
+        ]
+      },
+      {
+        "id": "fm",
+        "source": "ferry",
+        "target": "marsh",
+        "capacity": 140,
+        "delay": 5,
+        "risks": [
+          "south-bank"
+        ]
+      },
+      {
+        "id": "ns",
+        "source": "north",
+        "target": "spire",
+        "capacity": 150,
+        "delay": 4,
+        "risks": [
+          "ridge"
+        ]
+      },
+      {
+        "id": "ne",
+        "source": "north",
+        "target": "east",
+        "capacity": 100,
+        "delay": 10,
+        "risks": [
+          "ridge",
+          "shared-port"
+        ]
+      },
+      {
+        "id": "mi",
+        "source": "marsh",
+        "target": "inlet",
+        "capacity": 135,
+        "delay": 4,
+        "risks": [
+          "south-bank"
+        ]
+      },
+      {
+        "id": "se",
+        "source": "spire",
+        "target": "east",
+        "capacity": 155,
+        "delay": 4,
+        "risks": [
+          "backbone"
+        ]
+      },
+      {
+        "id": "ie",
+        "source": "inlet",
+        "target": "east",
+        "capacity": 110,
+        "delay": 5,
+        "risks": [
+          "backbone"
+        ]
+      },
+      {
+        "id": "ei",
+        "source": "east",
+        "target": "isle",
+        "capacity": 175,
+        "delay": 3,
+        "risks": [
+          "coast"
+        ]
+      },
+      {
+        "id": "sl",
+        "source": "spire",
+        "target": "lock",
+        "capacity": 95,
+        "delay": 3,
+        "risks": [
+          "ridge"
+        ]
+      },
+      {
+        "id": "li",
+        "source": "lock",
+        "target": "isle",
+        "capacity": 90,
+        "delay": 6,
+        "risks": [
+          "coast"
+        ]
+      },
+      {
+        "id": "en",
+        "source": "east",
+        "target": "north",
+        "capacity": 90,
+        "delay": 6,
+        "risks": [
+          "shared-port"
+        ]
+      },
+      {
+        "id": "me",
+        "source": "marsh",
+        "target": "east",
+        "capacity": 70,
+        "delay": 8,
+        "risks": [
+          "marsh-spur"
+        ]
+      },
+      {
+        "id": "im",
+        "source": "inlet",
+        "target": "marsh",
+        "capacity": 95,
+        "delay": 4,
+        "risks": [
+          "south-bank"
+        ]
+      }
+    ],
+    "demands": [
+      {
+        "id": "gold-pulse",
+        "name": "核心同步",
+        "source": "ferry",
+        "target": "isle",
+        "tier": "gold",
+        "rate": 75,
+        "limit": 18,
+        "start": 0,
+        "end": 100
+      },
+      {
+        "id": "silver-relay",
+        "name": "区域中继",
+        "source": "north",
+        "target": "isle",
+        "tier": "silver",
+        "rate": 60,
+        "limit": 18,
+        "start": 15,
+        "end": 95
+      },
+      {
+        "id": "bulk-mirror",
+        "name": "异地镜像",
+        "source": "ferry",
+        "target": "east",
+        "tier": "bulk",
+        "rate": 55,
+        "limit": 20,
+        "start": 0,
+        "end": 120
+      },
+      {
+        "id": "east-return",
+        "name": "回程采样",
+        "source": "east",
+        "target": "north",
+        "tier": "silver",
+        "rate": 45,
+        "limit": 9,
+        "start": 34,
+        "end": 104
+      },
+      {
+        "id": "shore-sync",
+        "name": "沿岸同步",
+        "source": "marsh",
+        "target": "isle",
+        "tier": "bulk",
+        "rate": 30,
+        "limit": 16,
+        "start": 50,
+        "end": 112
+      }
+    ]
+  },
+  "plan": {
+    "name": "11号纤芯切换",
+    "window": {
+      "start": 0,
+      "end": 120
+    },
+    "orders": [
+      {
+        "id": "wo-west",
+        "name": "北向纤芯切换",
+        "span": "fn-a",
+        "start": 25,
+        "end": 65,
+        "cap": 40
+      },
+      {
+        "id": "wo-spire",
+        "name": "石脊端口维护",
+        "span": "se",
+        "start": 42,
+        "end": 78,
+        "cap": 0
+      },
+      {
+        "id": "wo-coast",
+        "name": "沿岸限流",
+        "span": "ei",
+        "start": 58,
+        "end": 85,
+        "cap": 102
+      }
+    ],
+    "bindings": []
+  }
+}

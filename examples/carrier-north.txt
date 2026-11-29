@@ -1,0 +1,7 @@
+鹭峡切换交接 A · 供应侧线路表（虚构）
+本表箭头的左侧是发端；CIR 不是突发速率。
+北-1 渡口→北坪 0.160 Gbps CIR / 3 ms / 管道 west-duct
+北-2 渡口→北坪 70 Mbps CIR / 4 ms / 管道 west-duct
+分汇 北坪→东堤 100 Mbps CIR / 10 ms / 口 shared-port
+返汇 东堤→北坪 90 Mbps CIR / 6 ms / 口 shared-port
+疑项 北坪—峡闸 80 Mbps，方向待签；当前不批准承载。

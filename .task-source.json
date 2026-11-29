@@ -1,0 +1,5222 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "基础设施",
+  "project_subdirection": "网络相关",
+  "supported_task_types": [
+    "功能开发",
+    "功能优化",
+    "代码重构",
+    "依赖升级与迁移",
+    "质量保障",
+    "项目维护",
+    "技术讨论",
+    "问题排查与诊断",
+    "部署运维",
+    "泛Agent需求"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "约束路由、风险组和档案可以支撑真正新增的网络规划能力",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py",
+        "linkweir/engine/topology.py",
+        "linkweir/engine/risks.py",
+        "linkweir/vault/records.py",
+        "linkweir/web/endpoints.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "既有的选路、逐段调整和差异视图有可观察行为和兼容约束",
+      "source_anchors": [
+        "linkweir/domain/demand.py",
+        "linkweir/engine/replay.py",
+        "linkweir/engine/simulation.py",
+        "linkweir/engine/delta.py",
+        "linkweir/engine/metrics.py",
+        "linkweir/engine/clock.py"
+      ]
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "重放、时间轴与档案解析碰到可重排的职责边界，历史输入可用复算核对",
+      "source_anchors": [
+        "linkweir/engine/clock.py",
+        "linkweir/domain/interval.py",
+        "linkweir/vault/folder.py",
+        "linkweir/application.py",
+        "linkweir/vault/recheck.py",
+        "linkweir/engine/simulation.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "supported",
+      "reason": "当前文件持久化与分钟输入规约有可复算历史；Python 标准库 sqlite3 可提供迁移目标",
+      "source_anchors": [
+        "linkweir/domain/plan.py",
+        "linkweir/domain/maintenance.py",
+        "linkweir/vault/folder.py",
+        "linkweir/application.py",
+        "linkweir/vault/records.py",
+        "linkweir/web/endpoints.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "逐跳和归档都有可独立比较的契约及可构造失败输入",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py",
+        "linkweir/engine/topology.py",
+        "linkweir/vault/records.py",
+        "linkweir/application.py"
+      ]
+    },
+    "项目维护": {
+      "status": "supported",
+      "reason": "足够具体的状态分类、交接和规约需要案例式值班材料",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/route.py",
+        "linkweir/vault/recheck.py",
+        "linkweir/engine/simulation.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "容量争用、并行路径风险及时间边界都有可复核设计决策",
+      "source_anchors": [
+        "linkweir/domain/demand.py",
+        "linkweir/engine/replay.py",
+        "linkweir/engine/simulation.py",
+        "linkweir/engine/delta.py",
+        "linkweir/engine/topology.py",
+        "linkweir/engine/risks.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "对照记录包含候选、限制与时段，可用输入派生多个症状相似的因果样本",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py",
+        "linkweir/engine/delta.py",
+        "linkweir/web/static/main.js"
+      ]
+    },
+    "部署运维": {
+      "status": "supported",
+      "reason": "HTTP 实例、内容库和完整档案提供真实的切换与恢复路径",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/vault/folder.py",
+        "linkweir/application.py",
+        "linkweir/web/endpoints.py",
+        "linkweir/vault/recheck.py",
+        "linkweir/engine/simulation.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "supported",
+      "reason": "现场可用差异档案交接，也可从两份带方向和容量分歧的本地原始表整理拓扑输入",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/engine/topology.py",
+        "linkweir/application.py",
+        "linkweir/engine/risks.py",
+        "linkweir/engine/metrics.py",
+        "linkweir/engine/clock.py",
+        "linkweir/vault/records.py",
+        "linkweir/web/endpoints.py",
+        "examples/carrier-north.txt",
+        "examples/carrier-east.txt"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "基线工作流核对通过，未确认可复现的已知契约违例。"
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "minimum_active_prompts": {
+      "功能开发": 20,
+      "功能优化": 20,
+      "代码重构": 2,
+      "依赖升级与迁移": 2,
+      "质量保障": 2,
+      "项目维护": 2,
+      "技术讨论": 2,
+      "问题排查与诊断": 2,
+      "部署运维": 2,
+      "泛Agent需求": 2
+    },
+    "minimum_anchors": {
+      "功能开发": 25,
+      "功能优化": 25,
+      "代码重构": 15,
+      "依赖升级与迁移": 15,
+      "质量保障": 15,
+      "项目维护": 15,
+      "技术讨论": 15,
+      "问题排查与诊断": 15,
+      "部署运维": 15,
+      "泛Agent需求": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "site",
+      "label": "站点",
+      "relations": [
+        "span.source",
+        "span.target"
+      ],
+      "invariants": [
+        "ID 独立，同站不可为自身线路目的"
+      ]
+    },
+    {
+      "id": "span",
+      "label": "单向线路",
+      "relations": [
+        "site.id",
+        "risk-group.members"
+      ],
+      "invariants": [
+        "按 ID 独立容量，方向不可隐式逆转"
+      ]
+    },
+    {
+      "id": "demand",
+      "label": "计划承载需求",
+      "relations": [
+        "site.id",
+        "window"
+      ],
+      "invariants": [
+        "单源单宿，等级决定申请时机"
+      ]
+    },
+    {
+      "id": "window",
+      "label": "观察窗口",
+      "relations": [
+        "maintenance.window",
+        "span.capacity"
+      ],
+      "invariants": [
+        "最小单位为分钟并严格半开"
+      ]
+    },
+    {
+      "id": "maintenance",
+      "label": "检修限额",
+      "relations": [
+        "span.id",
+        "window"
+      ],
+      "invariants": [
+        "同链路同时限速取最小值"
+      ]
+    },
+    {
+      "id": "binding",
+      "label": "固定路径",
+      "relations": [
+        "demand.id",
+        "span.id"
+      ],
+      "invariants": [
+        "链接连续无回环，恰到目的站"
+      ]
+    },
+    {
+      "id": "slice",
+      "label": "重放时间段",
+      "relations": [
+        "window",
+        "demand",
+        "maintenance"
+      ],
+      "invariants": [
+        "在相邻事件间保持输入语义不变"
+      ]
+    },
+    {
+      "id": "ticket",
+      "label": "承载票",
+      "relations": [
+        "demand.id",
+        "slice",
+        "span.id"
+      ],
+      "invariants": [
+        "核算时每跳满足带宽及总时延"
+      ]
+    },
+    {
+      "id": "risk-group",
+      "label": "物理风险组",
+      "relations": [
+        "span.id",
+        "ticket"
+      ],
+      "invariants": [
+        "物理成员、可用边与实际经过需求分开"
+      ]
+    },
+    {
+      "id": "archive",
+      "label": "独立归档",
+      "relations": [
+        "window",
+        "ticket",
+        "topology-id"
+      ],
+      "invariants": [
+        "完整自带原输入及结果，读回据摘要校验"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "demand",
+      "states": [
+        "待生效",
+        "有效",
+        "结束"
+      ],
+      "transitions": [
+        "待生效->有效",
+        "有效->结束"
+      ],
+      "invariants": [
+        "到区间终点不参与该段分配"
+      ]
+    },
+    {
+      "subject": "span",
+      "states": [
+        "开放",
+        "限速",
+        "关闭"
+      ],
+      "transitions": [
+        "开放->限速",
+        "开放->关闭",
+        "限速->关闭",
+        "关闭->限速",
+        "限速->开放",
+        "关闭->开放"
+      ],
+      "invariants": [
+        "状态由所有生效检修的最低限额决定"
+      ]
+    },
+    {
+      "subject": "ticket",
+      "states": [
+        "待分配",
+        "已承载",
+        "阻断"
+      ],
+      "transitions": [
+        "待分配->已承载",
+        "待分配->阻断"
+      ],
+      "invariants": [
+        "阻断无消耗，承载对整条路径统一扣减"
+      ]
+    },
+    {
+      "subject": "maintenance",
+      "states": [
+        "待核验",
+        "有效草案",
+        "被拒绝"
+      ],
+      "transitions": [
+        "待核验->有效草案",
+        "待核验->被拒绝"
+      ],
+      "invariants": [
+        "拒绝的作业不进入计算"
+      ]
+    },
+    {
+      "subject": "archive",
+      "states": [
+        "待封存",
+        "已封存",
+        "复算通过",
+        "验签失败"
+      ],
+      "transitions": [
+        "待封存->已封存",
+        "已封存->复算通过",
+        "已封存->验签失败"
+      ],
+      "invariants": [
+        "复算和校验不改写归档文件"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "内容寻址及复算证据",
+      "occupied_by": [
+        "idempotent",
+        "atomic",
+        "portable",
+        "integrity",
+        "semantics"
+      ],
+      "available": true
+    },
+    {
+      "family": "网络拓扑与业务约束",
+      "occupied_by": [
+        "normalization",
+        "references",
+        "parallel",
+        "versions"
+      ],
+      "available": true
+    },
+    {
+      "family": "观察时间轴和作业语义",
+      "occupied_by": [
+        "clip",
+        "interval",
+        "precedence"
+      ],
+      "available": true
+    },
+    {
+      "family": "逐段容量与路径核算",
+      "occupied_by": [
+        "admission",
+        "feasible",
+        "ties",
+        "direction",
+        "latency",
+        "sharp",
+        "unreachable",
+        "usage"
+      ],
+      "available": true
+    },
+    {
+      "family": "方案对照及影响计算",
+      "occupied_by": [
+        "paired",
+        "lost",
+        "physical",
+        "minutes",
+        "peaks"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "normalization",
+      "anchor": "多次导入返回同一个摘要",
+      "entry": "read_snapshot",
+      "distinct_outcome": "按来源合议身份",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "references",
+      "anchor": "HTTP 400 且既有拓扑列表不变",
+      "entry": "read_spans",
+      "distinct_outcome": "跨网络输入映射",
+      "mechanism": "error_propagation"
+    },
+    {
+      "id": "parallel",
+      "anchor": "fn-a 与 fn-b 可显示为两条边",
+      "entry": "read_spans",
+      "distinct_outcome": "物理冗余方案",
+      "mechanism": "resource_lifecycle"
+    },
+    {
+      "id": "versions",
+      "anchor": "差异 JSON 输出 replaced 或 modified",
+      "entry": "compare_snapshots",
+      "distinct_outcome": "跨版本互通",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "clip",
+      "anchor": "有效草案保留作业，越界请求 400",
+      "entry": "read_plan",
+      "distinct_outcome": "窗口推荐",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "interval",
+      "anchor": "JSON 切片首尾相接",
+      "entry": "slices",
+      "distinct_outcome": "临界时刻与跨周期分析",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "precedence",
+      "anchor": "关闭高于限速，限速高于物理容量",
+      "entry": "Capacity",
+      "distinct_outcome": "维护额度与撤回解释",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "admission",
+      "anchor": "后入需求只见剩余余量",
+      "entry": "demand_order",
+      "distinct_outcome": "带业务等级的整体规划",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "feasible",
+      "anchor": "改用时延预算内的替代线路或给出失败",
+      "entry": "issue",
+      "distinct_outcome": "多段路径约束",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "ties",
+      "anchor": "等成本平行边可复查选中的 ID",
+      "entry": "shortest",
+      "distinct_outcome": "备选路线规划",
+      "mechanism": "ranking_reorder"
+    },
+    {
+      "id": "direction",
+      "anchor": "结构不合法则输入被拒绝",
+      "entry": "read_bindings",
+      "distinct_outcome": "需要经指定交接站的路由",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "latency",
+      "anchor": "阻断类型 fixed_latency 与固定候选",
+      "entry": "issue",
+      "distinct_outcome": "探针观测校准",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "sharp",
+      "anchor": "阻断票上保留限额线路并重放后入需求",
+      "entry": "issue",
+      "distinct_outcome": "备用容量计算",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "unreachable",
+      "anchor": "提供无路、时延、容量的阻断状态",
+      "entry": "issue",
+      "distinct_outcome": "场景划分",
+      "mechanism": "error_propagation"
+    },
+    {
+      "id": "usage",
+      "anchor": "每段线路占用与路径票可独立核对",
+      "entry": "rows",
+      "distinct_outcome": "分片承载需求",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "paired",
+      "anchor": "可见同需求同分钟的两条路线",
+      "entry": "simulate",
+      "distinct_outcome": "受控政策对照",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "lost",
+      "anchor": "逐项显示 lost 或 restored、rerouted",
+      "entry": "ticket_changes",
+      "distinct_outcome": "恢复路径证据",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "physical",
+      "anchor": "组内同一活动需求只计一次",
+      "entry": "Topology",
+      "distinct_outcome": "多风险组联合估计",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "minutes",
+      "anchor": "默认方案可查 27 个阻断需求分钟",
+      "entry": "summarize",
+      "distinct_outcome": "预算内影响区间规划",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "peaks",
+      "anchor": "peak_used 可追至一个实际持续时片",
+      "entry": "summarize",
+      "distinct_outcome": "增容计算",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "idempotent",
+      "anchor": "出现一个可读记录文件",
+      "entry": "create",
+      "distinct_outcome": "两地证据合议",
+      "mechanism": "idempotency"
+    },
+    {
+      "id": "atomic",
+      "anchor": "同内容成功，冲突内容不覆盖",
+      "entry": "write",
+      "distinct_outcome": "并行归档交接",
+      "mechanism": "concurrency"
+    },
+    {
+      "id": "portable",
+      "anchor": "原拓扑移除后仍可读取和复算",
+      "entry": "create",
+      "distinct_outcome": "隔离独立校验",
+      "mechanism": "export_freeze"
+    },
+    {
+      "id": "integrity",
+      "anchor": "被修改的证据返回 409",
+      "entry": "checked",
+      "distinct_outcome": "交接证明链",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "semantics",
+      "anchor": "可将内容损坏与规约不支持分开",
+      "entry": "recheck",
+      "distinct_outcome": "可解释替代规约",
+      "mechanism": "recovery_rollback"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "import",
+      "description": "输入顺序变化保留内容身份，而真实重复引用使整份导入无效",
+      "observable_failure": "重复实体或非法外部引用拒绝整份输入"
+    },
+    {
+      "workflow_id": "inventory",
+      "description": "已有存档可从摘要定位，而未知摘要不能当成默认版本",
+      "observable_failure": "未知拓扑摘要无法访问"
+    },
+    {
+      "workflow_id": "maintenance",
+      "description": "时间窗是全局边界，但不同作业按自身半开区间生效",
+      "observable_failure": "观察期外及未知线路拒绝"
+    },
+    {
+      "workflow_id": "sweep",
+      "description": "作业限额和业务先后都消耗同一可承载空间",
+      "observable_failure": "一段时期内业务容量无法满足时给阻断"
+    },
+    {
+      "workflow_id": "route",
+      "description": "固定路径结构合法不代表时延或占用可行",
+      "observable_failure": "方向、时延、容量依次形成不同限制"
+    },
+    {
+      "workflow_id": "compare",
+      "description": "前后路由需共用一套时轴才能解释同需求改道",
+      "observable_failure": "有恢复和恶化或明确数量为零"
+    },
+    {
+      "workflow_id": "impact",
+      "description": "多条并行线路共享物理组，但当段可用成员和实际业务各不相同",
+      "observable_failure": "相同端点的并行链路可能同时受影响"
+    },
+    {
+      "workflow_id": "timeline",
+      "description": "同一分钟可有多条需求，累计需求分钟需与计时区间区分",
+      "observable_failure": "相邻与重叠事件不能重复记时"
+    },
+    {
+      "workflow_id": "seal",
+      "description": "完整归档先计算结果，结果内容相同又需重复操作只保留一份",
+      "observable_failure": "同一证据只能得到一个身份"
+    },
+    {
+      "workflow_id": "evidence",
+      "description": "当前拓扑与历史结果各自独立，读回不可使用当前拓扑补缺",
+      "observable_failure": "不存在的归档不得被代替"
+    },
+    {
+      "workflow_id": "verify",
+      "description": "能读取摘要不代表可由相同规约重现",
+      "observable_failure": "无效摘要与跨规约证据给出明确错误"
+    },
+    {
+      "workflow_id": "revision",
+      "description": "同一个人可读 ID 携带不同端点时变化属于替换",
+      "observable_failure": "同名链路改变端点显示为替换"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "功能开发-normalization",
+      "task_type": "功能开发",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "有向拓扑",
+      "state": "输入列表重排",
+      "invariant": "按领域 ID 规范化身份",
+      "observable": "多次导入返回同一个摘要",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "linkweir/domain/snapshot.py",
+        "linkweir/vault/canonical.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/snapshot.py",
+          "linkweir/vault/canonical.py"
+        ],
+        "functions": [
+          "read_snapshot",
+          "digest"
+        ]
+      },
+      "extension_seam_id": "normalization"
+    },
+    {
+      "id": "功能开发-references",
+      "task_type": "功能开发",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "线路站点引用",
+      "state": "输入引用生效前",
+      "invariant": "非法站点使整份拓扑输入失效",
+      "observable": "HTTP 400 且既有拓扑列表不变",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "read_spans",
+          "import_snapshot"
+        ]
+      },
+      "extension_seam_id": "references"
+    },
+    {
+      "id": "功能开发-parallel",
+      "task_type": "功能开发",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "平行有向线路",
+      "state": "同端点独立链路",
+      "invariant": "链路按 ID 各自持有方向、容量和时延",
+      "observable": "fn-a 与 fn-b 可显示为两条边",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/engine/topology.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/engine/topology.py"
+        ],
+        "functions": [
+          "read_spans",
+          "Topology"
+        ]
+      },
+      "extension_seam_id": "parallel"
+    },
+    {
+      "id": "功能开发-versions",
+      "task_type": "功能开发",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "版本中的线路",
+      "state": "同名线路端点变化",
+      "invariant": "端点变化是新身份，属性变化是修改",
+      "observable": "差异 JSON 输出 replaced 或 modified",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/domain/revisions.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/revisions.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "compare_snapshots",
+          "revisions"
+        ]
+      },
+      "extension_seam_id": "versions"
+    },
+    {
+      "id": "功能开发-clip",
+      "task_type": "功能开发",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "半开检修区间",
+      "state": "编辑后尚未重放",
+      "invariant": "作业必须位于观察时间内且起点早于终点",
+      "observable": "有效草案保留作业，越界请求 400",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/domain/plan.py",
+        "linkweir/domain/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/plan.py",
+          "linkweir/domain/maintenance.py"
+        ],
+        "functions": [
+          "read_plan",
+          "read_orders"
+        ]
+      },
+      "extension_seam_id": "clip"
+    },
+    {
+      "id": "功能开发-interval",
+      "task_type": "功能开发",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "承载时间段",
+      "state": "需求与作业边界交错",
+      "invariant": "同一分钟只属于一个切片",
+      "observable": "JSON 切片首尾相接",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/engine/clock.py",
+        "linkweir/domain/interval.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/clock.py",
+          "linkweir/domain/interval.py"
+        ],
+        "functions": [
+          "slices",
+          "active"
+        ]
+      },
+      "extension_seam_id": "interval"
+    },
+    {
+      "id": "功能开发-precedence",
+      "task_type": "功能开发",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "链路限额",
+      "state": "多个作业同链路生效",
+      "invariant": "实际限额取最小值并列出全部生效作业",
+      "observable": "关闭高于限速，限速高于物理容量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "Capacity",
+          "run_slice"
+        ]
+      },
+      "extension_seam_id": "precedence"
+    },
+    {
+      "id": "功能开发-admission",
+      "task_type": "功能开发",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "有序需求分派",
+      "state": "多个等级抢占同一线路",
+      "invariant": "高等级优先，同级 ID 稳定",
+      "observable": "后入需求只见剩余余量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/domain/demand.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/demand.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "demand_order",
+          "run_slice"
+        ]
+      },
+      "extension_seam_id": "admission"
+    },
+    {
+      "id": "功能开发-feasible",
+      "task_type": "功能开发",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "自动承载候选",
+      "state": "快速线路余量不足",
+      "invariant": "路径上每条边都有容量，全路径满足时延",
+      "observable": "改用时延预算内的替代线路或给出失败",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/route.py"
+        ],
+        "functions": [
+          "issue",
+          "shortest"
+        ]
+      },
+      "extension_seam_id": "feasible"
+    },
+    {
+      "id": "功能开发-ties",
+      "task_type": "功能开发",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "同成本候选",
+      "state": "时延相同、跳数或线路序列不同",
+      "invariant": "同一输入下严格按稳定顺序返回",
+      "observable": "等成本平行边可复查选中的 ID",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "linkweir/engine/route.py",
+        "linkweir/engine/topology.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/route.py",
+          "linkweir/engine/topology.py"
+        ],
+        "functions": [
+          "shortest",
+          "Topology"
+        ]
+      },
+      "extension_seam_id": "ties"
+    },
+    {
+      "id": "功能开发-direction",
+      "task_type": "功能开发",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定路径",
+      "state": "用户提交非连续连接",
+      "invariant": "接续按有向边进行且不得回环",
+      "observable": "结构不合法则输入被拒绝",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/domain/bindings.py",
+        "linkweir/domain/plan.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/bindings.py",
+          "linkweir/domain/plan.py"
+        ],
+        "functions": [
+          "read_bindings",
+          "read_plan"
+        ]
+      },
+      "extension_seam_id": "direction"
+    },
+    {
+      "id": "功能开发-latency",
+      "task_type": "功能开发",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路时延",
+      "state": "各段可用但总时延不符",
+      "invariant": "固定路径结构合法也要核对总时延",
+      "observable": "阻断类型 fixed_latency 与固定候选",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/domain/bindings.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/domain/bindings.py"
+        ],
+        "functions": [
+          "issue",
+          "read_bindings"
+        ]
+      },
+      "extension_seam_id": "latency"
+    },
+    {
+      "id": "功能开发-sharp",
+      "task_type": "功能开发",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路余量",
+      "state": "固定线受重叠限额",
+      "invariant": "固定路径失效不消耗容量，也不自动改道",
+      "observable": "阻断票上保留限额线路并重放后入需求",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/capacity.py"
+        ],
+        "functions": [
+          "issue",
+          "consume"
+        ]
+      },
+      "extension_seam_id": "sharp"
+    },
+    {
+      "id": "功能开发-unreachable",
+      "task_type": "功能开发",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "可达性证据",
+      "state": "所有可转发路径被切断",
+      "invariant": "只把零可用拓扑视为不可达，其他限制分类",
+      "observable": "提供无路、时延、容量的阻断状态",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/route.py"
+        ],
+        "functions": [
+          "issue",
+          "shortest"
+        ]
+      },
+      "extension_seam_id": "unreachable"
+    },
+    {
+      "id": "功能开发-usage",
+      "task_type": "功能开发",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "线路实时余量",
+      "state": "时片内新需求先后获准",
+      "invariant": "总占用不超过当前限额",
+      "observable": "每段线路占用与路径票可独立核对",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "rows",
+          "run_slice"
+        ]
+      },
+      "extension_seam_id": "usage"
+    },
+    {
+      "id": "功能开发-paired",
+      "task_type": "功能开发",
+      "capability_family": "方案对照及影响计算",
+      "subject": "前后试算",
+      "state": "对比同一观察时段",
+      "invariant": "前后共享需求集合和拓扑，基线忽略作业及固定路径",
+      "observable": "可见同需求同分钟的两条路线",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "linkweir/engine/simulation.py",
+        "linkweir/engine/delta.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/simulation.py",
+          "linkweir/engine/delta.py"
+        ],
+        "functions": [
+          "simulate",
+          "ticket_changes"
+        ]
+      },
+      "extension_seam_id": "paired"
+    },
+    {
+      "id": "功能开发-lost",
+      "task_type": "功能开发",
+      "capability_family": "方案对照及影响计算",
+      "subject": "需求影响差异",
+      "state": "切换导致获准或阻断变化",
+      "invariant": "阻断变化与线路改道分别记录",
+      "observable": "逐项显示 lost 或 restored、rerouted",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "linkweir/engine/delta.py",
+        "linkweir/web/static/main.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/delta.py",
+          "linkweir/web/static/main.js"
+        ],
+        "functions": [
+          "ticket_changes",
+          "draw"
+        ]
+      },
+      "extension_seam_id": "lost"
+    },
+    {
+      "id": "功能开发-physical",
+      "task_type": "功能开发",
+      "capability_family": "方案对照及影响计算",
+      "subject": "物理风险组",
+      "state": "同一需求经过一个风险组的多条边",
+      "invariant": "物理成员、可用线路和经过的业务独立表示",
+      "observable": "组内同一活动需求只计一次",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/engine/topology.py",
+        "linkweir/engine/risks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/topology.py",
+          "linkweir/engine/risks.py"
+        ],
+        "functions": [
+          "Topology",
+          "risk_view"
+        ]
+      },
+      "extension_seam_id": "physical"
+    },
+    {
+      "id": "功能开发-minutes",
+      "task_type": "功能开发",
+      "capability_family": "方案对照及影响计算",
+      "subject": "需求分钟指标",
+      "state": "相邻时间段需求数变化",
+      "invariant": "需求分钟为数量乘时段持续时间",
+      "observable": "默认方案可查 27 个阻断需求分钟",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/engine/metrics.py",
+        "linkweir/engine/clock.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/metrics.py",
+          "linkweir/engine/clock.py"
+        ],
+        "functions": [
+          "summarize",
+          "slices"
+        ]
+      },
+      "extension_seam_id": "minutes"
+    },
+    {
+      "id": "功能开发-peaks",
+      "task_type": "功能开发",
+      "capability_family": "方案对照及影响计算",
+      "subject": "线路峰值",
+      "state": "跨段容量变化与复原",
+      "invariant": "线路峰值是观察期内逐片最终占用的最大值",
+      "observable": "peak_used 可追至一个实际持续时片",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/metrics.py",
+        "linkweir/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/metrics.py",
+          "linkweir/engine/capacity.py"
+        ],
+        "functions": [
+          "summarize",
+          "rows"
+        ]
+      },
+      "extension_seam_id": "peaks"
+    },
+    {
+      "id": "功能开发-idempotent",
+      "task_type": "功能开发",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "证据封存",
+      "state": "同输入多次封存",
+      "invariant": "相同结果按同一摘要寻址",
+      "observable": "出现一个可读记录文件",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/vault/folder.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/vault/folder.py"
+        ],
+        "functions": [
+          "create",
+          "write"
+        ]
+      },
+      "extension_seam_id": "idempotent"
+    },
+    {
+      "id": "功能开发-atomic",
+      "task_type": "功能开发",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "证据发布",
+      "state": "独立实例尝试写同一路径",
+      "invariant": "完整临时数据发布到最终名，名称有冲突则验证字节",
+      "observable": "同内容成功，冲突内容不覆盖",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "linkweir/vault/folder.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/folder.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "write",
+          "rehearse"
+        ]
+      },
+      "extension_seam_id": "atomic"
+    },
+    {
+      "id": "功能开发-portable",
+      "task_type": "功能开发",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "独立交接档案",
+      "state": "只保留完整归档",
+      "invariant": "下载保留原始拓扑、计划、规约和完整输出",
+      "observable": "原拓扑移除后仍可读取和复算",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/web/endpoints.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/web/endpoints.py"
+        ],
+        "functions": [
+          "create",
+          "handle_api"
+        ]
+      },
+      "extension_seam_id": "portable"
+    },
+    {
+      "id": "功能开发-integrity",
+      "task_type": "功能开发",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "内容校验",
+      "state": "文件中结果改变",
+      "invariant": "读回验证记录标识及输入和结果摘要",
+      "observable": "被修改的证据返回 409",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "checked",
+          "artifact"
+        ]
+      },
+      "extension_seam_id": "integrity"
+    },
+    {
+      "id": "功能开发-semantics",
+      "task_type": "功能开发",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "计算规约",
+      "state": "历史内容语义不同",
+      "invariant": "使用已知规约重算规范化输入，校验语义结果摘要",
+      "observable": "可将内容损坏与规约不支持分开",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "linkweir/vault/recheck.py",
+        "linkweir/engine/simulation.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/recheck.py",
+          "linkweir/engine/simulation.py"
+        ],
+        "functions": [
+          "recheck",
+          "simulate"
+        ]
+      },
+      "extension_seam_id": "semantics"
+    },
+    {
+      "id": "功能优化-normalization",
+      "task_type": "功能优化",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "有向拓扑",
+      "state": "输入列表重排",
+      "invariant": "按领域 ID 规范化身份",
+      "observable": "多次导入返回同一个摘要",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "linkweir/domain/snapshot.py",
+        "linkweir/vault/canonical.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/snapshot.py",
+          "linkweir/vault/canonical.py"
+        ],
+        "functions": [
+          "read_snapshot",
+          "digest"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "功能优化-references",
+      "task_type": "功能优化",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "线路站点引用",
+      "state": "输入引用生效前",
+      "invariant": "非法站点使整份拓扑输入失效",
+      "observable": "HTTP 400 且既有拓扑列表不变",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "read_spans",
+          "import_snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "功能优化-parallel",
+      "task_type": "功能优化",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "平行有向线路",
+      "state": "同端点独立链路",
+      "invariant": "链路按 ID 各自持有方向、容量和时延",
+      "observable": "fn-a 与 fn-b 可显示为两条边",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/engine/topology.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/engine/topology.py"
+        ],
+        "functions": [
+          "read_spans",
+          "Topology"
+        ]
+      },
+      "workflow_ids": [
+        "inventory"
+      ]
+    },
+    {
+      "id": "功能优化-versions",
+      "task_type": "功能优化",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "版本中的线路",
+      "state": "同名线路端点变化",
+      "invariant": "端点变化是新身份，属性变化是修改",
+      "observable": "差异 JSON 输出 replaced 或 modified",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/domain/revisions.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/revisions.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "compare_snapshots",
+          "revisions"
+        ]
+      },
+      "workflow_ids": [
+        "revision"
+      ]
+    },
+    {
+      "id": "功能优化-clip",
+      "task_type": "功能优化",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "半开检修区间",
+      "state": "编辑后尚未重放",
+      "invariant": "作业必须位于观察时间内且起点早于终点",
+      "observable": "有效草案保留作业，越界请求 400",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/domain/plan.py",
+        "linkweir/domain/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/plan.py",
+          "linkweir/domain/maintenance.py"
+        ],
+        "functions": [
+          "read_plan",
+          "read_orders"
+        ]
+      },
+      "workflow_ids": [
+        "maintenance"
+      ]
+    },
+    {
+      "id": "功能优化-interval",
+      "task_type": "功能优化",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "承载时间段",
+      "state": "需求与作业边界交错",
+      "invariant": "同一分钟只属于一个切片",
+      "observable": "JSON 切片首尾相接",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/engine/clock.py",
+        "linkweir/domain/interval.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/clock.py",
+          "linkweir/domain/interval.py"
+        ],
+        "functions": [
+          "slices",
+          "active"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "功能优化-precedence",
+      "task_type": "功能优化",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "链路限额",
+      "state": "多个作业同链路生效",
+      "invariant": "实际限额取最小值并列出全部生效作业",
+      "observable": "关闭高于限速，限速高于物理容量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "Capacity",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "功能优化-admission",
+      "task_type": "功能优化",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "有序需求分派",
+      "state": "多个等级抢占同一线路",
+      "invariant": "高等级优先，同级 ID 稳定",
+      "observable": "后入需求只见剩余余量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/domain/demand.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/demand.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "demand_order",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "功能优化-feasible",
+      "task_type": "功能优化",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "自动承载候选",
+      "state": "快速线路余量不足",
+      "invariant": "路径上每条边都有容量，全路径满足时延",
+      "observable": "改用时延预算内的替代线路或给出失败",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/route.py"
+        ],
+        "functions": [
+          "issue",
+          "shortest"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "功能优化-ties",
+      "task_type": "功能优化",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "同成本候选",
+      "state": "时延相同、跳数或线路序列不同",
+      "invariant": "同一输入下严格按稳定顺序返回",
+      "observable": "等成本平行边可复查选中的 ID",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "linkweir/engine/route.py",
+        "linkweir/engine/topology.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/route.py",
+          "linkweir/engine/topology.py"
+        ],
+        "functions": [
+          "shortest",
+          "Topology"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "功能优化-direction",
+      "task_type": "功能优化",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定路径",
+      "state": "用户提交非连续连接",
+      "invariant": "接续按有向边进行且不得回环",
+      "observable": "结构不合法则输入被拒绝",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/domain/bindings.py",
+        "linkweir/domain/plan.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/bindings.py",
+          "linkweir/domain/plan.py"
+        ],
+        "functions": [
+          "read_bindings",
+          "read_plan"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "功能优化-latency",
+      "task_type": "功能优化",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路时延",
+      "state": "各段可用但总时延不符",
+      "invariant": "固定路径结构合法也要核对总时延",
+      "observable": "阻断类型 fixed_latency 与固定候选",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/domain/bindings.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/domain/bindings.py"
+        ],
+        "functions": [
+          "issue",
+          "read_bindings"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "功能优化-sharp",
+      "task_type": "功能优化",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路余量",
+      "state": "固定线受重叠限额",
+      "invariant": "固定路径失效不消耗容量，也不自动改道",
+      "observable": "阻断票上保留限额线路并重放后入需求",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/capacity.py"
+        ],
+        "functions": [
+          "issue",
+          "consume"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "功能优化-unreachable",
+      "task_type": "功能优化",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "可达性证据",
+      "state": "所有可转发路径被切断",
+      "invariant": "只把零可用拓扑视为不可达，其他限制分类",
+      "observable": "提供无路、时延、容量的阻断状态",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/route.py"
+        ],
+        "functions": [
+          "issue",
+          "shortest"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "功能优化-usage",
+      "task_type": "功能优化",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "线路实时余量",
+      "state": "时片内新需求先后获准",
+      "invariant": "总占用不超过当前限额",
+      "observable": "每段线路占用与路径票可独立核对",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "rows",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "功能优化-paired",
+      "task_type": "功能优化",
+      "capability_family": "方案对照及影响计算",
+      "subject": "前后试算",
+      "state": "对比同一观察时段",
+      "invariant": "前后共享需求集合和拓扑，基线忽略作业及固定路径",
+      "observable": "可见同需求同分钟的两条路线",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "linkweir/engine/simulation.py",
+        "linkweir/engine/delta.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/simulation.py",
+          "linkweir/engine/delta.py"
+        ],
+        "functions": [
+          "simulate",
+          "ticket_changes"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "功能优化-lost",
+      "task_type": "功能优化",
+      "capability_family": "方案对照及影响计算",
+      "subject": "需求影响差异",
+      "state": "切换导致获准或阻断变化",
+      "invariant": "阻断变化与线路改道分别记录",
+      "observable": "逐项显示 lost 或 restored、rerouted",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "linkweir/engine/delta.py",
+        "linkweir/web/static/main.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/delta.py",
+          "linkweir/web/static/main.js"
+        ],
+        "functions": [
+          "ticket_changes",
+          "draw"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "功能优化-physical",
+      "task_type": "功能优化",
+      "capability_family": "方案对照及影响计算",
+      "subject": "物理风险组",
+      "state": "同一需求经过一个风险组的多条边",
+      "invariant": "物理成员、可用线路和经过的业务独立表示",
+      "observable": "组内同一活动需求只计一次",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/engine/topology.py",
+        "linkweir/engine/risks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/topology.py",
+          "linkweir/engine/risks.py"
+        ],
+        "functions": [
+          "Topology",
+          "risk_view"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "功能优化-minutes",
+      "task_type": "功能优化",
+      "capability_family": "方案对照及影响计算",
+      "subject": "需求分钟指标",
+      "state": "相邻时间段需求数变化",
+      "invariant": "需求分钟为数量乘时段持续时间",
+      "observable": "默认方案可查 27 个阻断需求分钟",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/engine/metrics.py",
+        "linkweir/engine/clock.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/metrics.py",
+          "linkweir/engine/clock.py"
+        ],
+        "functions": [
+          "summarize",
+          "slices"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "功能优化-peaks",
+      "task_type": "功能优化",
+      "capability_family": "方案对照及影响计算",
+      "subject": "线路峰值",
+      "state": "跨段容量变化与复原",
+      "invariant": "线路峰值是观察期内逐片最终占用的最大值",
+      "observable": "peak_used 可追至一个实际持续时片",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/metrics.py",
+        "linkweir/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/metrics.py",
+          "linkweir/engine/capacity.py"
+        ],
+        "functions": [
+          "summarize",
+          "rows"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "功能优化-idempotent",
+      "task_type": "功能优化",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "证据封存",
+      "state": "同输入多次封存",
+      "invariant": "相同结果按同一摘要寻址",
+      "observable": "出现一个可读记录文件",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/vault/folder.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/vault/folder.py"
+        ],
+        "functions": [
+          "create",
+          "write"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "功能优化-atomic",
+      "task_type": "功能优化",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "证据发布",
+      "state": "独立实例尝试写同一路径",
+      "invariant": "完整临时数据发布到最终名，名称有冲突则验证字节",
+      "observable": "同内容成功，冲突内容不覆盖",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "linkweir/vault/folder.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/folder.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "write",
+          "rehearse"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "功能优化-portable",
+      "task_type": "功能优化",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "独立交接档案",
+      "state": "只保留完整归档",
+      "invariant": "下载保留原始拓扑、计划、规约和完整输出",
+      "observable": "原拓扑移除后仍可读取和复算",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/web/endpoints.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/web/endpoints.py"
+        ],
+        "functions": [
+          "create",
+          "handle_api"
+        ]
+      },
+      "workflow_ids": [
+        "evidence"
+      ]
+    },
+    {
+      "id": "功能优化-integrity",
+      "task_type": "功能优化",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "内容校验",
+      "state": "文件中结果改变",
+      "invariant": "读回验证记录标识及输入和结果摘要",
+      "observable": "被修改的证据返回 409",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "checked",
+          "artifact"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "功能优化-semantics",
+      "task_type": "功能优化",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "计算规约",
+      "state": "历史内容语义不同",
+      "invariant": "使用已知规约重算规范化输入，校验语义结果摘要",
+      "observable": "可将内容损坏与规约不支持分开",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "linkweir/vault/recheck.py",
+        "linkweir/engine/simulation.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/recheck.py",
+          "linkweir/engine/simulation.py"
+        ],
+        "functions": [
+          "recheck",
+          "simulate"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "代码重构-normalization",
+      "task_type": "代码重构",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "有向拓扑",
+      "state": "输入列表重排",
+      "invariant": "按领域 ID 规范化身份",
+      "observable": "多次导入返回同一个摘要",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "linkweir/domain/snapshot.py",
+        "linkweir/vault/canonical.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/snapshot.py",
+          "linkweir/vault/canonical.py"
+        ],
+        "functions": [
+          "read_snapshot",
+          "digest"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "代码重构-references",
+      "task_type": "代码重构",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "线路站点引用",
+      "state": "输入引用生效前",
+      "invariant": "非法站点使整份拓扑输入失效",
+      "observable": "HTTP 400 且既有拓扑列表不变",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "read_spans",
+          "import_snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "代码重构-versions",
+      "task_type": "代码重构",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "版本中的线路",
+      "state": "同名线路端点变化",
+      "invariant": "端点变化是新身份，属性变化是修改",
+      "observable": "差异 JSON 输出 replaced 或 modified",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/domain/revisions.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/revisions.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "compare_snapshots",
+          "revisions"
+        ]
+      },
+      "workflow_ids": [
+        "revision"
+      ]
+    },
+    {
+      "id": "代码重构-clip",
+      "task_type": "代码重构",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "半开检修区间",
+      "state": "编辑后尚未重放",
+      "invariant": "作业必须位于观察时间内且起点早于终点",
+      "observable": "有效草案保留作业，越界请求 400",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/domain/plan.py",
+        "linkweir/domain/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/plan.py",
+          "linkweir/domain/maintenance.py"
+        ],
+        "functions": [
+          "read_plan",
+          "read_orders"
+        ]
+      },
+      "workflow_ids": [
+        "maintenance"
+      ]
+    },
+    {
+      "id": "代码重构-interval",
+      "task_type": "代码重构",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "承载时间段",
+      "state": "需求与作业边界交错",
+      "invariant": "同一分钟只属于一个切片",
+      "observable": "JSON 切片首尾相接",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/engine/clock.py",
+        "linkweir/domain/interval.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/clock.py",
+          "linkweir/domain/interval.py"
+        ],
+        "functions": [
+          "slices",
+          "active"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "代码重构-precedence",
+      "task_type": "代码重构",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "链路限额",
+      "state": "多个作业同链路生效",
+      "invariant": "实际限额取最小值并列出全部生效作业",
+      "observable": "关闭高于限速，限速高于物理容量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "Capacity",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "代码重构-admission",
+      "task_type": "代码重构",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "有序需求分派",
+      "state": "多个等级抢占同一线路",
+      "invariant": "高等级优先，同级 ID 稳定",
+      "observable": "后入需求只见剩余余量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/domain/demand.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/demand.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "demand_order",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "代码重构-feasible",
+      "task_type": "代码重构",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "自动承载候选",
+      "state": "快速线路余量不足",
+      "invariant": "路径上每条边都有容量，全路径满足时延",
+      "observable": "改用时延预算内的替代线路或给出失败",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/route.py"
+        ],
+        "functions": [
+          "issue",
+          "shortest"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "代码重构-ties",
+      "task_type": "代码重构",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "同成本候选",
+      "state": "时延相同、跳数或线路序列不同",
+      "invariant": "同一输入下严格按稳定顺序返回",
+      "observable": "等成本平行边可复查选中的 ID",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "linkweir/engine/route.py",
+        "linkweir/engine/topology.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/route.py",
+          "linkweir/engine/topology.py"
+        ],
+        "functions": [
+          "shortest",
+          "Topology"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "代码重构-direction",
+      "task_type": "代码重构",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定路径",
+      "state": "用户提交非连续连接",
+      "invariant": "接续按有向边进行且不得回环",
+      "observable": "结构不合法则输入被拒绝",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/domain/bindings.py",
+        "linkweir/domain/plan.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/bindings.py",
+          "linkweir/domain/plan.py"
+        ],
+        "functions": [
+          "read_bindings",
+          "read_plan"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "代码重构-sharp",
+      "task_type": "代码重构",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路余量",
+      "state": "固定线受重叠限额",
+      "invariant": "固定路径失效不消耗容量，也不自动改道",
+      "observable": "阻断票上保留限额线路并重放后入需求",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/capacity.py"
+        ],
+        "functions": [
+          "issue",
+          "consume"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "代码重构-usage",
+      "task_type": "代码重构",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "线路实时余量",
+      "state": "时片内新需求先后获准",
+      "invariant": "总占用不超过当前限额",
+      "observable": "每段线路占用与路径票可独立核对",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "rows",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "代码重构-paired",
+      "task_type": "代码重构",
+      "capability_family": "方案对照及影响计算",
+      "subject": "前后试算",
+      "state": "对比同一观察时段",
+      "invariant": "前后共享需求集合和拓扑，基线忽略作业及固定路径",
+      "observable": "可见同需求同分钟的两条路线",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "linkweir/engine/simulation.py",
+        "linkweir/engine/delta.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/simulation.py",
+          "linkweir/engine/delta.py"
+        ],
+        "functions": [
+          "simulate",
+          "ticket_changes"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "代码重构-physical",
+      "task_type": "代码重构",
+      "capability_family": "方案对照及影响计算",
+      "subject": "物理风险组",
+      "state": "同一需求经过一个风险组的多条边",
+      "invariant": "物理成员、可用线路和经过的业务独立表示",
+      "observable": "组内同一活动需求只计一次",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/engine/topology.py",
+        "linkweir/engine/risks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/topology.py",
+          "linkweir/engine/risks.py"
+        ],
+        "functions": [
+          "Topology",
+          "risk_view"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "代码重构-atomic",
+      "task_type": "代码重构",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "证据发布",
+      "state": "独立实例尝试写同一路径",
+      "invariant": "完整临时数据发布到最终名，名称有冲突则验证字节",
+      "observable": "同内容成功，冲突内容不覆盖",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "linkweir/vault/folder.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/folder.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "write",
+          "rehearse"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-normalization",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "有向拓扑",
+      "state": "输入列表重排",
+      "invariant": "按领域 ID 规范化身份",
+      "observable": "多次导入返回同一个摘要",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "linkweir/domain/snapshot.py",
+        "linkweir/vault/canonical.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/snapshot.py",
+          "linkweir/vault/canonical.py"
+        ],
+        "functions": [
+          "read_snapshot",
+          "digest"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-references",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "线路站点引用",
+      "state": "输入引用生效前",
+      "invariant": "非法站点使整份拓扑输入失效",
+      "observable": "HTTP 400 且既有拓扑列表不变",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "read_spans",
+          "import_snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-parallel",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "平行有向线路",
+      "state": "同端点独立链路",
+      "invariant": "链路按 ID 各自持有方向、容量和时延",
+      "observable": "fn-a 与 fn-b 可显示为两条边",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/engine/topology.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/engine/topology.py"
+        ],
+        "functions": [
+          "read_spans",
+          "Topology"
+        ]
+      },
+      "workflow_ids": [
+        "inventory"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-versions",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "版本中的线路",
+      "state": "同名线路端点变化",
+      "invariant": "端点变化是新身份，属性变化是修改",
+      "observable": "差异 JSON 输出 replaced 或 modified",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/domain/revisions.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/revisions.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "compare_snapshots",
+          "revisions"
+        ]
+      },
+      "workflow_ids": [
+        "revision"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-clip",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "半开检修区间",
+      "state": "编辑后尚未重放",
+      "invariant": "作业必须位于观察时间内且起点早于终点",
+      "observable": "有效草案保留作业，越界请求 400",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/domain/plan.py",
+        "linkweir/domain/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/plan.py",
+          "linkweir/domain/maintenance.py"
+        ],
+        "functions": [
+          "read_plan",
+          "read_orders"
+        ]
+      },
+      "workflow_ids": [
+        "maintenance"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-interval",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "承载时间段",
+      "state": "需求与作业边界交错",
+      "invariant": "同一分钟只属于一个切片",
+      "observable": "JSON 切片首尾相接",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/engine/clock.py",
+        "linkweir/domain/interval.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/clock.py",
+          "linkweir/domain/interval.py"
+        ],
+        "functions": [
+          "slices",
+          "active"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-admission",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "有序需求分派",
+      "state": "多个等级抢占同一线路",
+      "invariant": "高等级优先，同级 ID 稳定",
+      "observable": "后入需求只见剩余余量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/domain/demand.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/demand.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "demand_order",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-direction",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定路径",
+      "state": "用户提交非连续连接",
+      "invariant": "接续按有向边进行且不得回环",
+      "observable": "结构不合法则输入被拒绝",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/domain/bindings.py",
+        "linkweir/domain/plan.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/bindings.py",
+          "linkweir/domain/plan.py"
+        ],
+        "functions": [
+          "read_bindings",
+          "read_plan"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-sharp",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路余量",
+      "state": "固定线受重叠限额",
+      "invariant": "固定路径失效不消耗容量，也不自动改道",
+      "observable": "阻断票上保留限额线路并重放后入需求",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/capacity.py"
+        ],
+        "functions": [
+          "issue",
+          "consume"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-unreachable",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "可达性证据",
+      "state": "所有可转发路径被切断",
+      "invariant": "只把零可用拓扑视为不可达，其他限制分类",
+      "observable": "提供无路、时延、容量的阻断状态",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/route.py"
+        ],
+        "functions": [
+          "issue",
+          "shortest"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-physical",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "方案对照及影响计算",
+      "subject": "物理风险组",
+      "state": "同一需求经过一个风险组的多条边",
+      "invariant": "物理成员、可用线路和经过的业务独立表示",
+      "observable": "组内同一活动需求只计一次",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/engine/topology.py",
+        "linkweir/engine/risks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/topology.py",
+          "linkweir/engine/risks.py"
+        ],
+        "functions": [
+          "Topology",
+          "risk_view"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-idempotent",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "证据封存",
+      "state": "同输入多次封存",
+      "invariant": "相同结果按同一摘要寻址",
+      "observable": "出现一个可读记录文件",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/vault/folder.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/vault/folder.py"
+        ],
+        "functions": [
+          "create",
+          "write"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-atomic",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "证据发布",
+      "state": "独立实例尝试写同一路径",
+      "invariant": "完整临时数据发布到最终名，名称有冲突则验证字节",
+      "observable": "同内容成功，冲突内容不覆盖",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "linkweir/vault/folder.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/folder.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "write",
+          "rehearse"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-portable",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "独立交接档案",
+      "state": "只保留完整归档",
+      "invariant": "下载保留原始拓扑、计划、规约和完整输出",
+      "observable": "原拓扑移除后仍可读取和复算",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/web/endpoints.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/web/endpoints.py"
+        ],
+        "functions": [
+          "create",
+          "handle_api"
+        ]
+      },
+      "workflow_ids": [
+        "evidence"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-semantics",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "计算规约",
+      "state": "历史内容语义不同",
+      "invariant": "使用已知规约重算规范化输入，校验语义结果摘要",
+      "observable": "可将内容损坏与规约不支持分开",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "linkweir/vault/recheck.py",
+        "linkweir/engine/simulation.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/recheck.py",
+          "linkweir/engine/simulation.py"
+        ],
+        "functions": [
+          "recheck",
+          "simulate"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "质量保障-normalization",
+      "task_type": "质量保障",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "有向拓扑",
+      "state": "输入列表重排",
+      "invariant": "按领域 ID 规范化身份",
+      "observable": "多次导入返回同一个摘要",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "linkweir/domain/snapshot.py",
+        "linkweir/vault/canonical.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/snapshot.py",
+          "linkweir/vault/canonical.py"
+        ],
+        "functions": [
+          "read_snapshot",
+          "digest"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "质量保障-references",
+      "task_type": "质量保障",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "线路站点引用",
+      "state": "输入引用生效前",
+      "invariant": "非法站点使整份拓扑输入失效",
+      "observable": "HTTP 400 且既有拓扑列表不变",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "read_spans",
+          "import_snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "质量保障-precedence",
+      "task_type": "质量保障",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "链路限额",
+      "state": "多个作业同链路生效",
+      "invariant": "实际限额取最小值并列出全部生效作业",
+      "observable": "关闭高于限速，限速高于物理容量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "Capacity",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "质量保障-admission",
+      "task_type": "质量保障",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "有序需求分派",
+      "state": "多个等级抢占同一线路",
+      "invariant": "高等级优先，同级 ID 稳定",
+      "observable": "后入需求只见剩余余量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/domain/demand.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/demand.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "demand_order",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "质量保障-feasible",
+      "task_type": "质量保障",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "自动承载候选",
+      "state": "快速线路余量不足",
+      "invariant": "路径上每条边都有容量，全路径满足时延",
+      "observable": "改用时延预算内的替代线路或给出失败",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/route.py"
+        ],
+        "functions": [
+          "issue",
+          "shortest"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "质量保障-ties",
+      "task_type": "质量保障",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "同成本候选",
+      "state": "时延相同、跳数或线路序列不同",
+      "invariant": "同一输入下严格按稳定顺序返回",
+      "observable": "等成本平行边可复查选中的 ID",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "linkweir/engine/route.py",
+        "linkweir/engine/topology.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/route.py",
+          "linkweir/engine/topology.py"
+        ],
+        "functions": [
+          "shortest",
+          "Topology"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "质量保障-direction",
+      "task_type": "质量保障",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定路径",
+      "state": "用户提交非连续连接",
+      "invariant": "接续按有向边进行且不得回环",
+      "observable": "结构不合法则输入被拒绝",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/domain/bindings.py",
+        "linkweir/domain/plan.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/bindings.py",
+          "linkweir/domain/plan.py"
+        ],
+        "functions": [
+          "read_bindings",
+          "read_plan"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "质量保障-latency",
+      "task_type": "质量保障",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路时延",
+      "state": "各段可用但总时延不符",
+      "invariant": "固定路径结构合法也要核对总时延",
+      "observable": "阻断类型 fixed_latency 与固定候选",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/domain/bindings.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/domain/bindings.py"
+        ],
+        "functions": [
+          "issue",
+          "read_bindings"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "质量保障-sharp",
+      "task_type": "质量保障",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路余量",
+      "state": "固定线受重叠限额",
+      "invariant": "固定路径失效不消耗容量，也不自动改道",
+      "observable": "阻断票上保留限额线路并重放后入需求",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/capacity.py"
+        ],
+        "functions": [
+          "issue",
+          "consume"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "质量保障-unreachable",
+      "task_type": "质量保障",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "可达性证据",
+      "state": "所有可转发路径被切断",
+      "invariant": "只把零可用拓扑视为不可达，其他限制分类",
+      "observable": "提供无路、时延、容量的阻断状态",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/route.py"
+        ],
+        "functions": [
+          "issue",
+          "shortest"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "质量保障-usage",
+      "task_type": "质量保障",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "线路实时余量",
+      "state": "时片内新需求先后获准",
+      "invariant": "总占用不超过当前限额",
+      "observable": "每段线路占用与路径票可独立核对",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "rows",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "质量保障-paired",
+      "task_type": "质量保障",
+      "capability_family": "方案对照及影响计算",
+      "subject": "前后试算",
+      "state": "对比同一观察时段",
+      "invariant": "前后共享需求集合和拓扑，基线忽略作业及固定路径",
+      "observable": "可见同需求同分钟的两条路线",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "linkweir/engine/simulation.py",
+        "linkweir/engine/delta.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/simulation.py",
+          "linkweir/engine/delta.py"
+        ],
+        "functions": [
+          "simulate",
+          "ticket_changes"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "质量保障-minutes",
+      "task_type": "质量保障",
+      "capability_family": "方案对照及影响计算",
+      "subject": "需求分钟指标",
+      "state": "相邻时间段需求数变化",
+      "invariant": "需求分钟为数量乘时段持续时间",
+      "observable": "默认方案可查 27 个阻断需求分钟",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/engine/metrics.py",
+        "linkweir/engine/clock.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/metrics.py",
+          "linkweir/engine/clock.py"
+        ],
+        "functions": [
+          "summarize",
+          "slices"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "质量保障-integrity",
+      "task_type": "质量保障",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "内容校验",
+      "state": "文件中结果改变",
+      "invariant": "读回验证记录标识及输入和结果摘要",
+      "observable": "被修改的证据返回 409",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "checked",
+          "artifact"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "质量保障-semantics",
+      "task_type": "质量保障",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "计算规约",
+      "state": "历史内容语义不同",
+      "invariant": "使用已知规约重算规范化输入，校验语义结果摘要",
+      "observable": "可将内容损坏与规约不支持分开",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "linkweir/vault/recheck.py",
+        "linkweir/engine/simulation.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/recheck.py",
+          "linkweir/engine/simulation.py"
+        ],
+        "functions": [
+          "recheck",
+          "simulate"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "项目维护-references",
+      "task_type": "项目维护",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "线路站点引用",
+      "state": "输入引用生效前",
+      "invariant": "非法站点使整份拓扑输入失效",
+      "observable": "HTTP 400 且既有拓扑列表不变",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "read_spans",
+          "import_snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "项目维护-parallel",
+      "task_type": "项目维护",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "平行有向线路",
+      "state": "同端点独立链路",
+      "invariant": "链路按 ID 各自持有方向、容量和时延",
+      "observable": "fn-a 与 fn-b 可显示为两条边",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/engine/topology.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/engine/topology.py"
+        ],
+        "functions": [
+          "read_spans",
+          "Topology"
+        ]
+      },
+      "workflow_ids": [
+        "inventory"
+      ]
+    },
+    {
+      "id": "项目维护-versions",
+      "task_type": "项目维护",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "版本中的线路",
+      "state": "同名线路端点变化",
+      "invariant": "端点变化是新身份，属性变化是修改",
+      "observable": "差异 JSON 输出 replaced 或 modified",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/domain/revisions.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/revisions.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "compare_snapshots",
+          "revisions"
+        ]
+      },
+      "workflow_ids": [
+        "revision"
+      ]
+    },
+    {
+      "id": "项目维护-clip",
+      "task_type": "项目维护",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "半开检修区间",
+      "state": "编辑后尚未重放",
+      "invariant": "作业必须位于观察时间内且起点早于终点",
+      "observable": "有效草案保留作业，越界请求 400",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/domain/plan.py",
+        "linkweir/domain/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/plan.py",
+          "linkweir/domain/maintenance.py"
+        ],
+        "functions": [
+          "read_plan",
+          "read_orders"
+        ]
+      },
+      "workflow_ids": [
+        "maintenance"
+      ]
+    },
+    {
+      "id": "项目维护-precedence",
+      "task_type": "项目维护",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "链路限额",
+      "state": "多个作业同链路生效",
+      "invariant": "实际限额取最小值并列出全部生效作业",
+      "observable": "关闭高于限速，限速高于物理容量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "Capacity",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "项目维护-admission",
+      "task_type": "项目维护",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "有序需求分派",
+      "state": "多个等级抢占同一线路",
+      "invariant": "高等级优先，同级 ID 稳定",
+      "observable": "后入需求只见剩余余量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/domain/demand.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/demand.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "demand_order",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "项目维护-direction",
+      "task_type": "项目维护",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定路径",
+      "state": "用户提交非连续连接",
+      "invariant": "接续按有向边进行且不得回环",
+      "observable": "结构不合法则输入被拒绝",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/domain/bindings.py",
+        "linkweir/domain/plan.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/bindings.py",
+          "linkweir/domain/plan.py"
+        ],
+        "functions": [
+          "read_bindings",
+          "read_plan"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "项目维护-latency",
+      "task_type": "项目维护",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路时延",
+      "state": "各段可用但总时延不符",
+      "invariant": "固定路径结构合法也要核对总时延",
+      "observable": "阻断类型 fixed_latency 与固定候选",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/domain/bindings.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/domain/bindings.py"
+        ],
+        "functions": [
+          "issue",
+          "read_bindings"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "项目维护-sharp",
+      "task_type": "项目维护",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路余量",
+      "state": "固定线受重叠限额",
+      "invariant": "固定路径失效不消耗容量，也不自动改道",
+      "observable": "阻断票上保留限额线路并重放后入需求",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/capacity.py"
+        ],
+        "functions": [
+          "issue",
+          "consume"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "项目维护-unreachable",
+      "task_type": "项目维护",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "可达性证据",
+      "state": "所有可转发路径被切断",
+      "invariant": "只把零可用拓扑视为不可达，其他限制分类",
+      "observable": "提供无路、时延、容量的阻断状态",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/route.py"
+        ],
+        "functions": [
+          "issue",
+          "shortest"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "项目维护-physical",
+      "task_type": "项目维护",
+      "capability_family": "方案对照及影响计算",
+      "subject": "物理风险组",
+      "state": "同一需求经过一个风险组的多条边",
+      "invariant": "物理成员、可用线路和经过的业务独立表示",
+      "observable": "组内同一活动需求只计一次",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/engine/topology.py",
+        "linkweir/engine/risks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/topology.py",
+          "linkweir/engine/risks.py"
+        ],
+        "functions": [
+          "Topology",
+          "risk_view"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "项目维护-minutes",
+      "task_type": "项目维护",
+      "capability_family": "方案对照及影响计算",
+      "subject": "需求分钟指标",
+      "state": "相邻时间段需求数变化",
+      "invariant": "需求分钟为数量乘时段持续时间",
+      "observable": "默认方案可查 27 个阻断需求分钟",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/engine/metrics.py",
+        "linkweir/engine/clock.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/metrics.py",
+          "linkweir/engine/clock.py"
+        ],
+        "functions": [
+          "summarize",
+          "slices"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "项目维护-peaks",
+      "task_type": "项目维护",
+      "capability_family": "方案对照及影响计算",
+      "subject": "线路峰值",
+      "state": "跨段容量变化与复原",
+      "invariant": "线路峰值是观察期内逐片最终占用的最大值",
+      "observable": "peak_used 可追至一个实际持续时片",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/metrics.py",
+        "linkweir/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/metrics.py",
+          "linkweir/engine/capacity.py"
+        ],
+        "functions": [
+          "summarize",
+          "rows"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "项目维护-portable",
+      "task_type": "项目维护",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "独立交接档案",
+      "state": "只保留完整归档",
+      "invariant": "下载保留原始拓扑、计划、规约和完整输出",
+      "observable": "原拓扑移除后仍可读取和复算",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/web/endpoints.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/web/endpoints.py"
+        ],
+        "functions": [
+          "create",
+          "handle_api"
+        ]
+      },
+      "workflow_ids": [
+        "evidence"
+      ]
+    },
+    {
+      "id": "项目维护-semantics",
+      "task_type": "项目维护",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "计算规约",
+      "state": "历史内容语义不同",
+      "invariant": "使用已知规约重算规范化输入，校验语义结果摘要",
+      "observable": "可将内容损坏与规约不支持分开",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "linkweir/vault/recheck.py",
+        "linkweir/engine/simulation.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/recheck.py",
+          "linkweir/engine/simulation.py"
+        ],
+        "functions": [
+          "recheck",
+          "simulate"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "技术讨论-parallel",
+      "task_type": "技术讨论",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "平行有向线路",
+      "state": "同端点独立链路",
+      "invariant": "链路按 ID 各自持有方向、容量和时延",
+      "observable": "fn-a 与 fn-b 可显示为两条边",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/engine/topology.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/engine/topology.py"
+        ],
+        "functions": [
+          "read_spans",
+          "Topology"
+        ]
+      },
+      "workflow_ids": [
+        "inventory"
+      ]
+    },
+    {
+      "id": "技术讨论-versions",
+      "task_type": "技术讨论",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "版本中的线路",
+      "state": "同名线路端点变化",
+      "invariant": "端点变化是新身份，属性变化是修改",
+      "observable": "差异 JSON 输出 replaced 或 modified",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/domain/revisions.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/revisions.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "compare_snapshots",
+          "revisions"
+        ]
+      },
+      "workflow_ids": [
+        "revision"
+      ]
+    },
+    {
+      "id": "技术讨论-interval",
+      "task_type": "技术讨论",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "承载时间段",
+      "state": "需求与作业边界交错",
+      "invariant": "同一分钟只属于一个切片",
+      "observable": "JSON 切片首尾相接",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/engine/clock.py",
+        "linkweir/domain/interval.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/clock.py",
+          "linkweir/domain/interval.py"
+        ],
+        "functions": [
+          "slices",
+          "active"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "技术讨论-precedence",
+      "task_type": "技术讨论",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "链路限额",
+      "state": "多个作业同链路生效",
+      "invariant": "实际限额取最小值并列出全部生效作业",
+      "observable": "关闭高于限速，限速高于物理容量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "Capacity",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "技术讨论-admission",
+      "task_type": "技术讨论",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "有序需求分派",
+      "state": "多个等级抢占同一线路",
+      "invariant": "高等级优先，同级 ID 稳定",
+      "observable": "后入需求只见剩余余量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/domain/demand.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/demand.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "demand_order",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "技术讨论-feasible",
+      "task_type": "技术讨论",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "自动承载候选",
+      "state": "快速线路余量不足",
+      "invariant": "路径上每条边都有容量，全路径满足时延",
+      "observable": "改用时延预算内的替代线路或给出失败",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/route.py"
+        ],
+        "functions": [
+          "issue",
+          "shortest"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "技术讨论-ties",
+      "task_type": "技术讨论",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "同成本候选",
+      "state": "时延相同、跳数或线路序列不同",
+      "invariant": "同一输入下严格按稳定顺序返回",
+      "observable": "等成本平行边可复查选中的 ID",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "linkweir/engine/route.py",
+        "linkweir/engine/topology.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/route.py",
+          "linkweir/engine/topology.py"
+        ],
+        "functions": [
+          "shortest",
+          "Topology"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "技术讨论-latency",
+      "task_type": "技术讨论",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路时延",
+      "state": "各段可用但总时延不符",
+      "invariant": "固定路径结构合法也要核对总时延",
+      "observable": "阻断类型 fixed_latency 与固定候选",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/domain/bindings.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/domain/bindings.py"
+        ],
+        "functions": [
+          "issue",
+          "read_bindings"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "技术讨论-sharp",
+      "task_type": "技术讨论",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路余量",
+      "state": "固定线受重叠限额",
+      "invariant": "固定路径失效不消耗容量，也不自动改道",
+      "observable": "阻断票上保留限额线路并重放后入需求",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/capacity.py"
+        ],
+        "functions": [
+          "issue",
+          "consume"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "技术讨论-unreachable",
+      "task_type": "技术讨论",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "可达性证据",
+      "state": "所有可转发路径被切断",
+      "invariant": "只把零可用拓扑视为不可达，其他限制分类",
+      "observable": "提供无路、时延、容量的阻断状态",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/route.py"
+        ],
+        "functions": [
+          "issue",
+          "shortest"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "技术讨论-paired",
+      "task_type": "技术讨论",
+      "capability_family": "方案对照及影响计算",
+      "subject": "前后试算",
+      "state": "对比同一观察时段",
+      "invariant": "前后共享需求集合和拓扑，基线忽略作业及固定路径",
+      "observable": "可见同需求同分钟的两条路线",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "linkweir/engine/simulation.py",
+        "linkweir/engine/delta.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/simulation.py",
+          "linkweir/engine/delta.py"
+        ],
+        "functions": [
+          "simulate",
+          "ticket_changes"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "技术讨论-physical",
+      "task_type": "技术讨论",
+      "capability_family": "方案对照及影响计算",
+      "subject": "物理风险组",
+      "state": "同一需求经过一个风险组的多条边",
+      "invariant": "物理成员、可用线路和经过的业务独立表示",
+      "observable": "组内同一活动需求只计一次",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/engine/topology.py",
+        "linkweir/engine/risks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/topology.py",
+          "linkweir/engine/risks.py"
+        ],
+        "functions": [
+          "Topology",
+          "risk_view"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "技术讨论-peaks",
+      "task_type": "技术讨论",
+      "capability_family": "方案对照及影响计算",
+      "subject": "线路峰值",
+      "state": "跨段容量变化与复原",
+      "invariant": "线路峰值是观察期内逐片最终占用的最大值",
+      "observable": "peak_used 可追至一个实际持续时片",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/metrics.py",
+        "linkweir/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/metrics.py",
+          "linkweir/engine/capacity.py"
+        ],
+        "functions": [
+          "summarize",
+          "rows"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "技术讨论-atomic",
+      "task_type": "技术讨论",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "证据发布",
+      "state": "独立实例尝试写同一路径",
+      "invariant": "完整临时数据发布到最终名，名称有冲突则验证字节",
+      "observable": "同内容成功，冲突内容不覆盖",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "linkweir/vault/folder.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/folder.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "write",
+          "rehearse"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "技术讨论-portable",
+      "task_type": "技术讨论",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "独立交接档案",
+      "state": "只保留完整归档",
+      "invariant": "下载保留原始拓扑、计划、规约和完整输出",
+      "observable": "原拓扑移除后仍可读取和复算",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/web/endpoints.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/web/endpoints.py"
+        ],
+        "functions": [
+          "create",
+          "handle_api"
+        ]
+      },
+      "workflow_ids": [
+        "evidence"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-references",
+      "task_type": "问题排查与诊断",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "线路站点引用",
+      "state": "输入引用生效前",
+      "invariant": "非法站点使整份拓扑输入失效",
+      "observable": "HTTP 400 且既有拓扑列表不变",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "read_spans",
+          "import_snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-versions",
+      "task_type": "问题排查与诊断",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "版本中的线路",
+      "state": "同名线路端点变化",
+      "invariant": "端点变化是新身份，属性变化是修改",
+      "observable": "差异 JSON 输出 replaced 或 modified",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/domain/revisions.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/revisions.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "compare_snapshots",
+          "revisions"
+        ]
+      },
+      "workflow_ids": [
+        "revision"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-precedence",
+      "task_type": "问题排查与诊断",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "链路限额",
+      "state": "多个作业同链路生效",
+      "invariant": "实际限额取最小值并列出全部生效作业",
+      "observable": "关闭高于限速，限速高于物理容量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "Capacity",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-admission",
+      "task_type": "问题排查与诊断",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "有序需求分派",
+      "state": "多个等级抢占同一线路",
+      "invariant": "高等级优先，同级 ID 稳定",
+      "observable": "后入需求只见剩余余量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/domain/demand.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/demand.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "demand_order",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-feasible",
+      "task_type": "问题排查与诊断",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "自动承载候选",
+      "state": "快速线路余量不足",
+      "invariant": "路径上每条边都有容量，全路径满足时延",
+      "observable": "改用时延预算内的替代线路或给出失败",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/route.py"
+        ],
+        "functions": [
+          "issue",
+          "shortest"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-direction",
+      "task_type": "问题排查与诊断",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定路径",
+      "state": "用户提交非连续连接",
+      "invariant": "接续按有向边进行且不得回环",
+      "observable": "结构不合法则输入被拒绝",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/domain/bindings.py",
+        "linkweir/domain/plan.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/bindings.py",
+          "linkweir/domain/plan.py"
+        ],
+        "functions": [
+          "read_bindings",
+          "read_plan"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-latency",
+      "task_type": "问题排查与诊断",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路时延",
+      "state": "各段可用但总时延不符",
+      "invariant": "固定路径结构合法也要核对总时延",
+      "observable": "阻断类型 fixed_latency 与固定候选",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/domain/bindings.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/domain/bindings.py"
+        ],
+        "functions": [
+          "issue",
+          "read_bindings"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-sharp",
+      "task_type": "问题排查与诊断",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路余量",
+      "state": "固定线受重叠限额",
+      "invariant": "固定路径失效不消耗容量，也不自动改道",
+      "observable": "阻断票上保留限额线路并重放后入需求",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/capacity.py"
+        ],
+        "functions": [
+          "issue",
+          "consume"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-unreachable",
+      "task_type": "问题排查与诊断",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "可达性证据",
+      "state": "所有可转发路径被切断",
+      "invariant": "只把零可用拓扑视为不可达，其他限制分类",
+      "observable": "提供无路、时延、容量的阻断状态",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/route.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/route.py"
+        ],
+        "functions": [
+          "issue",
+          "shortest"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-usage",
+      "task_type": "问题排查与诊断",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "线路实时余量",
+      "state": "时片内新需求先后获准",
+      "invariant": "总占用不超过当前限额",
+      "observable": "每段线路占用与路径票可独立核对",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "rows",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-paired",
+      "task_type": "问题排查与诊断",
+      "capability_family": "方案对照及影响计算",
+      "subject": "前后试算",
+      "state": "对比同一观察时段",
+      "invariant": "前后共享需求集合和拓扑，基线忽略作业及固定路径",
+      "observable": "可见同需求同分钟的两条路线",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "linkweir/engine/simulation.py",
+        "linkweir/engine/delta.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/simulation.py",
+          "linkweir/engine/delta.py"
+        ],
+        "functions": [
+          "simulate",
+          "ticket_changes"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-lost",
+      "task_type": "问题排查与诊断",
+      "capability_family": "方案对照及影响计算",
+      "subject": "需求影响差异",
+      "state": "切换导致获准或阻断变化",
+      "invariant": "阻断变化与线路改道分别记录",
+      "observable": "逐项显示 lost 或 restored、rerouted",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "linkweir/engine/delta.py",
+        "linkweir/web/static/main.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/delta.py",
+          "linkweir/web/static/main.js"
+        ],
+        "functions": [
+          "ticket_changes",
+          "draw"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-minutes",
+      "task_type": "问题排查与诊断",
+      "capability_family": "方案对照及影响计算",
+      "subject": "需求分钟指标",
+      "state": "相邻时间段需求数变化",
+      "invariant": "需求分钟为数量乘时段持续时间",
+      "observable": "默认方案可查 27 个阻断需求分钟",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/engine/metrics.py",
+        "linkweir/engine/clock.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/metrics.py",
+          "linkweir/engine/clock.py"
+        ],
+        "functions": [
+          "summarize",
+          "slices"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-integrity",
+      "task_type": "问题排查与诊断",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "内容校验",
+      "state": "文件中结果改变",
+      "invariant": "读回验证记录标识及输入和结果摘要",
+      "observable": "被修改的证据返回 409",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "checked",
+          "artifact"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-semantics",
+      "task_type": "问题排查与诊断",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "计算规约",
+      "state": "历史内容语义不同",
+      "invariant": "使用已知规约重算规范化输入，校验语义结果摘要",
+      "observable": "可将内容损坏与规约不支持分开",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "linkweir/vault/recheck.py",
+        "linkweir/engine/simulation.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/recheck.py",
+          "linkweir/engine/simulation.py"
+        ],
+        "functions": [
+          "recheck",
+          "simulate"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "部署运维-normalization",
+      "task_type": "部署运维",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "有向拓扑",
+      "state": "输入列表重排",
+      "invariant": "按领域 ID 规范化身份",
+      "observable": "多次导入返回同一个摘要",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "linkweir/domain/snapshot.py",
+        "linkweir/vault/canonical.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/snapshot.py",
+          "linkweir/vault/canonical.py"
+        ],
+        "functions": [
+          "read_snapshot",
+          "digest"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "部署运维-references",
+      "task_type": "部署运维",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "线路站点引用",
+      "state": "输入引用生效前",
+      "invariant": "非法站点使整份拓扑输入失效",
+      "observable": "HTTP 400 且既有拓扑列表不变",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "read_spans",
+          "import_snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "部署运维-versions",
+      "task_type": "部署运维",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "版本中的线路",
+      "state": "同名线路端点变化",
+      "invariant": "端点变化是新身份，属性变化是修改",
+      "observable": "差异 JSON 输出 replaced 或 modified",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/domain/revisions.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/revisions.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "compare_snapshots",
+          "revisions"
+        ]
+      },
+      "workflow_ids": [
+        "revision"
+      ]
+    },
+    {
+      "id": "部署运维-clip",
+      "task_type": "部署运维",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "半开检修区间",
+      "state": "编辑后尚未重放",
+      "invariant": "作业必须位于观察时间内且起点早于终点",
+      "observable": "有效草案保留作业，越界请求 400",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/domain/plan.py",
+        "linkweir/domain/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/plan.py",
+          "linkweir/domain/maintenance.py"
+        ],
+        "functions": [
+          "read_plan",
+          "read_orders"
+        ]
+      },
+      "workflow_ids": [
+        "maintenance"
+      ]
+    },
+    {
+      "id": "部署运维-precedence",
+      "task_type": "部署运维",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "链路限额",
+      "state": "多个作业同链路生效",
+      "invariant": "实际限额取最小值并列出全部生效作业",
+      "observable": "关闭高于限速，限速高于物理容量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "Capacity",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "部署运维-admission",
+      "task_type": "部署运维",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "有序需求分派",
+      "state": "多个等级抢占同一线路",
+      "invariant": "高等级优先，同级 ID 稳定",
+      "observable": "后入需求只见剩余余量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/domain/demand.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/demand.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "demand_order",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "部署运维-direction",
+      "task_type": "部署运维",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定路径",
+      "state": "用户提交非连续连接",
+      "invariant": "接续按有向边进行且不得回环",
+      "observable": "结构不合法则输入被拒绝",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/domain/bindings.py",
+        "linkweir/domain/plan.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/bindings.py",
+          "linkweir/domain/plan.py"
+        ],
+        "functions": [
+          "read_bindings",
+          "read_plan"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "部署运维-usage",
+      "task_type": "部署运维",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "线路实时余量",
+      "state": "时片内新需求先后获准",
+      "invariant": "总占用不超过当前限额",
+      "observable": "每段线路占用与路径票可独立核对",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "rows",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "部署运维-physical",
+      "task_type": "部署运维",
+      "capability_family": "方案对照及影响计算",
+      "subject": "物理风险组",
+      "state": "同一需求经过一个风险组的多条边",
+      "invariant": "物理成员、可用线路和经过的业务独立表示",
+      "observable": "组内同一活动需求只计一次",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/engine/topology.py",
+        "linkweir/engine/risks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/topology.py",
+          "linkweir/engine/risks.py"
+        ],
+        "functions": [
+          "Topology",
+          "risk_view"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "部署运维-minutes",
+      "task_type": "部署运维",
+      "capability_family": "方案对照及影响计算",
+      "subject": "需求分钟指标",
+      "state": "相邻时间段需求数变化",
+      "invariant": "需求分钟为数量乘时段持续时间",
+      "observable": "默认方案可查 27 个阻断需求分钟",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/engine/metrics.py",
+        "linkweir/engine/clock.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/metrics.py",
+          "linkweir/engine/clock.py"
+        ],
+        "functions": [
+          "summarize",
+          "slices"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "部署运维-idempotent",
+      "task_type": "部署运维",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "证据封存",
+      "state": "同输入多次封存",
+      "invariant": "相同结果按同一摘要寻址",
+      "observable": "出现一个可读记录文件",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/vault/folder.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/vault/folder.py"
+        ],
+        "functions": [
+          "create",
+          "write"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "部署运维-atomic",
+      "task_type": "部署运维",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "证据发布",
+      "state": "独立实例尝试写同一路径",
+      "invariant": "完整临时数据发布到最终名，名称有冲突则验证字节",
+      "observable": "同内容成功，冲突内容不覆盖",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "linkweir/vault/folder.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/folder.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "write",
+          "rehearse"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "部署运维-portable",
+      "task_type": "部署运维",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "独立交接档案",
+      "state": "只保留完整归档",
+      "invariant": "下载保留原始拓扑、计划、规约和完整输出",
+      "observable": "原拓扑移除后仍可读取和复算",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/web/endpoints.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/web/endpoints.py"
+        ],
+        "functions": [
+          "create",
+          "handle_api"
+        ]
+      },
+      "workflow_ids": [
+        "evidence"
+      ]
+    },
+    {
+      "id": "部署运维-integrity",
+      "task_type": "部署运维",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "内容校验",
+      "state": "文件中结果改变",
+      "invariant": "读回验证记录标识及输入和结果摘要",
+      "observable": "被修改的证据返回 409",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "checked",
+          "artifact"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "部署运维-semantics",
+      "task_type": "部署运维",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "计算规约",
+      "state": "历史内容语义不同",
+      "invariant": "使用已知规约重算规范化输入，校验语义结果摘要",
+      "observable": "可将内容损坏与规约不支持分开",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "linkweir/vault/recheck.py",
+        "linkweir/engine/simulation.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/recheck.py",
+          "linkweir/engine/simulation.py"
+        ],
+        "functions": [
+          "recheck",
+          "simulate"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "泛Agent需求-normalization",
+      "task_type": "泛Agent需求",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "有向拓扑",
+      "state": "输入列表重排",
+      "invariant": "按领域 ID 规范化身份",
+      "observable": "多次导入返回同一个摘要",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "linkweir/domain/snapshot.py",
+        "linkweir/vault/canonical.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/snapshot.py",
+          "linkweir/vault/canonical.py"
+        ],
+        "functions": [
+          "read_snapshot",
+          "digest"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "泛Agent需求-references",
+      "task_type": "泛Agent需求",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "线路站点引用",
+      "state": "输入引用生效前",
+      "invariant": "非法站点使整份拓扑输入失效",
+      "observable": "HTTP 400 且既有拓扑列表不变",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "read_spans",
+          "import_snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "泛Agent需求-parallel",
+      "task_type": "泛Agent需求",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "平行有向线路",
+      "state": "同端点独立链路",
+      "invariant": "链路按 ID 各自持有方向、容量和时延",
+      "observable": "fn-a 与 fn-b 可显示为两条边",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "linkweir/domain/spans.py",
+        "linkweir/engine/topology.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/spans.py",
+          "linkweir/engine/topology.py"
+        ],
+        "functions": [
+          "read_spans",
+          "Topology"
+        ]
+      },
+      "workflow_ids": [
+        "inventory"
+      ]
+    },
+    {
+      "id": "泛Agent需求-versions",
+      "task_type": "泛Agent需求",
+      "capability_family": "网络拓扑与业务约束",
+      "subject": "版本中的线路",
+      "state": "同名线路端点变化",
+      "invariant": "端点变化是新身份，属性变化是修改",
+      "observable": "差异 JSON 输出 replaced 或 modified",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/domain/revisions.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/revisions.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "compare_snapshots",
+          "revisions"
+        ]
+      },
+      "workflow_ids": [
+        "revision"
+      ]
+    },
+    {
+      "id": "泛Agent需求-clip",
+      "task_type": "泛Agent需求",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "半开检修区间",
+      "state": "编辑后尚未重放",
+      "invariant": "作业必须位于观察时间内且起点早于终点",
+      "observable": "有效草案保留作业，越界请求 400",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/domain/plan.py",
+        "linkweir/domain/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/plan.py",
+          "linkweir/domain/maintenance.py"
+        ],
+        "functions": [
+          "read_plan",
+          "read_orders"
+        ]
+      },
+      "workflow_ids": [
+        "maintenance"
+      ]
+    },
+    {
+      "id": "泛Agent需求-interval",
+      "task_type": "泛Agent需求",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "承载时间段",
+      "state": "需求与作业边界交错",
+      "invariant": "同一分钟只属于一个切片",
+      "observable": "JSON 切片首尾相接",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/engine/clock.py",
+        "linkweir/domain/interval.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/clock.py",
+          "linkweir/domain/interval.py"
+        ],
+        "functions": [
+          "slices",
+          "active"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "泛Agent需求-precedence",
+      "task_type": "泛Agent需求",
+      "capability_family": "观察时间轴和作业语义",
+      "subject": "链路限额",
+      "state": "多个作业同链路生效",
+      "invariant": "实际限额取最小值并列出全部生效作业",
+      "observable": "关闭高于限速，限速高于物理容量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "Capacity",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "泛Agent需求-direction",
+      "task_type": "泛Agent需求",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定路径",
+      "state": "用户提交非连续连接",
+      "invariant": "接续按有向边进行且不得回环",
+      "observable": "结构不合法则输入被拒绝",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "linkweir/domain/bindings.py",
+        "linkweir/domain/plan.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/domain/bindings.py",
+          "linkweir/domain/plan.py"
+        ],
+        "functions": [
+          "read_bindings",
+          "read_plan"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "泛Agent需求-sharp",
+      "task_type": "泛Agent需求",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "固定线路余量",
+      "state": "固定线受重叠限额",
+      "invariant": "固定路径失效不消耗容量，也不自动改道",
+      "observable": "阻断票上保留限额线路并重放后入需求",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/admission.py",
+        "linkweir/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/admission.py",
+          "linkweir/engine/capacity.py"
+        ],
+        "functions": [
+          "issue",
+          "consume"
+        ]
+      },
+      "workflow_ids": [
+        "route"
+      ]
+    },
+    {
+      "id": "泛Agent需求-usage",
+      "task_type": "泛Agent需求",
+      "capability_family": "逐段容量与路径核算",
+      "subject": "线路实时余量",
+      "state": "时片内新需求先后获准",
+      "invariant": "总占用不超过当前限额",
+      "observable": "每段线路占用与路径票可独立核对",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "linkweir/engine/capacity.py",
+        "linkweir/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/capacity.py",
+          "linkweir/engine/replay.py"
+        ],
+        "functions": [
+          "rows",
+          "run_slice"
+        ]
+      },
+      "workflow_ids": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "泛Agent需求-paired",
+      "task_type": "泛Agent需求",
+      "capability_family": "方案对照及影响计算",
+      "subject": "前后试算",
+      "state": "对比同一观察时段",
+      "invariant": "前后共享需求集合和拓扑，基线忽略作业及固定路径",
+      "observable": "可见同需求同分钟的两条路线",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "linkweir/engine/simulation.py",
+        "linkweir/engine/delta.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/simulation.py",
+          "linkweir/engine/delta.py"
+        ],
+        "functions": [
+          "simulate",
+          "ticket_changes"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "泛Agent需求-physical",
+      "task_type": "泛Agent需求",
+      "capability_family": "方案对照及影响计算",
+      "subject": "物理风险组",
+      "state": "同一需求经过一个风险组的多条边",
+      "invariant": "物理成员、可用线路和经过的业务独立表示",
+      "observable": "组内同一活动需求只计一次",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "linkweir/engine/topology.py",
+        "linkweir/engine/risks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/topology.py",
+          "linkweir/engine/risks.py"
+        ],
+        "functions": [
+          "Topology",
+          "risk_view"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "泛Agent需求-minutes",
+      "task_type": "泛Agent需求",
+      "capability_family": "方案对照及影响计算",
+      "subject": "需求分钟指标",
+      "state": "相邻时间段需求数变化",
+      "invariant": "需求分钟为数量乘时段持续时间",
+      "observable": "默认方案可查 27 个阻断需求分钟",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "linkweir/engine/metrics.py",
+        "linkweir/engine/clock.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/engine/metrics.py",
+          "linkweir/engine/clock.py"
+        ],
+        "functions": [
+          "summarize",
+          "slices"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "泛Agent需求-portable",
+      "task_type": "泛Agent需求",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "独立交接档案",
+      "state": "只保留完整归档",
+      "invariant": "下载保留原始拓扑、计划、规约和完整输出",
+      "observable": "原拓扑移除后仍可读取和复算",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/web/endpoints.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/web/endpoints.py"
+        ],
+        "functions": [
+          "create",
+          "handle_api"
+        ]
+      },
+      "workflow_ids": [
+        "evidence"
+      ]
+    },
+    {
+      "id": "泛Agent需求-integrity",
+      "task_type": "泛Agent需求",
+      "capability_family": "内容寻址及复算证据",
+      "subject": "内容校验",
+      "state": "文件中结果改变",
+      "invariant": "读回验证记录标识及输入和结果摘要",
+      "observable": "被修改的证据返回 409",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "linkweir/vault/records.py",
+        "linkweir/application.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "linkweir/vault/records.py",
+          "linkweir/application.py"
+        ],
+        "functions": [
+          "checked",
+          "artifact"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    }
+  ]
+}

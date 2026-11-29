@@ -1,0 +1,67 @@
+{
+  "language": "Python + HTML + CSS + JavaScript",
+  "project_shape": "fullstack",
+  "requirements": [
+    "Python 3.11+",
+    "支持 Canvas 与原生 ES 模块的浏览器"
+  ],
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "build_command": "python3 -m compileall -q linkweir",
+  "run_command": "python3 -m linkweir",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "import",
+      "command": "python3 -m linkweir --check=import"
+    },
+    {
+      "workflow_id": "inventory",
+      "command": "python3 -m linkweir --check=inventory"
+    },
+    {
+      "workflow_id": "maintenance",
+      "command": "python3 -m linkweir --check=maintenance"
+    },
+    {
+      "workflow_id": "sweep",
+      "command": "python3 -m linkweir --check=sweep"
+    },
+    {
+      "workflow_id": "route",
+      "command": "python3 -m linkweir --check=route"
+    },
+    {
+      "workflow_id": "compare",
+      "command": "python3 -m linkweir --check=compare"
+    },
+    {
+      "workflow_id": "impact",
+      "command": "python3 -m linkweir --check=impact"
+    },
+    {
+      "workflow_id": "timeline",
+      "command": "python3 -m linkweir --check=timeline"
+    },
+    {
+      "workflow_id": "seal",
+      "command": "python3 -m linkweir --check=seal"
+    },
+    {
+      "workflow_id": "evidence",
+      "command": "python3 -m linkweir --check=evidence"
+    },
+    {
+      "workflow_id": "verify",
+      "command": "python3 -m linkweir --check=verify"
+    },
+    {
+      "workflow_id": "revision",
+      "command": "python3 -m linkweir --check=revision"
+    }
+  ]
+}
