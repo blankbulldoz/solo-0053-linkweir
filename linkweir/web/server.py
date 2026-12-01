@@ -35,6 +35,9 @@ def create_server(host, port, app, quiet=False):
             except OSError as exc:
                 self.log_error('local I/O error: %s', exc)
                 respond(self, 500, {'error': '本地证据目录读写失败'})
+            except Exception as exc:  # 计算或内部规约异常不应中断连接
+                self.log_error('api error: %s', exc)
+                respond(self, 500, {'error': '试算服务内部错误，请保留输入后重试'})
 
         def do_GET(self):
             self.handle_request(False)

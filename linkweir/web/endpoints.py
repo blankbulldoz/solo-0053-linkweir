@@ -5,12 +5,21 @@ from ..vault.folder import Missing
 from .httpio import read_json, respond
 
 EXAMPLE = Path(__file__).resolve().parents[2] / 'examples' / 'strait.json'
+EXAMPLES = {
+    'strait': EXAMPLE,
+    'strait-withdraw': Path(__file__).resolve().parents[2] / 'examples' / 'strait-withdraw.json',
+}
 
 
 def handle_api(handler, parts, write):
     app = handler.app
     if parts == ['api', 'example'] and not write:
         respond(handler, 200, json.loads(EXAMPLE.read_bytes()))
+    elif len(parts) == 3 and parts[:2] == ['api', 'example'] and not write:
+        path = EXAMPLES.get(parts[2])
+        if path is None:
+            raise Missing('示例案例不存在')
+        respond(handler, 200, json.loads(path.read_bytes()))
     elif parts == ['api', 'topologies']:
         if write:
             respond(handler, 201, app.import_snapshot(read_json(handler)))
@@ -28,6 +37,12 @@ def handle_api(handler, parts, write):
         else:
             seal = parts[1] == 'archive'
             respond(handler, 201 if seal else 200, app.rehearse(payload, seal))
+    elif parts in (['api', 'withdraw-trial'], ['api', 'withdraw-evaluate']) and write:
+        payload = read_json(handler)
+        if parts[1] == 'withdraw-trial':
+            respond(handler, 200, app.withdraw_trial(payload))
+        else:
+            respond(handler, 200, app.withdraw_evaluate(payload))
     elif parts == ['api', 'archive'] and not write:
         respond(handler, 200, {'ids': app.vault.keys('records')})
     elif len(parts) in (3, 4) and parts[:2] == ['api', 'archive'] and not write:

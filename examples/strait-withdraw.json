@@ -1,0 +1,433 @@
+{
+  "snapshot": {
+    "version": 1,
+    "name": "鹭峡骨干环（撤单试算改例）",
+    "sites": [
+      {
+        "id": "ferry",
+        "name": "渡口",
+        "x": 8,
+        "y": 49
+      },
+      {
+        "id": "north",
+        "name": "北坪",
+        "x": 29,
+        "y": 22
+      },
+      {
+        "id": "marsh",
+        "name": "苇汊",
+        "x": 29,
+        "y": 77
+      },
+      {
+        "id": "spire",
+        "name": "石脊",
+        "x": 53,
+        "y": 22
+      },
+      {
+        "id": "inlet",
+        "name": "小湾",
+        "x": 53,
+        "y": 77
+      },
+      {
+        "id": "east",
+        "name": "东堤",
+        "x": 75,
+        "y": 49
+      },
+      {
+        "id": "isle",
+        "name": "外汊",
+        "x": 93,
+        "y": 49
+      },
+      {
+        "id": "lock",
+        "name": "峡闸",
+        "x": 75,
+        "y": 21
+      },
+      {
+        "id": "gw1",
+        "name": "西涧口",
+        "x": 2,
+        "y": 72
+      },
+      {
+        "id": "gw2",
+        "name": "西涧深处",
+        "x": 2,
+        "y": 90
+      },
+      {
+        "id": "gw3",
+        "name": "旧缆房",
+        "x": 14,
+        "y": 92
+      }
+    ],
+    "spans": [
+      {
+        "id": "fn-a",
+        "source": "ferry",
+        "target": "north",
+        "capacity": 160,
+        "delay": 3,
+        "risks": [
+          "west-duct"
+        ]
+      },
+      {
+        "id": "fn-b",
+        "source": "ferry",
+        "target": "north",
+        "capacity": 70,
+        "delay": 4,
+        "risks": [
+          "west-duct"
+        ]
+      },
+      {
+        "id": "fm",
+        "source": "ferry",
+        "target": "marsh",
+        "capacity": 140,
+        "delay": 5,
+        "risks": [
+          "south-bank"
+        ]
+      },
+      {
+        "id": "ns",
+        "source": "north",
+        "target": "spire",
+        "capacity": 150,
+        "delay": 4,
+        "risks": [
+          "ridge"
+        ]
+      },
+      {
+        "id": "ne",
+        "source": "north",
+        "target": "east",
+        "capacity": 100,
+        "delay": 10,
+        "risks": [
+          "ridge",
+          "shared-port"
+        ]
+      },
+      {
+        "id": "mi",
+        "source": "marsh",
+        "target": "inlet",
+        "capacity": 135,
+        "delay": 4,
+        "risks": [
+          "south-bank"
+        ]
+      },
+      {
+        "id": "se",
+        "source": "spire",
+        "target": "east",
+        "capacity": 155,
+        "delay": 4,
+        "risks": [
+          "backbone"
+        ]
+      },
+      {
+        "id": "ie",
+        "source": "inlet",
+        "target": "east",
+        "capacity": 110,
+        "delay": 5,
+        "risks": [
+          "backbone"
+        ]
+      },
+      {
+        "id": "ei",
+        "source": "east",
+        "target": "isle",
+        "capacity": 175,
+        "delay": 3,
+        "risks": [
+          "coast"
+        ]
+      },
+      {
+        "id": "sl",
+        "source": "spire",
+        "target": "lock",
+        "capacity": 95,
+        "delay": 3,
+        "risks": [
+          "ridge"
+        ]
+      },
+      {
+        "id": "li",
+        "source": "lock",
+        "target": "isle",
+        "capacity": 90,
+        "delay": 6,
+        "risks": [
+          "coast"
+        ]
+      },
+      {
+        "id": "en",
+        "source": "east",
+        "target": "north",
+        "capacity": 90,
+        "delay": 6,
+        "risks": [
+          "shared-port"
+        ]
+      },
+      {
+        "id": "me",
+        "source": "marsh",
+        "target": "east",
+        "capacity": 70,
+        "delay": 8,
+        "risks": [
+          "marsh-spur"
+        ]
+      },
+      {
+        "id": "im",
+        "source": "inlet",
+        "target": "marsh",
+        "capacity": 95,
+        "delay": 4,
+        "risks": [
+          "south-bank"
+        ]
+      },
+      {
+        "id": "rg1",
+        "source": "ferry",
+        "target": "gw1",
+        "capacity": 60,
+        "delay": 6,
+        "risks": [
+          "west-remote"
+        ]
+      },
+      {
+        "id": "rg2",
+        "source": "gw1",
+        "target": "gw2",
+        "capacity": 40,
+        "delay": 5,
+        "risks": [
+          "west-remote"
+        ]
+      },
+      {
+        "id": "rg3",
+        "source": "gw2",
+        "target": "gw3",
+        "capacity": 30,
+        "delay": 4,
+        "risks": [
+          "west-remote"
+        ]
+      },
+      {
+        "id": "rg4",
+        "source": "gw1",
+        "target": "gw3",
+        "capacity": 25,
+        "delay": 7,
+        "risks": [
+          "west-remote"
+        ]
+      }
+    ],
+    "demands": [
+      {
+        "id": "gold-pulse",
+        "name": "核心同步",
+        "source": "ferry",
+        "target": "isle",
+        "tier": "gold",
+        "rate": 75,
+        "limit": 18,
+        "start": 0,
+        "end": 100
+      },
+      {
+        "id": "silver-relay",
+        "name": "区域中继",
+        "source": "north",
+        "target": "isle",
+        "tier": "silver",
+        "rate": 60,
+        "limit": 18,
+        "start": 15,
+        "end": 95
+      },
+      {
+        "id": "bulk-mirror",
+        "name": "异地镜像",
+        "source": "ferry",
+        "target": "east",
+        "tier": "bulk",
+        "rate": 55,
+        "limit": 20,
+        "start": 0,
+        "end": 120
+      },
+      {
+        "id": "east-return",
+        "name": "回程采样",
+        "source": "east",
+        "target": "north",
+        "tier": "silver",
+        "rate": 45,
+        "limit": 9,
+        "start": 34,
+        "end": 104
+      },
+      {
+        "id": "shore-sync",
+        "name": "沿岸同步",
+        "source": "marsh",
+        "target": "isle",
+        "tier": "bulk",
+        "rate": 30,
+        "limit": 16,
+        "start": 50,
+        "end": 112
+      }
+    ]
+  },
+  "plan": {
+    "name": "鹭峡撤单试算改例 · fn-a 双限与南岸",
+    "window": {
+      "start": 0,
+      "end": 120
+    },
+    "orders": [
+      {
+        "id": "wo-fna-tight",
+        "name": "fn-a 北向纤芯紧限",
+        "span": "fn-a",
+        "start": 20,
+        "end": 100,
+        "cap": 20
+      },
+      {
+        "id": "wo-fna-loose",
+        "name": "fn-a 北向纤芯松限",
+        "span": "fn-a",
+        "start": 35,
+        "end": 85,
+        "cap": 80
+      },
+      {
+        "id": "wo-south-mi",
+        "name": "南岸苇汊至小湾维护",
+        "span": "mi",
+        "start": 40,
+        "end": 95,
+        "cap": 18
+      },
+      {
+        "id": "wo-east-ei",
+        "name": "东堤至外汊限流",
+        "span": "ei",
+        "start": 50,
+        "end": 90,
+        "cap": 80
+      },
+      {
+        "id": "wo-me-spur",
+        "name": "苇汊至东堤支线限流",
+        "span": "me",
+        "start": 45,
+        "end": 92,
+        "cap": 24
+      },
+      {
+        "id": "wo-rg1a",
+        "name": "远溪作业1",
+        "span": "rg1",
+        "start": 10,
+        "end": 110,
+        "cap": 10
+      },
+      {
+        "id": "wo-rg1b",
+        "name": "远溪作业2",
+        "span": "rg1",
+        "start": 25,
+        "end": 95,
+        "cap": 15
+      },
+      {
+        "id": "wo-rg2a",
+        "name": "远溪作业3",
+        "span": "rg2",
+        "start": 30,
+        "end": 100,
+        "cap": 12
+      },
+      {
+        "id": "wo-rg2b",
+        "name": "远溪作业4",
+        "span": "rg2",
+        "start": 45,
+        "end": 80,
+        "cap": 18
+      },
+      {
+        "id": "wo-rg3a",
+        "name": "远溪作业5",
+        "span": "rg3",
+        "start": 20,
+        "end": 120,
+        "cap": 8
+      },
+      {
+        "id": "wo-rg3b",
+        "name": "远溪作业6",
+        "span": "rg3",
+        "start": 55,
+        "end": 75,
+        "cap": 10
+      },
+      {
+        "id": "wo-rg4a",
+        "name": "远溪作业7",
+        "span": "rg4",
+        "start": 40,
+        "end": 100,
+        "cap": 14
+      },
+      {
+        "id": "wo-rg4b",
+        "name": "远溪作业8",
+        "span": "rg4",
+        "start": 50,
+        "end": 88,
+        "cap": 16
+      }
+    ],
+    "bindings": []
+  },
+  "withdraw_demo": {
+    "segment_start": 55,
+    "demand_id": "shore-sync",
+    "note": "fn-a 两项同时限额、南岸 mi 维护；撤回 wo-fna-tight 会释放 gold-pulse 改道，目标仍阻断；最小撤回为 2，共两个集合。"
+  }
+}

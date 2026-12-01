@@ -4,20 +4,45 @@ const reason = {unreachable:'无可达线路', latency:'超出时延预算', cap
   fixed_latency:'固定路径超时延', fixed_capacity:'固定路径容量不足'};
 const tier = {gold:'金级', silver:'银级', bulk:'批量'};
 
-export function drawTickets(snapshot, slice, selected, choose) {
+export function drawTickets(snapshot, slice, selected, choose, onWithdraw) {
   const demands = new Map(snapshot.demands.map(demand => [demand.id, demand]));
   const blocked = slice.tickets.filter(ticket => ticket.status === 'blocked').length;
   get('traffic-count').textContent = `${slice.tickets.length - blocked} 项承载 / ${blocked} 项阻断`;
   get('tickets').replaceChildren(...slice.tickets.map(ticket => {
-    const button = el('button', undefined, 'ticket');
-    button.type = 'button';
-    button.setAttribute('aria-pressed', String(ticket.id === selected));
-    button.append(el('strong', demands.get(ticket.id).name),
-      el('span', ticket.status === 'blocked' ? '阻断' : '已承载', `tag ${ticket.status}`),
+    const card = el('div', undefined, 'ticket');
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
+    card.setAttribute('aria-pressed', String(ticket.id === selected));
+    card.setAttribute('aria-label', `${demands.get(ticket.id).name}，${ticket.status === 'blocked' ? '阻断' : '已承载'}`);
+    const main = el('div', undefined, 'ticket-main');
+    main.append(el('strong', demands.get(ticket.id).name),
       el('small', `${tier[ticket.tier]} · ${ticket.rate} Mbps${ticket.fixed ? ' · 固定' : ''}`),
       el('small', ticket.delay == null ? '—' : `${ticket.delay} ms`, 'mono'));
-    button.onclick = () => { choose(ticket.id); get('tickets').querySelector('[aria-pressed=true]')?.focus(); };
-    return button;
+    const side = el('div', undefined, 'ticket-side');
+    side.append(el('span', ticket.status === 'blocked' ? '阻断' : '已承载', `tag ${ticket.status}`));
+    if (ticket.status === 'blocked' && typeof onWithdraw === 'function') {
+      const trial = el('button', '撤单试算', 'ticket-withdraw');
+      trial.type = 'button';
+      trial.setAttribute('aria-label', `对阻断票 ${ticket.id} 发起撤单试算`);
+      trial.addEventListener('click', event => {
+        event.stopPropagation();
+        onWithdraw(ticket.id);
+      });
+      side.append(trial);
+    }
+    card.append(main, side);
+    const activate = () => {
+      choose(ticket.id);
+      card.focus();
+    };
+    card.addEventListener('click', activate);
+    card.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activate();
+      }
+    });
+    return card;
   }));
   const ticket = slice.tickets.find(t => t.id === selected);
   const target = get('detail');
@@ -45,7 +70,11 @@ export function table(headers, rows) {
   const body = table.createTBody();
   for (const row of rows) {
     const tr = body.insertRow();
-    tr.append(...row.map(value => el('td', value)));
+    for (const value of row) {
+      const cell = tr.insertCell();
+      if (value && typeof value === 'object' && value.nodeType) cell.append(value);
+      else cell.textContent = value == null ? '' : String(value);
+    }
   }
   return table;
 }

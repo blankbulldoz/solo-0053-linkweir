@@ -1,6 +1,7 @@
 """Bounded production HTTP walkthroughs for the sample network."""
 import copy
 import json
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 from urllib.error import HTTPError
@@ -9,6 +10,8 @@ from urllib.request import Request, urlopen
 from .application import Workbench
 from .vault.folder import FolderVault
 from .web.server import create_server
+
+WITHDRAW_EXAMPLE = Path(__file__).resolve().parent.parent / 'examples' / 'strait-withdraw.json'
 
 
 def require(condition, label):
@@ -92,11 +95,72 @@ def observe(name, call, vault):
         diff = call(f'revisions/{ident}/{newer_id}')
         require(diff['spans']['changed'] == [{'id': 'fn-a', 'state': 'replaced', 'fields': ['source']}], '同名线路换端点必须标记为替换')
         call(f'revisions/{ident}/' + '0' * 64, expect=404)
+    elif name == 'withdraw':
+        scenario = json.loads(WITHDRAW_EXAMPLE.read_bytes())
+        variant = call('example/strait-withdraw')
+        require(variant['plan']['orders'] and len(variant['plan']['orders']) == 13, '撤单改例应随示例入口提供 13 项在场作业')
+        wid = call('topologies', scenario['snapshot'])['id']
+        body = {'snapshot_id': wid, 'plan': scenario['plan']}
+        rehearsal = call('rehearse', body)['result']
+        segment = next(row for row in rehearsal['slices'] if row['start'] == 55)
+        require(segment['end'] == 75, '撤单试算改例的目标段应为 55–75')
+        current = next(t for t in segment['rehearsal']['tickets'] if t['id'] == 'shore-sync')
+        require(current['status'] == 'blocked' and set(current['limiters']) == {'me', 'ei'}, '目标票应在 55–75 段被 me/ei 共同阻断')
+
+        trial = call('withdraw-trial', {**body, 'segment_start': 55, 'demand_id': 'shore-sync'})['trial']
+        require(trial['minimum'] == 2, f"最小撤回数应为 2，实际 {trial['minimum']}")
+        sets = {tuple(sorted(s['orders'])) for s in trial['sets']}
+        require(sets == {('wo-east-ei', 'wo-me-spur'), ('wo-east-ei', 'wo-south-mi')},
+                f"最小集合应为两个双撤回集合，实际 {sorted(sets)}")
+        require(all(s['restored'] and s['target']['status'] == 'routed' for s in trial['sets']), '每个返回集合都必须确实恢复目标')
+        by_set = {tuple(sorted(s['orders'])): s for s in trial['sets']}
+        require(by_set[('wo-east-ei', 'wo-south-mi')]['target']['path'] == ['mi', 'ie', 'ei'], '南岸集合应经 mi-ie-ei 恢复')
+        require(by_set[('wo-east-ei', 'wo-me-spur')]['target']['path'] == ['me', 'ei'], '支线集合应经 me-ei 恢复')
+
+        prune = trial['pruning']
+        require(prune['candidate_total'] == 13 and prune['relevant_count'] == 5 and prune['distant_count'] == 8,
+                '应识别 5 个闭包相关作业与 8 个远溪作业')
+        require(prune['naive_replays'] == 92 and prune['performed_replays'] == 16 and prune['saved_replays'] == 76,
+                f"剪枝复跑统计不符：{prune['naive_replays']}/{prune['performed_replays']}/{prune['saved_replays']}")
+        require(len(prune['distant_orders']) == 8 and all(o['span'].startswith('rg') for o in prune['distant_orders']),
+                '被剪枝作业应全部位于远溪支线')
+        cert = trial['certification']
+        require(cert and cert['match'] and cert['full_replays'] == 92, '小规模场景必须通过全候选交叉核验')
+
+        trap = next(p for p in trial['singleton_probes'] if p['orders'] == ['wo-fna-tight'])
+        require(trap['reroute_trap'] and not trap['restored'], '撤回紧限 fn-a 作业应构成高等级改道陷阱且目标仍阻断')
+        gold_effect = next(e for e in trap['high_priority_effects'] if e['id'] == 'gold-pulse')
+        require(gold_effect['to_path'] == ['fn-a', 'ns', 'se', 'ei'] and gold_effect['after_status'] == 'routed',
+                '陷阱动作应释放 gold-pulse 改道 fn-a-ns-se-ei')
+
+        trap_eval = call('withdraw-evaluate', {**body, 'segment_start': 55, 'demand_id': 'shore-sync',
+                                               'orders': ['wo-fna-tight']})['evaluation']
+        require(trap_eval['restored'] is False and trap_eval['target_after']['status'] == 'blocked', '逐集合回查陷阱应仍为阻断')
+        gold_after = next(t for t in trap_eval['replay']['tickets'] if t['id'] == 'gold-pulse')
+        require(gold_after['path'] == ['fn-a', 'ns', 'se', 'ei'], '回查重放的高等级路径须与试算一致')
+        for orders in (['wo-south-mi', 'wo-east-ei'], ['wo-me-spur', 'wo-east-ei']):
+            checked = call('withdraw-evaluate', {**body, 'segment_start': 55, 'demand_id': 'shore-sync',
+                                                  'orders': orders})['evaluation']
+            require(checked['restored'], f"集合 {orders} 回查必须恢复目标")
+
+        # 白名单收窄：只允许 fn-a 两项时不存在最小解，且剪枝报告只含这两个候选。
+        narrow = call('withdraw-trial', {**body, 'segment_start': 55, 'demand_id': 'shore-sync',
+                                          'order_ids': ['wo-fna-tight', 'wo-fna-loose']})['trial']
+        require(narrow['minimum'] is None and narrow['sets'] == [], '只撤回 fn-a 两项不能恢复目标')
+        require(narrow['pruning']['candidate_total'] == 2 and narrow['pruning']['distant_count'] == 0,
+                '白名单即候选全集，剪枝统计应随输入变化')
+
+        # 输入边界与错误码。
+        call('withdraw-trial', {**body, 'segment_start': 60, 'demand_id': 'shore-sync'}, expect=400)
+        call('withdraw-trial', {**body, 'segment_start': 55, 'demand_id': 'missing'}, expect=400)
+        call('withdraw-trial', {**body, 'segment_start': 55, 'demand_id': 'shore-sync',
+                                 'order_ids': ['wo-ghost']}, expect=400)
+        call('withdraw-evaluate', {**body, 'segment_start': 55, 'demand_id': 'shore-sync'}, expect=400)
     else:
         raise ValueError(f'未知工作流 {name}')
 
 
-WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision')
+WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision', 'withdraw')
 
 
 def check(name):
@@ -123,7 +187,14 @@ def check(name):
                         return result
 
                     with urlopen(base, timeout=5) as homepage:
-                        require('检修窗口预演'.encode() in homepage.read(), '应提供 HTML 工作台')
+                        html = homepage.read()
+                        require('检修窗口预演'.encode() in html, '应提供 HTML 工作台')
+                        require('撤单试算'.encode() in html and b'id="withdraw"' in html
+                                and b'id="load-withdraw-case"' in html, '工作台应提供撤单试算对话框与案例入口')
+                        require(b'/static/withdraw.css' in html, '撤单试算样式应随页面加载')
+                    with urlopen(base + 'static/withdraw.js', timeout=5) as asset:
+                        require(asset.status == 200 and b'withdraw-trial' in asset.read(),
+                                '撤单试算模块应可由静态入口加载')
                     observe(workflow, call, vault)
                 finally:
                     server.shutdown()

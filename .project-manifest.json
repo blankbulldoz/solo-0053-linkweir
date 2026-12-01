@@ -132,6 +132,24 @@
         "application",
         "http"
       ]
+    },
+    {
+      "id": "withdraw-trial",
+      "name": "阻断票撤单试算",
+      "paths": [
+        "linkweir/engine/withdraw.py",
+        "linkweir/web/static/withdraw.js",
+        "linkweir/web/static/withdraw.css",
+        "examples/strait-withdraw.json",
+        "tests/test_withdraw.py"
+      ],
+      "responsibility": "按段枚举最小撤回集合与全部同最小集合，闭包剪枝并逐集合重放回查",
+      "owned_facts": "当段在场作业、时延可行闭包、分层枚举结果、剪枝复跑统计与交叉核验",
+      "consumers": [
+        "http",
+        "screen",
+        "application"
+      ]
     }
   ],
   "workflows": [
@@ -365,6 +383,27 @@
         "archive",
         "topology"
       ]
+    },
+    {
+      "id": "withdraw",
+      "name": "对阻断票运行撤单试算",
+      "entry": "POST /api/withdraw-trial",
+      "success": "返回最小撤回数、全部同最小集合、剪枝节省与逐集合回查数据",
+      "failure": "段起点或需求不存在、白名单含不在场作业返回 400；剪枝交叉核验不一致返回 500",
+      "verification": "python3 -m linkweir --check=withdraw",
+      "steps": [
+        "载入 fn-a 双限与南岸维护的鹭峡改例并定位 55–75 段阻断票",
+        "分层枚举闭包内撤回集合并完整优先重放",
+        "核对两个最小集合、8 个远溪剪枝作业、76 次复跑节省与高等级改道陷阱",
+        "用 withdraw-evaluate 逐集合回查"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "withdraw-trial",
+        "routing",
+        "screen"
+      ]
     }
   ],
   "complexity": {
@@ -381,7 +420,9 @@
       "lineage",
       "recovery_rollback",
       "concurrency",
-      "state_machine"
+      "state_machine",
+      "withdrawal_search",
+      "closure_pruning"
     ],
     "mechanism_evidence": {
       "snapshot_consistency": [
@@ -398,10 +439,12 @@
       ],
       "capacity": [
         "sweep",
-        "route"
+        "route",
+        "withdraw"
       ],
       "ranking_reorder": [
-        "route"
+        "route",
+        "withdraw"
       ],
       "versioning_audit": [
         "revision",
@@ -418,7 +461,8 @@
       "error_propagation": [
         "import",
         "maintenance",
-        "verify"
+        "verify",
+        "withdraw"
       ],
       "lineage": [
         "impact",
@@ -433,6 +477,12 @@
       "state_machine": [
         "timeline",
         "compare"
+      ],
+      "withdrawal_search": [
+        "withdraw"
+      ],
+      "closure_pruning": [
+        "withdraw"
       ]
     }
   }
