@@ -5,12 +5,19 @@ from ..vault.folder import Missing
 from .httpio import read_json, respond
 
 EXAMPLE = Path(__file__).resolve().parents[2] / 'examples' / 'strait.json'
+EXPANSION_EXAMPLE = Path(__file__).resolve().parents[2] / 'examples' / 'expansion-lab.json'
 
 
 def handle_api(handler, parts, write):
     app = handler.app
     if parts == ['api', 'example'] and not write:
         respond(handler, 200, json.loads(EXAMPLE.read_bytes()))
+    elif parts == ['api', 'expansion', 'example'] and not write:
+        respond(handler, 200, json.loads(EXPANSION_EXAMPLE.read_bytes()))
+    elif parts == ['api', 'expansion', 'analyze'] and write:
+        respond(handler, 200, app.expansion_analyze(read_json(handler)))
+    elif parts == ['api', 'expansion', 'verify'] and write:
+        respond(handler, 200, app.expansion_verify(read_json(handler)))
     elif parts == ['api', 'topologies']:
         if write:
             respond(handler, 201, app.import_snapshot(read_json(handler)))

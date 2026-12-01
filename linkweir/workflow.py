@@ -92,11 +92,76 @@ def observe(name, call, vault):
         diff = call(f'revisions/{ident}/{newer_id}')
         require(diff['spans']['changed'] == [{'id': 'fn-a', 'state': 'replaced', 'fields': ['source']}], '同名线路换端点必须标记为替换')
         call(f'revisions/{ident}/' + '0' * 64, expect=404)
+    elif name == 'expansion':
+        lab = call('expansion/example')
+        require({'snapshot', 'plan', 'expansion'} <= set(lab), '增容演练样例必须自包含拓扑、原草案与提案')
+        proposal = lab['expansion']
+        require(3 <= len(proposal['candidates']) <= 8, '候选线路必须为 3–8 条')
+        body = {'snapshot': lab['snapshot'], 'plan': lab['plan'], 'expansion': proposal}
+        result = call('expansion/analyze', body)
+        require(result['baseline']['gold_blocked_minutes'] == 180, '演练基线金级阻断应为 180 分钟')
+        require(result['best_gold_minutes'] == 0 and result['gold_improvement_minutes'] == 180,
+                '串联对同时增容必须把金级阻断压到 0')
+        # 两条串联线路各自的每一档单独增容都必须完全无效（互补性）。
+        solo = {(row['span'], row['tier']): row for row in result['solo_effects']}
+        for span_id in ('jp-w', 'jp-e'):
+            candidate = next(item for item in proposal['candidates'] if item['span'] == span_id)
+            for tier in candidate['tiers']:
+                row = solo[(span_id, tier['id'])]
+                require(row['gold_blocked_minutes'] == 180 and row['benefit_minutes'] == 0,
+                        f'{span_id} 单独增容 {tier["id"]} 不应产生金级收益')
+        # 更宽路线容量充足但时延不合格，任何档位都不改变金级结果。
+        audit = {row['demand']: row for row in result['route_audit']}
+        wide = audit['gold-joint']['latency_ineligible_route']
+        require(wide == {'delay': 21, 'limit': 20, 'excess': 1,
+                         'path': ['wr-a', 'wr-b', 'wr-c']}, '更宽路线必须以 21>20 ms 判定延迟不合格')
+        for span_id in ('wr-a', 'wr-b', 'wr-c'):
+            candidate = next(item for item in proposal['candidates'] if item['span'] == span_id)
+            for tier in candidate['tiers']:
+                require(solo[(span_id, tier['id'])]['benefit_minutes'] == 0,
+                        f'延迟不合格宽路 {span_id} 的档位不应有金级收益')
+        # 同效前沿必须给出“便宜但新增改道”与“较贵但零改道”两个权衡点。
+        frontier = result['tradeoff_frontier']
+        require([(o['cost'], o['reroute_minutes']) for o in frontier] == [(24000, 80), (60000, 0)],
+                '金级同效前沿应为费用/改道两个权衡点')
+        require(all(o['cost'] <= proposal['budget'] for o in frontier), '前沿方案必须在总预算内')
+        require(result['recommended']['selection'] == {'jp-w': 'jw-100', 'jp-e': 'je-100'},
+                '最低费用最优方案应是串联对 100 Mbps 档')
+        # 复核端点对推荐方案与高费用零改道方案都必须独立复算一致。
+        for option in frontier:
+            verified = call('expansion/verify', {
+                **body, 'selection': option['selection'],
+                'reported': {'cost': option['cost'],
+                             'gold_blocked_minutes': option['gold_blocked_minutes'],
+                             'reroute_minutes': option['reroute_minutes']}})
+            require(verified['verified'] and verified['reported_check']['matches'], '值班复核必须与所报收益一致')
+            require(verified['metrics']['gold_blocked_minutes'] == 0, '复核重跑金级阻断必须为 0')
+        # 采购价位跳变：串联对的 100→140 悬崖必须建议扩搜；宽路悬崖不得为金级目标建议扩搜。
+        jumps = result['price_jumps']
+        expanded = {(j['span'], j['to_tier']['id']): j for j in jumps if j['recommend_expand_search']}
+        require(('jp-w', 'jw-140') in expanded and ('jp-e', 'je-140') in expanded,
+                '串联对的价位跳变必须进入采购扩搜清单')
+        require(all(not j['recommend_expand_search'] for j in jumps if j['span'].startswith('wr')),
+                '延迟不合格宽路的价位跳变不应建议为金级目标扩大搜索')
+        require(all(j['joint_required'] for j in jumps if j['span'].startswith('jp-') and j['flag'] == 'unit_price_cliff'),
+                '串联对跳变应标注单线零收益的联合必需件角色')
+        # 所有候选重跑必须沿用原检修限额与需求排序。
+        require(result['basis']['demand_order'] == ['gold-joint', 'silver-north'], '需求必须按等级与 ID 排序')
+        require([o['id'] for o in result['basis']['maintenance_orders']] == ['wo-wide'], '必须沿用原检修限额')
+        require(result['basis']['slice_count'] == 5, '演练时间轴应切出 5 段')
+        # 输入边界：候选不足 3 条、选择未知档位都返回 400。
+        too_few = copy.deepcopy(body)
+        too_few['expansion']['candidates'] = too_few['expansion']['candidates'][:2]
+        call('expansion/analyze', too_few, 400)
+        call('expansion/verify', {**body, 'selection': {'jp-w': 'no-such-tier'}}, 400)
+        bad_span = copy.deepcopy(body)
+        bad_span['expansion']['candidates'][0]['span'] = 'ghost-line'
+        call('expansion/analyze', bad_span, 400)
     else:
         raise ValueError(f'未知工作流 {name}')
 
 
-WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision')
+WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision', 'expansion')
 
 
 def check(name):

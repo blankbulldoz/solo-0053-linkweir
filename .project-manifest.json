@@ -132,6 +132,24 @@
         "application",
         "http"
       ]
+    },
+    {
+      "id": "expansion",
+      "name": "增容提案离散档选案与复核",
+      "paths": [
+        "linkweir/domain/proposal.py",
+        "linkweir/engine/expansion.py",
+        "linkweir/web/static/expansion.js",
+        "linkweir/web/static/expansion.css",
+        "examples/expansion-lab.json"
+      ],
+      "responsibility": "在预算内枚举候选线路离散升级档组合，按原检修限额与需求排序重跑，以金级阻断分钟为主目标给出费用/改道权衡前沿、价位跳变扩搜清单与值班复核证据",
+      "owned_facts": "候选线路与升级档、预算、组合评估指标、Pareto 前沿、价位跳变与复核比对",
+      "consumers": [
+        "http",
+        "application",
+        "screen"
+      ]
     }
   ],
   "workflows": [
@@ -365,6 +383,31 @@
         "archive",
         "topology"
       ]
+    },
+    {
+      "id": "expansion",
+      "name": "增容提案选案、串联互补验证与值班复核",
+      "entry": "POST /api/expansion/analyze；POST /api/expansion/verify；GET /api/expansion/example",
+      "success": "串联单线增容零收益而同时增容消除金级阻断；延迟不合格宽路对照不产生收益；前沿给出费用/改道权衡；复核复算一致；价位跳变标出扩搜线路",
+      "failure": "候选少于 3 条或多于 8 条、引用未知线路/档位、预算非法返回 400",
+      "verification": "python3 -m linkweir --check=expansion",
+      "steps": [
+        "载入自包含合成演练（两条串联互补线路与一条延迟不合格宽路）",
+        "枚举预算内离散档组合并复用原检修限额与需求排序逐段重跑",
+        "计算金级阻断、新增改道与费用 Pareto 前沿及单线收益",
+        "对推荐与权衡方案调用复核端点比对所报收益",
+        "输出采购价位跳变与扩大候选搜索建议"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "expansion",
+        "topology",
+        "window",
+        "routing",
+        "evaluation",
+        "screen"
+      ]
     }
   ],
   "complexity": {
@@ -381,7 +424,11 @@
       "lineage",
       "recovery_rollback",
       "concurrency",
-      "state_machine"
+      "state_machine",
+      "discrete_portfolio_search",
+      "complementarity_detection",
+      "latency_gate_control",
+      "price_cliff_procurement"
     ],
     "mechanism_evidence": {
       "snapshot_consistency": [
@@ -433,6 +480,18 @@
       "state_machine": [
         "timeline",
         "compare"
+      ],
+      "discrete_portfolio_search": [
+        "expansion"
+      ],
+      "complementarity_detection": [
+        "expansion"
+      ],
+      "latency_gate_control": [
+        "expansion"
+      ],
+      "price_cliff_procurement": [
+        "expansion"
       ]
     }
   }

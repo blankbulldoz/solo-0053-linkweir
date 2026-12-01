@@ -8,13 +8,14 @@
   <link rel="stylesheet" href="/static/base.css">
   <link rel="stylesheet" href="/static/workbench.css">
   <link rel="stylesheet" href="/static/dialog.css">
+  <link rel="stylesheet" href="/static/expansion.css">
   <script type="module" src="/static/main.js"></script>
 </head>
 <body>
   <header class="bar">
     <a class="brand" href="/" aria-label="堰径首页"><span class="mark" aria-hidden="true">⌘</span><span>堰径 <small>LINKWEIR</small></span></a>
     <span class="bar-label">骨干网络 / 变更预演</span>
-    <div class="bar-actions"><button id="inventory" type="button">拓扑版本</button><button id="records" type="button">证据档案</button></div>
+    <div class="bar-actions"><button id="expansion-open" type="button">增容提案</button><button id="inventory" type="button">拓扑版本</button><button id="records" type="button">证据档案</button></div>
   </header>
   <main id="main">
     <section class="intro">
@@ -48,5 +49,24 @@
   <dialog id="editor"><form method="dialog" class="dialog-head"><h2>编辑检修草案</h2><button value="close" aria-label="关闭编辑">关闭</button></form><form id="plan-form" class="dialog-body"><label for="plan-text">草案 JSON</label><p>观察时刻按分钟填写。线路与需求 ID 可在拓扑版本中核对。</p><textarea id="plan-text" required spellcheck="false" rows="17"></textarea><p class="error" role="alert" id="plan-error"></p><div class="dialog-actions"><button type="submit" class="primary">运行预演</button></div></form></dialog>
   <dialog id="library"><form method="dialog" class="dialog-head"><h2>拓扑版本</h2><button value="close" aria-label="关闭拓扑版本">关闭</button></form><div class="dialog-body"><label for="file">导入拓扑 JSON</label><input type="file" accept=".json,application/json" id="file"><p class="error" role="alert" id="library-error"></p><div id="versions"></div><div id="revision" class="table-wrap"></div></div></dialog>
   <dialog id="archive"><form method="dialog" class="dialog-head"><h2>证据档案</h2><button value="close" aria-label="关闭证据档案">关闭</button></form><div class="dialog-body"><p class="error" role="alert" id="archive-error"></p><div id="archive-list"></div><div id="archive-result" role="status"></div></div></dialog>
+  <dialog id="expansion" class="expansion-dialog" aria-labelledby="expansion-title">
+    <form method="dialog" class="dialog-head"><h2 id="expansion-title">增容提案 · 离散升级档选案</h2><button value="close" aria-label="关闭增容提案">关闭</button></form>
+    <div class="dialog-body exp-body">
+      <div class="exp-toolbar">
+        <button id="exp-example" type="button">载入合成演练（串联互补＋宽路对照）</button>
+        <button id="exp-run" type="button" class="primary">运行选案</button>
+        <span id="exp-status" class="exp-status" role="status" aria-live="polite"></span>
+      </div>
+      <p class="exp-hint">给出 3–8 条候选线路的离散升级档 <code>{id, capacity, cost}</code> 与总预算；所有组合都按当前拓扑、<strong>原检修限额</strong>与<strong>需求排序（金级优先、同等级按 ID）</strong>重跑。目标先压低金级阻断需求分钟，同效时按费用与新增改道列出权衡。</p>
+      <div class="exp-grid">
+        <div class="exp-editor">
+          <label for="exp-text">提案 JSON（budget 与 candidates）</label>
+          <textarea id="exp-text" required spellcheck="false" rows="22" placeholder='{"name":"增容提案","budget":60000,"cost_unit":"成本点","candidates":[{"span":"fn-a","tiers":[{"id":"t1","capacity":240,"cost":12000}]}]}'></textarea>
+          <p class="error" id="exp-error" role="alert"></p>
+        </div>
+        <div id="exp-result" class="exp-result"><p class="exp-empty">载入合成演练，或编辑提案 JSON 后点击「运行选案」。</p></div>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

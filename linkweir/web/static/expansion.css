@@ -1,0 +1,58 @@
+/* 增容提案入口：宽对话框、左右编辑/结果布局与选案结果组件 */
+.expansion-dialog {
+  width: min(1240px, calc(100% - 28px));
+  max-height: 92vh;
+}
+.expansion-dialog .dialog-body { padding: 14px 18px 18px; }
+.exp-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.exp-toolbar .exp-status { color: var(--muted); font-size: 13px; flex: 1; min-width: 200px; }
+.exp-toolbar .exp-status[data-error] { color: #963a2c; }
+.exp-hint { margin: 10px 0 12px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.exp-hint code { background: #eef3eb; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.exp-grid { display: grid; grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.5fr); gap: 16px; align-items: start; }
+.exp-editor label { display: block; font-weight: 700; margin-bottom: 6px; }
+.exp-editor textarea { min-height: 380px; font-size: 12px; }
+.exp-result { min-width: 0; max-height: 66vh; overflow: auto; padding-right: 4px; }
+.exp-empty { color: var(--muted); padding: 24px 8px; text-align: center; }
+.exp-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.exp-kpi { border: 1px solid var(--line); border-radius: 9px; background: #f7faf5; padding: 9px 10px; min-width: 0; }
+.exp-kpi strong { display: block; font-size: 19px; color: var(--deep); font-variant-numeric: tabular-nums; }
+.exp-kpi strong.good { color: var(--green); }
+.exp-kpi span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.exp-section-title { font-size: 14.5px; margin: 18px 0 8px; padding-left: 9px; border-left: 4px solid #438a5b; }
+.exp-note { background: #fbf3e6; border: 1px solid #e6cfA8; color: #7a4a17; border-radius: 8px; padding: 8px 11px; font-size: 12.5px; margin: 8px 0; }
+.exp-rec { border: 1px solid #b9d3c2; background: #f1f8f2; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+.exp-rec h3 { font-size: 14px; color: var(--green); margin-bottom: 6px; }
+.exp-rec .exp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.exp-chip { background: #fff; border: 1px solid #c4d6c9; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.exp-rec .exp-rec-metrics { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--ink); }
+.exp-rec .exp-rec-metrics b { font-variant-numeric: tabular-nums; }
+.exp-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; margin-bottom: 6px; }
+.exp-table-wrap table { font-size: 12.5px; }
+.exp-table-wrap th, .exp-table-wrap td { padding: 7px 9px; vertical-align: top; }
+.exp-table-wrap td .exp-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.exp-table-wrap button { padding: 4px 10px; font-size: 12px; }
+.exp-pos { font-weight: 700; color: var(--deep); white-space: nowrap; }
+.exp-badge { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+.exp-badge.ok { background: #dceee0; color: #245a3c; }
+.exp-badge.warn { background: #f7dfd1; color: #8b341e; }
+.exp-badge.info { background: #e4edf6; color: #27506e; }
+.exp-badge.muted { background: #ecefe9; color: var(--muted); }
+.exp-ticket { display: flex; flex-direction: column; gap: 3px; min-width: 150px; }
+.exp-ticket code { font-size: 11.5px; word-break: break-all; }
+.exp-ticket small { color: var(--muted); font-size: 11px; }
+.exp-verify-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 8px; }
+.exp-verify-head .exp-ok { color: var(--green); font-size: 14px; }
+.exp-verify-head .exp-bad { color: var(--red); font-size: 14px; }
+.exp-verify-head span { color: var(--muted); font-size: 12px; }
+.exp-details { margin-top: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.exp-details > summary { padding: 10px 14px; font-weight: 700; cursor: pointer; }
+.exp-details .exp-details-body { padding: 0 12px 12px; }
+.exp-jump-action { white-space: nowrap; }
+.exp-jump-action button { padding: 4px 9px; font-size: 12px; }
+@media (max-width: 1080px) {
+  .exp-grid { grid-template-columns: 1fr; }
+  .exp-editor textarea { min-height: 220px; }
+  .exp-result { max-height: none; }
+  .exp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

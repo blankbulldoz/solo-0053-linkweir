@@ -1,7 +1,10 @@
 from .domain.plan import read_plan
+from .domain.proposal import read_proposal
 from .domain.revisions import compare_snapshots
 from .domain.snapshot import read_snapshot
 from .domain.validation import InputError, record
+from .engine.expansion import analyze as analyze_expansion
+from .engine.expansion import verify_selection as verify_expansion_selection
 from .engine.simulation import simulate
 from .vault.canonical import digest
 from .vault.folder import IntegrityError
@@ -53,3 +56,19 @@ class Workbench:
 
     def verify(self, ident):
         return recheck(self.artifact(ident))
+
+    def expansion_analyze(self, payload):
+        data = record(payload, '增容提案请求')
+        snapshot = read_snapshot(data.get('snapshot'))
+        plan = read_plan(data.get('plan'), snapshot)
+        proposal = read_proposal(data.get('expansion'), snapshot)
+        return analyze_expansion(snapshot, plan, proposal)
+
+    def expansion_verify(self, payload):
+        data = record(payload, '增容复核请求')
+        snapshot = read_snapshot(data.get('snapshot'))
+        plan = read_plan(data.get('plan'), snapshot)
+        proposal = read_proposal(data.get('expansion'), snapshot)
+        selection = data.get('selection') or {}
+        reported = data.get('reported')
+        return verify_expansion_selection(snapshot, plan, proposal, selection, reported)

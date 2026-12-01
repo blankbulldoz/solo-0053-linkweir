@@ -1,0 +1,108 @@
+{
+  "snapshot": {
+    "version": 1,
+    "name": "串联互补增容演练网",
+    "sites": [
+      {"id": "gw", "name": "西闸", "x": 7, "y": 50},
+      {"id": "rm", "name": "中中继", "x": 40, "y": 50},
+      {"id": "ge", "name": "东闸", "x": 93, "y": 50},
+      {"id": "w1", "name": "北岔一", "x": 37, "y": 13},
+      {"id": "w2", "name": "北岔二", "x": 66, "y": 13}
+    ],
+    "spans": [
+      {"id": "jp-w", "source": "gw", "target": "rm", "capacity": 40, "delay": 4, "risks": ["joint-pair"]},
+      {"id": "jp-e", "source": "rm", "target": "ge", "capacity": 40, "delay": 4, "risks": ["joint-pair"]},
+      {"id": "wr-a", "source": "gw", "target": "w1", "capacity": 220, "delay": 7, "risks": ["wide-north"]},
+      {"id": "wr-b", "source": "w1", "target": "w2", "capacity": 220, "delay": 7, "risks": ["wide-north"]},
+      {"id": "wr-c", "source": "w2", "target": "ge", "capacity": 220, "delay": 7, "risks": ["wide-north"]}
+    ],
+    "demands": [
+      {
+        "id": "gold-joint",
+        "name": "金级串联同步",
+        "source": "gw",
+        "target": "ge",
+        "tier": "gold",
+        "rate": 100,
+        "limit": 20,
+        "start": 0,
+        "end": 180
+      },
+      {
+        "id": "silver-north",
+        "name": "银级北岔中继",
+        "source": "gw",
+        "target": "ge",
+        "tier": "silver",
+        "rate": 30,
+        "limit": 25,
+        "start": 20,
+        "end": 160
+      }
+    ]
+  },
+  "plan": {
+    "name": "演练原检修草案（宽路末段停用）",
+    "window": {"start": 0, "end": 180},
+    "orders": [
+      {
+        "id": "wo-wide",
+        "name": "北宽路末段检修停用",
+        "span": "wr-c",
+        "start": 50,
+        "end": 110,
+        "cap": 0
+      }
+    ],
+    "bindings": []
+  },
+  "expansion": {
+    "name": "金级阻断压制 · 串联互补与宽路对照",
+    "budget": 65000,
+    "cost_unit": "成本点",
+    "candidates": [
+      {
+        "span": "jp-w",
+        "label": "串联西段 · 互补对 A（西闸→中中继）",
+        "tiers": [
+          {"id": "jw-100", "capacity": 100, "cost": 12000, "label": "100 Mbps 档"},
+          {"id": "jw-140", "capacity": 140, "cost": 30000, "label": "140 Mbps 档"},
+          {"id": "jw-220", "capacity": 220, "cost": 78000, "label": "220 Mbps 档"}
+        ]
+      },
+      {
+        "span": "jp-e",
+        "label": "串联东段 · 互补对 B（中中继→东闸）",
+        "tiers": [
+          {"id": "je-100", "capacity": 100, "cost": 12000, "label": "100 Mbps 档"},
+          {"id": "je-140", "capacity": 140, "cost": 30000, "label": "140 Mbps 档"},
+          {"id": "je-220", "capacity": 220, "cost": 78000, "label": "220 Mbps 档"}
+        ]
+      },
+      {
+        "span": "wr-a",
+        "label": "北宽路首段 · 延迟不合格对照",
+        "tiers": [
+          {"id": "wa-400", "capacity": 400, "cost": 26000, "label": "400 Mbps 档"},
+          {"id": "wa-600", "capacity": 600, "cost": 96000, "label": "600 Mbps 档"}
+        ]
+      },
+      {
+        "span": "wr-b",
+        "label": "北宽路中段 · 延迟不合格对照",
+        "tiers": [
+          {"id": "wb-400", "capacity": 400, "cost": 26000, "label": "400 Mbps 档"},
+          {"id": "wb-600", "capacity": 600, "cost": 96000, "label": "600 Mbps 档"}
+        ]
+      },
+      {
+        "span": "wr-c",
+        "label": "北宽路末段 · 含原检修停用作业",
+        "tiers": [
+          {"id": "wc-400", "capacity": 400, "cost": 26000, "label": "400 Mbps 档"},
+          {"id": "wc-600", "capacity": 600, "cost": 96000, "label": "600 Mbps 档"}
+        ]
+      }
+    ]
+  }
+}

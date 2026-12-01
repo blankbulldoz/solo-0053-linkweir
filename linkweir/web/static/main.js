@@ -1,5 +1,6 @@
 import {get, request} from './api.js';
 import {showLibrary, showArchive} from './library.js';
+import {initExpansion} from './expansion.js';
 import {drawSummary, drawSupport, drawTickets} from './readout.js';
 import {drawTimeline} from './timeline.js';
 import {paint} from './topology.js';
@@ -59,6 +60,14 @@ async function rehearse(anchor, plan) {
   const result = await request('rehearse', {snapshot_id: anchor.id, plan});
   load({...result, snapshot: anchor.snapshot});
 }
+
+async function applySnapshotPlan(snapshot, plan) {
+  const entry = await request('topologies', snapshot);
+  const outcome = await request('rehearse', {snapshot_id: entry.id, plan});
+  load({...outcome, snapshot});
+}
+
+initExpansion({currentView: () => view, applySnapshotPlan});
 
 new ResizeObserver(drawMap).observe(get('map'));
 document.querySelectorAll('[data-mode]').forEach(button => {
