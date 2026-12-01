@@ -7,6 +7,9 @@
 .bar-actions {margin-left:auto}
 .bar button {background:transparent;color:inherit;border-color:#637e71;font-size:13px}
 .bar button:hover {background:#315649}
+.bar a.bar-link {display:inline-flex;align-items:center;background:transparent;color:inherit;border:1px solid #637e71;border-radius:7px;padding:8px 14px;font-size:13px;font-weight:650;text-decoration:none;white-space:nowrap}
+.bar a.bar-link:hover {background:#315649}
+.bar a.bar-link[aria-current="page"] {background:#b5d9a9;color:#174331;border-color:#b5d9a9}
 main {max-width:1500px;margin:auto;padding:42px max(4vw,18px) 44px}
 .intro {display:flex;align-items:end;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .network-id {display:flex;align-items:center;gap:9px;color:var(--green);font-size:13px;margin-bottom:10px}

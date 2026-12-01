@@ -10,6 +10,9 @@ def serve_asset(handler, parts):
     if not parts:
         send(handler, 200, (WEB / 'index.html').read_bytes(), 'text/html; charset=utf-8')
         return True
+    if parts == ['crew']:
+        send(handler, 200, (WEB / 'crew.html').read_bytes(), 'text/html; charset=utf-8')
+        return True
     if len(parts) == 2 and parts[0] == 'static':
         file = WEB / 'static' / parts[1]
         if file.name.startswith('.') or file.suffix not in MIME or not file.is_file():

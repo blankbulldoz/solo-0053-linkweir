@@ -132,6 +132,27 @@
         "application",
         "http"
       ]
+    },
+    {
+      "id": "crew",
+      "name": "检修班组先后排程页",
+      "paths": [
+        "linkweir/domain/crew.py",
+        "linkweir/engine/crew.py",
+        "linkweir/vault/crew_records.py",
+        "linkweir/web/crew.html",
+        "linkweir/web/static/crew.js",
+        "linkweir/web/static/crew.css",
+        "examples/crew-schedule.json"
+      ],
+      "responsibility": "四项作业的最早开工、持续、截止、前置与两组上限、gold-pulse 累积限额排程；边界法与分钟法对照及可复算证据",
+      "owned_facts": "半开区间重叠判定、精确最优完工、不可排原因、边界/分钟证据对照",
+      "consumers": [
+        "screen",
+        "http",
+        "application",
+        "archive"
+      ]
     }
   ],
   "workflows": [
@@ -364,6 +385,26 @@
         "application",
         "archive",
         "topology"
+      ]
+    },
+    {
+      "id": "crew",
+      "name": "四班组排先后与边界/分钟对照",
+      "entry": "GET /crew 与 POST /api/crew/solve",
+      "success": "四项作业排出 795 分钟最优分钟排法，边界法 855 分钟，全部半开区间与重叠限额核验通过，档案可复算",
+      "failure": "结构非法返回 400；截止、容量或前置导致无解时返回带证据的不可排原因",
+      "verification": "python3 -m linkweir --check=crew",
+      "steps": [
+        "读取内置四作业场景（甲乙单独安全、并行超载 gold-pulse，割接后继）",
+        "分别运行已知边界候选与逐分钟候选的精确分支定界并独立核验",
+        "核验端点相接、重叠一分钟、两组上限与不可排原因",
+        "封存班组证据并独立复算、篡改返回 409"
+      ],
+      "module_ids": [
+        "crew",
+        "http",
+        "screen",
+        "archive"
       ]
     }
   ],

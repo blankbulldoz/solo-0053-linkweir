@@ -1,0 +1,49 @@
+{
+  "schema": "linkweir.crew-scenario/1",
+  "name": "金脉脉冲 · 四班组七天排程",
+  "description": "四项检修作业：金脉甲、乙两组单独占用 gold-pulse 均在限额内，并行则 60+60=120 超过容量 100；金脉割接为后继作业，必须在甲、乙全部完成后开工。全窗为七天 10080 分钟半开区间。",
+  "window": {"start": 0, "end": 10080},
+  "crew_limit": 2,
+  "boundary_grid": 60,
+  "resources": [
+    {"id": "gold-pulse", "name": "gold-pulse 脉冲承载面", "capacity": 100, "unit": "承载指数"}
+  ],
+  "jobs": [
+    {
+      "id": "jt-gold-a",
+      "name": "金脉甲段 · 脉冲回路检修",
+      "earliest": 0,
+      "duration": 375,
+      "deadline": 2880,
+      "prerequisites": [],
+      "loads": {"gold-pulse": 60}
+    },
+    {
+      "id": "jt-gold-b",
+      "name": "金脉乙段 · 脉冲回路检修",
+      "earliest": 0,
+      "duration": 285,
+      "deadline": 2880,
+      "prerequisites": [],
+      "loads": {"gold-pulse": 60}
+    },
+    {
+      "id": "jt-cut",
+      "name": "金脉割接 · 业务回迁",
+      "earliest": 0,
+      "duration": 135,
+      "deadline": 4320,
+      "prerequisites": ["jt-gold-a", "jt-gold-b"],
+      "loads": {"gold-pulse": 30}
+    },
+    {
+      "id": "jt-duct",
+      "name": "西脊管廊 · 光缆复测",
+      "earliest": 0,
+      "duration": 240,
+      "deadline": 1440,
+      "prerequisites": [],
+      "loads": {}
+    }
+  ]
+}

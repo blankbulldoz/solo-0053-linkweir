@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="堰径 Linkweir · 检修班组先后排程：最早开工、持续分钟、截止点、前置、两组上限与 gold-pulse 承载限额的可核查排法">
+  <title>班组排程 · 堰径 Linkweir</title>
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/dialog.css">
+  <link rel="stylesheet" href="/static/crew.css">
+  <script type="module" src="/static/crew.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">⌘</span><span>堰径 <small>LINKWEIR</small></span></a>
+    <span class="bar-label">检修班组 / 先后排程</span>
+    <div class="bar-actions">
+      <a class="bar-link" href="/">返回网络预演</a>
+      <button id="crew-archive" type="button">排程证据档案</button>
+    </div>
+  </header>
+
+  <main class="crew-main">
+    <section class="intro">
+      <div>
+        <p class="network-id"><span></span><b id="scenario-name">正在载入四班组场景</b><code id="scenario-hash"></code></p>
+        <h1>给检修班组排先后</h1>
+        <p class="description">每项作业登记最早开工、持续分钟与截止点，部分带前置；同时最多两组动手，<code>gold-pulse</code> 承载限额按半开区间逐分钟核验。七天观察窗 <code>[0, 10080)</code> 内，对照「等待已知边界」与「逐分钟尝试」的完工时间和审计痕迹。</p>
+      </div>
+      <div class="actions">
+        <button id="edit-scenario" type="button">编辑场景 JSON</button>
+        <button id="run-compare" type="button" class="primary">运行两种比对</button>
+        <button id="seal-crew" type="button">封存排程证据</button>
+      </div>
+    </section>
+
+    <div class="context"><span id="crew-status" role="status" aria-live="polite">正在读取内置四作业场景…</span></div>
+
+    <section class="metrics" id="metrics" aria-label="比对指标"></section>
+
+    <section class="panel" id="reasons-panel" hidden aria-labelledby="reasons-title">
+      <div class="panel-head"><div><h2 id="reasons-title">不可排原因（可核查）</h2><p>结构化诊断与候选穷尽搜索给出的原因；展开证据可对照场景数值，也可经 <code>POST /api/crew/solve</code> 与核验接口复算。</p></div></div>
+      <div id="reasons" class="reasons"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="gantt-title">
+      <div class="panel-head">
+        <div><h2 id="gantt-title">排法甘特（半开区间）</h2><p id="gantt-note">两条泳道分别为边界法与分钟法的最优排法；条块为作业占用区间 [开始, 结束)，端点相接不重叠。</p></div>
+        <div class="toggle" aria-label="时间尺度">
+          <button type="button" data-zoom="week" aria-pressed="true">七天全窗</button>
+          <button type="button" data-zoom="focus" aria-pressed="false">聚焦完工</button>
+        </div>
+      </div>
+      <div id="gantt" class="gantt"></div>
+      <div class="legend" id="gantt-legend"></div>
+    </section>
+
+    <div class="crew-grid">
+      <section class="panel" aria-labelledby="jobs-title">
+        <div class="panel-head"><div><h2 id="jobs-title">四项作业与排定时刻</h2><p>内置场景：甲、乙单独安全、并行超载；割接为甲乙之后继。</p></div></div>
+        <div class="table-wrap" id="job-table"></div>
+        <div id="narrative" class="narrative"></div>
+      </section>
+      <section class="panel" aria-labelledby="checks-title">
+        <div class="panel-head"><div><h2 id="checks-title">可核查检验</h2><p id="checks-sub">对分钟法交付排法做独立事件切片复算</p></div></div>
+        <div id="checks" class="checks"></div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="evidence-title">
+      <div class="panel-head"><div><h2 id="evidence-title">边界法 vs 分钟法 · 证据对照</h2><p>同一输入、同一约束模型；搜索粒度、候选探针与轨迹规模全部留痕，封存后可独立复算。</p></div></div>
+      <div id="conclusion" class="conclusion"></div>
+      <div class="table-wrap" id="evidence-compare"></div>
+      <details class="trace-details">
+        <summary>分钟法最优排法的决策轨迹（含每条开工锚点依据）</summary>
+        <div id="trace"></div>
+      </details>
+      <details class="trace-details">
+        <summary>分钟法逐事件切片占用（半开时轴）</summary>
+        <div class="table-wrap" id="slices"></div>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="scenario-editor">
+    <form method="dialog" class="dialog-head"><h2>编辑班组排程场景</h2><button value="close" aria-label="关闭编辑">关闭</button></form>
+    <form id="scenario-form" class="dialog-body">
+      <label for="scenario-text">场景 JSON</label>
+      <p>时刻为相对观察窗起点的整数分钟；区间半开。可改作业、前置、资源容量与 <code>boundary_grid</code> / <code>boundaries</code>。</p>
+      <textarea id="scenario-text" required spellcheck="false" rows="22"></textarea>
+      <p class="error" role="alert" id="scenario-error"></p>
+      <div class="dialog-actions">
+        <button type="button" id="reset-scenario">恢复内置四作业场景</button>
+        <button type="submit" class="primary">运行两种比对</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="crew-archive-dialog">
+    <form method="dialog" class="dialog-head"><h2>班组排程证据档案</h2><button value="close" aria-label="关闭档案">关闭</button></form>
+    <div class="dialog-body">
+      <p class="error" role="alert" id="crew-archive-error"></p>
+      <div id="crew-archive-list"></div>
+      <div id="crew-archive-result" role="status"></div>
+    </div>
+  </dialog>
+</body>
+</html>
