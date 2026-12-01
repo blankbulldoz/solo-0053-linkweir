@@ -31,10 +31,11 @@ def observe(name, call, vault):
     elif name == 'inventory':
         require(call('topologies')['ids'] == [ident], '导入拓扑应可枚举')
         topology = call(f'topologies/{ident}')['snapshot']
-        require(len(topology['spans']) == 14 and len(topology['sites']) == 8, '拓扑需要包含站点和线路')
+        require(len(topology['spans']) == 14 and len(topology['sites']) == 8 and len(topology['demands']) == 6, '拓扑需要包含站点、线路和新增租线桥接需求')
         call('topologies/' + '0' * 64, expect=404)
     elif name == 'maintenance':
-        require(len(call('draft', body)['plan']['orders']) == 3, '已验证草案应保留全部作业')
+        require(len(call('draft', body)['plan']['orders']) == 4, '已验证草案应保留全部作业')
+        require(call('draft', body)['plan']['leases'][0]['id'] == 'lease-si', '草案应保留短租中继')
         body['plan']['orders'][0]['end'] = 121
         call('draft', body, 400)
     elif name in ('sweep', 'route', 'compare', 'impact', 'timeline'):
@@ -44,7 +45,7 @@ def observe(name, call, vault):
         rows = outcome['slices']
         overlap = next(row for row in rows if row['start'] == 58)
         if name == 'sweep':
-            require(overlap['rehearsal']['links']['se'] == {'cap': 0, 'used': 0, 'orders': ['wo-spire']}, '维护关闭必须优先于承载')
+            require(overlap['rehearsal']['links']['se'] == {'cap': 0, 'used': 0, 'orders': ['wo-spire'], 'lease': None}, '维护关闭必须优先于承载')
             blocked = [ticket for ticket in overlap['rehearsal']['tickets'] if ticket['status'] == 'blocked']
             require(len(blocked) == 1 and blocked[0]['id'] == 'shore-sync', '共享余量应阻断沿岸同步')
         elif name == 'route':
@@ -56,6 +57,7 @@ def observe(name, call, vault):
             gold = next(change for change in overlap['changes'] if change['id'] == 'gold-pulse')
             require(gold['before'][0] == 'fn-a' and gold['after'][0] == 'fm', '维护前后应记录两条路线')
             body['plan']['orders'] = []
+            body['plan']['leases'] = []
             require(call('rehearse', body)['result']['summary']['changes'] == {}, '无变更草案应产生空差异')
         elif name == 'impact':
             row = next(risk for risk in overlap['risks'] if risk['id'] == 'west-duct')
@@ -63,7 +65,7 @@ def observe(name, call, vault):
             backbone = next(risk for risk in overlap['risks'] if risk['id'] == 'backbone')
             require(backbone['available'] == ['ie'] and backbone['crossing'] == ['gold-pulse'], '停用线路不能算成该组有效路线')
         elif name == 'timeline':
-            require(len(rows) == 14 and outcome['summary']['minutes']['blocked'] == 27, '时间切片与阻断分钟须对应')
+            require(len(rows) == 18 and outcome['summary']['minutes']['blocked'] == 48, '时间切片与阻断分钟须对应')
             require(rows[0]['start'] == 0 and rows[-1]['end'] == 120 and all(a['end'] == b['start'] for a, b in zip(rows, rows[1:])), '时间段必须连续')
             body['plan']['window']['end'] = 0
             call('rehearse', body, 400)
@@ -84,6 +86,43 @@ def observe(name, call, vault):
             archive['result']['slices'][0]['rehearsal']['links']['ei']['used'] += 1
             vault.file('records', sealed['id']).write_text(json.dumps(archive), encoding='utf-8')
             call(path + '/verify', expect=409)
+    elif name == 'lease':
+        outcome = call('rehearse', body)['result']
+        rows = outcome['slices']
+        find = lambda start: next(row for row in rows if row['start'] == start)
+        # 租线在第 58 分钟启用、在 wo-west 结束（65）前到期，区间为 [58,64)。
+        require(outcome['leases'][0]['start'] == 58 and outcome['leases'][0]['end'] == 64, '短租中继须第 58 分钟启用并在 wo-west 结束前到期')
+        require(find(58)['rehearsal']['leases'] == ['lease-si'] and find(64)['rehearsal']['leases'] == [], '租线只在自身半开区间内出现在时片中')
+        bridge = lambda row: next(ticket for ticket in row['rehearsal']['tickets'] if ticket['id'] == 'lease-bridge')
+        # 启用前无法承载：wo-slack 停用 sl、wo-spire 停用 se，两条常驻路都不可达。
+        before = bridge(find(50))
+        require(before['status'] == 'blocked' and before['reason'] == 'unreachable' and before['leases'] == [], '租线启用前业务必须阻断且无租线依赖')
+        # 启用后改走租线，票上记录依赖的租线。
+        during = bridge(find(58))
+        require(during['status'] == 'routed' and during['path'] == ['lease-si'] and during['leases'] == ['lease-si'], '租线启用后业务应改道并标注租线依赖')
+        # 到期后仍可走更慢常驻线（9 ms 慢于租线 7 ms），且不再依赖租线。
+        after = bridge(find(64))
+        require(after['status'] == 'routed' and after['path'] == ['sl', 'li'] and after['delay'] == 9 and after['leases'] == [], '租线到期后业务回落更慢常驻线')
+        # 同一分钟（64）租线退场与 wo-slack 解封同时发生：租线票结束，业务改走刚解封的常驻线。
+        change = next(item for item in find(64)['changes'] if item['id'] == 'lease-bridge')
+        require(change['kind'] == 'rerouted' and change['after'] == ['sl', 'li'] and change['leases'] == [], '同分钟租线退场与检修解封应回到常驻线且不再挂租线')
+        take_up = next(item for item in find(58)['changes'] if item['id'] == 'lease-bridge')
+        require(take_up['kind'] == 'leased' and take_up['after'] == ['lease-si'], '租线启用分钟应记录为租用改道')
+        # 值班员可看连续区间的租用依赖；接班人只拿档案也能复算同一区间。
+        deps = outcome['summary']['lease_dependencies']['lease-bridge'][0]
+        require(deps['lease'] == 'lease-si' and deps['intervals'] == [{'start': 58, 'end': 64}], '汇总须给出连续租用依赖区间')
+        require(outcome['summary']['leased_minutes'] == {'lease-si': 12}, '租线承载需求分钟须可累计')
+        # 维护前基线完全不出现租线，原拓扑版本可单独回放。
+        leak = [row['start'] for row in rows if row['baseline']['leases'] or any(t.get('leases') for t in row['baseline']['tickets'])]
+        require(not leak and 'lease-si' not in find(58)['baseline']['links'], '维护前基线不得泄漏任何租线')
+        # 非法租线（与常驻边同 ID、越界区间）必须被拒绝，且不影响已存拓扑。
+        bad = copy.deepcopy(body)
+        bad['plan']['leases'][0]['id'] = 'se'
+        call('rehearse', bad, 400)
+        bad = copy.deepcopy(body)
+        bad['plan']['leases'][0]['end'] = 121
+        call('rehearse', bad, 400)
+        require(call('topologies')['ids'] == [ident], '失败的租线草案不应改动拓扑库')
     elif name == 'revision':
         newer = copy.deepcopy(original)
         span = next(row for row in newer['spans'] if row['id'] == 'fn-a')
@@ -96,7 +135,7 @@ def observe(name, call, vault):
         raise ValueError(f'未知工作流 {name}')
 
 
-WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision')
+WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'lease', 'seal', 'evidence', 'verify', 'revision')
 
 
 def check(name):

@@ -250,6 +250,17 @@
         "limit": 16,
         "start": 50,
         "end": 112
+      },
+      {
+        "id": "lease-bridge",
+        "name": "租线桥接",
+        "source": "spire",
+        "target": "isle",
+        "tier": "gold",
+        "rate": 30,
+        "limit": 12,
+        "start": 30,
+        "end": 90
       }
     ]
   },
@@ -283,6 +294,29 @@
         "start": 58,
         "end": 85,
         "cap": 102
+      },
+      {
+        "id": "wo-slack",
+        "name": "锁口纤芯让位",
+        "span": "sl",
+        "start": 40,
+        "end": 64,
+        "cap": 0
+      }
+    ],
+    "leases": [
+      {
+        "id": "lease-si",
+        "name": "短租石脊外汊中继",
+        "source": "spire",
+        "target": "isle",
+        "capacity": 200,
+        "delay": 7,
+        "risks": [
+          "leased-west"
+        ],
+        "start": 58,
+        "end": 64
       }
     ],
     "bindings": []

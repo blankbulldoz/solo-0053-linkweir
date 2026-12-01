@@ -14,7 +14,7 @@ export function drawTickets(snapshot, slice, selected, choose) {
     button.setAttribute('aria-pressed', String(ticket.id === selected));
     button.append(el('strong', demands.get(ticket.id).name),
       el('span', ticket.status === 'blocked' ? '阻断' : '已承载', `tag ${ticket.status}`),
-      el('small', `${tier[ticket.tier]} · ${ticket.rate} Mbps${ticket.fixed ? ' · 固定' : ''}`),
+      el('small', `${tier[ticket.tier]} · ${ticket.rate} Mbps${ticket.fixed ? ' · 固定' : ''}${ticket.leases?.length ? ' · 短租' : ''}`),
       el('small', ticket.delay == null ? '—' : `${ticket.delay} ms`, 'mono'));
     button.onclick = () => { choose(ticket.id); get('tickets').querySelector('[aria-pressed=true]')?.focus(); };
     return button;
@@ -30,10 +30,12 @@ export function drawTickets(snapshot, slice, selected, choose) {
   const detail = [el('h3', `${site(demand.source)} → ${site(demand.target)}`)];
   if (ticket.status === 'routed') {
     detail.push(el('p', `${ticket.delay} / ${demand.limit} ms · 核算当时最小余量 ${ticket.headroom} Mbps`), el('code', ticket.path.join(' → ')));
+    if (ticket.leases?.length) detail.push(el('p', `短租中继依赖：${ticket.leases.join('、')}`, 'lease-note'));
   } else {
     detail.push(el('p', `${reason[ticket.reason]} · 时延上限 ${demand.limit} ms`));
     if (ticket.candidate.length) detail.push(el('code', `候选 ${ticket.candidate.join(' → ')}`));
     if (ticket.limiters.length) detail.push(el('p', `限额线路 ${ticket.limiters.join('、')}`));
+    if (ticket.leases?.length) detail.push(el('p', `候选含短租中继：${ticket.leases.join('、')}`, 'lease-note'));
   }
   target.replaceChildren(...detail);
 }
@@ -51,10 +53,12 @@ export function table(headers, rows) {
 }
 
 export function drawSupport(slice, risks, names) {
-  get('link-list').replaceChildren(table(['有向线路', '占用 / 限额 (Mbps)', '检修作业'],
-    Object.entries(slice.links).map(([id, row]) => [id, `${row.used} / ${row.cap}`, row.orders.map(name => names.get(name)).join('、') || '—'])));
-  get('risk-list').replaceChildren(table(['风险组', '共同风险线路', '可用线路', '已承载需求'],
-    risks.map(row => [row.id, row.spans.join('、'), row.available.join('、') || '—', row.crossing.join('、') || '—'])));
+  get('link-list').replaceChildren(table(['有向线路', '占用 / 限额 (Mbps)', '检修作业', '短租中继'],
+    Object.entries(slice.links).map(([id, row]) => [id, `${row.used} / ${row.cap}`,
+      row.orders.map(name => names.get(name)).join('、') || '—', row.lease ? '生效' : '—'])));
+  get('risk-list').replaceChildren(table(['风险组', '共同风险线路', '可用线路', '短租线路', '已承载需求'],
+    risks.map(row => [row.id, row.spans.join('、'), row.available.join('、') || '—',
+      (row.leased || []).join('、') || '—', row.crossing.join('、') || '—'])));
 }
 
 export function drawSummary(result) {

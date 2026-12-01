@@ -6,16 +6,22 @@ def issue(topology, capacity, demand, binding):
     source, target = demand['source'], demand['target']
     limit = demand['limit']
     enough = lambda ident: capacity.remaining[ident] >= rate
+    lease_of = lambda ident: ident if ident in topology.lease_ids else None
     basis = {'id': demand['id'], 'rate': rate, 'tier': demand['tier'], 'fixed': binding is not None}
+
+    def leases_on(path):
+        return [ident for ident in path if lease_of(ident)]
 
     def denied(reason, delay=None, path=(), limiters=()):
         return {**basis, 'status': 'blocked', 'reason': reason, 'delay': delay,
-                'path': [], 'candidate': list(path), 'limiters': list(limiters)}
+                'path': [], 'candidate': list(path), 'limiters': list(limiters),
+                'leases': leases_on(path)}
 
     def accepted(delay, path):
         capacity.consume(path, rate)
         return {**basis, 'status': 'routed', 'delay': delay, 'path': list(path),
-                'headroom': min(capacity.remaining[ident] for ident in path)}
+                'headroom': min(capacity.remaining[ident] for ident in path),
+                'leases': leases_on(path)}
 
     if binding is not None:
         delay = sum(topology.spans[ident]['delay'] for ident in binding)

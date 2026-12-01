@@ -1,6 +1,6 @@
-import {get, request} from './api.js';
+import {el, get, request} from './api.js';
 import {showLibrary, showArchive} from './library.js';
-import {drawSummary, drawSupport, drawTickets} from './readout.js';
+import {drawSummary, drawSupport, drawTickets, table} from './readout.js';
 import {drawTimeline} from './timeline.js';
 import {paint} from './topology.js';
 
@@ -14,11 +14,31 @@ function status(text, error = false) {
   get('status').toggleAttribute('data-error', error);
 }
 
+function leaseMeta(slice) {
+  const active = new Set(slice.leases);
+  return new Map(view.result.leases
+    .filter(lease => active.has(lease.id))
+    .map(lease => [lease.id, {source: lease.source, target: lease.target}]));
+}
+
 function drawMap() {
   if (!view) return;
   const slice = view.result.slices[segment][mode];
   const path = slice.tickets.find(ticket => ticket.id === selected)?.path ?? [];
-  paint(get('map'), view.snapshot, slice.links, path);
+  paint(get('map'), view.snapshot, slice.links, path, mode === 'rehearsal' ? leaseMeta(slice) : new Map());
+}
+
+function drawLeases() {
+  const dependencies = view.result.summary.lease_dependencies ?? {};
+  const rows = Object.entries(dependencies).flatMap(([ticketId, entries]) =>
+    entries.map(entry => [ticketId, entry.lease,
+      entry.intervals.map(span => `${span.start}–${span.end}`).join('、')]));
+  const windows = view.result.leases.map(lease =>
+    [lease.id, `${lease.source} → ${lease.target}`, `${lease.start}–${lease.end}`, `${lease.capacity} Mbps · ${lease.delay} ms`]);
+  get('lease-windows').replaceChildren(table(['租线', '方向', '生效区间（半开）', '容量 / 时延'], windows));
+  get('lease-deps').replaceChildren(rows.length
+    ? table(['承载票', '依赖租线', '连续租用区间'], rows)
+    : el('p', '本草案没有业务依赖短租中继。'));
 }
 
 function draw() {
@@ -28,9 +48,10 @@ function draw() {
   drawTimeline(view.result.slices, segment, mode, index => { segment = index; draw(); });
   drawTickets(view.snapshot, slice, selected, id => { selected = id; draw(); });
   drawSupport(slice, mode === 'baseline' ? row.baseline_risks : row.risks, new Map(view.plan.orders.map(order => [order.id, order.name])));
+  drawLeases();
   const change = mode === 'rehearsal' && row.changes.find(item => item.id === selected);
   if (change) {
-    const labels = {lost:'较维护前新增阻断', restored:'较维护前恢复', rerouted:'较维护前改道', changed_blocker:'较维护前阻断条件变化'};
+    const labels = {lost:'较维护前新增阻断', restored:'较维护前恢复', rerouted:'较维护前改道', changed_blocker:'较维护前阻断条件变化', leased:'较维护前启用短租中继改道'};
     const note = document.createElement('p');
     note.textContent = labels[change.kind] + (change.before.length ? ` · 原路径 ${change.before.join(' → ')}` : '');
     get('detail').append(note);
@@ -96,7 +117,7 @@ get('seal').onclick = async event => {
   finally { button.disabled = false; }
 };
 get('inventory').onclick = () => showLibrary(view?.snapshot_id, entry =>
-  rehearse(entry, {name: '空白检修草案', window:{start:0, end:120}, orders:[], bindings:[]}));
+  rehearse(entry, {name: '空白检修草案', window:{start:0, end:120}, orders:[], leases:[], bindings:[]}));
 get('records').onclick = () => showArchive(state => load(state, state.id));
 
 try {

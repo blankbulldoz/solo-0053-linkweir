@@ -48,6 +48,10 @@
       "command": "python3 -m linkweir --check=timeline"
     },
     {
+      "workflow_id": "lease",
+      "command": "python3 -m linkweir --check=lease"
+    },
+    {
       "workflow_id": "seal",
       "command": "python3 -m linkweir --check=seal"
     },

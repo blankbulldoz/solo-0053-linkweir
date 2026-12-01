@@ -30,12 +30,16 @@ main {max-width:1500px;margin:auto;padding:42px max(4vw,18px) 44px}
 .legend span {display:flex;align-items:center;gap:6px}
 .stroke {width:17px;height:3px;display:block;background:#788b80;border-radius:3px}
 .stroke.carrying {background:#218759}.stroke.limited {background:#b3672e}.stroke.closed {background:repeating-linear-gradient(90deg,#b13f32 0 4px,transparent 4px 7px)}
+.stroke.leased {background:repeating-linear-gradient(90deg,#6d54b8 0 5px,transparent 5px 9px)}
+.lease-note {color:#5a449b;font-weight:650}
+.supporting h4 {padding:4px 18px 0;color:var(--deep);font-size:13px}
+.supporting details[open] h4:last-of-type {margin-top:8px}
 .timeline {padding:14px 19px 11px;border-top:1px solid var(--line)}
 .timeline-head {display:flex;justify-content:space-between;gap:10px;margin-bottom:9px}
 #time-label {color:var(--green);font-size:13px;font-weight:650}
 .segments {display:flex;gap:3px;overflow-x:auto;padding:4px 3px 6px}
 .segments button {min-width:9px;height:18px;padding:0;border:0;border-radius:3px;background:#cfe3d1}
-.segments button.rerouted {background:#98c4a7}.segments button.blocked {background:#e4a77c}
+.segments button.rerouted {background:#98c4a7}.segments button.blocked {background:#e4a77c}.segments button.leased {background:#b7a6e6}
 .segments button[aria-pressed="true"] {box-shadow:inset 0 0 0 2px #1c6046;outline:1px solid #1c6046;outline-offset:2px}
 .axis {display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
 .tickets {padding:0 13px;max-height:335px;overflow:auto}

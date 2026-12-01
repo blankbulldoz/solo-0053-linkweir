@@ -30,7 +30,7 @@
       <section class="panel network-panel" aria-labelledby="network-title">
         <div class="panel-head"><div><h2 id="network-title">网络路径</h2><p id="span-count">—</p></div><div class="toggle" aria-label="路径对照"><button type="button" data-mode="baseline" aria-pressed="false">维护前</button><button type="button" data-mode="rehearsal" aria-pressed="true">预演</button></div></div>
         <div class="graph"><canvas id="map" role="img" aria-label="当前有向网络。逐跳线路可在业务承载及线路余量中查看。"></canvas></div>
-        <div class="legend"><span><i class="stroke normal"></i>可用线路</span><span><i class="stroke carrying"></i>选中路径</span><span><i class="stroke limited"></i>维护限额</span><span><i class="stroke closed"></i>停用</span></div>
+        <div class="legend"><span><i class="stroke normal"></i>可用线路</span><span><i class="stroke carrying"></i>选中路径</span><span><i class="stroke limited"></i>维护限额</span><span><i class="stroke closed"></i>停用</span><span><i class="stroke leased"></i>短租中继</span></div>
         <div class="timeline"><div class="timeline-head"><h3>观察时轴</h3><span id="time-label">—</span></div><div id="segments" class="segments" aria-label="时间段"></div><div id="axis" class="axis"></div></div>
       </section>
       <section class="panel traffic" aria-labelledby="traffic-title">
@@ -41,6 +41,7 @@
     </div>
     <section class="summary" aria-label="全期汇总" id="summary"></section>
     <div class="supporting">
+      <details class="panel" open><summary>短租中继与租用依赖</summary><h4>租线时间片</h4><div id="lease-windows" class="table-wrap"></div><h4>承载票连续租用区间</h4><div id="lease-deps" class="table-wrap"></div></details>
       <details class="panel"><summary>线路余量</summary><div id="link-list" class="table-wrap"></div></details>
       <details class="panel"><summary>共同风险组</summary><div id="risk-list" class="table-wrap"></div></details>
     </div>
