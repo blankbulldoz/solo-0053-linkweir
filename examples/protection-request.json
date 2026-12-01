@@ -1,0 +1,99 @@
+{
+  "snapshot_id": "see README: 先导入 examples/strait.json 的 snapshot，再把返回的拓扑 ID 填入此处",
+  "plan": {
+    "name": "11号纤芯切换",
+    "window": {
+      "start": 0,
+      "end": 120
+    },
+    "orders": [
+      {
+        "id": "wo-west",
+        "name": "北向纤芯切换",
+        "span": "fn-a",
+        "start": 25,
+        "end": 65,
+        "cap": 40
+      },
+      {
+        "id": "wo-spire",
+        "name": "石脊端口维护",
+        "span": "se",
+        "start": 42,
+        "end": 78,
+        "cap": 0
+      },
+      {
+        "id": "wo-coast",
+        "name": "沿岸限流",
+        "span": "ei",
+        "start": 58,
+        "end": 85,
+        "cap": 102
+      }
+    ],
+    "bindings": []
+  },
+  "protection": {
+    "name": "鹭峡双路容量票首批",
+    "window": {
+      "start": 0,
+      "end": 120
+    },
+    "minute": 58,
+    "applications": [
+      {
+        "id": "dual-north-alpha",
+        "name": "北向双路甲",
+        "source": "ferry",
+        "target": "north",
+        "tier": "gold",
+        "rate": 20,
+        "limit": 12,
+        "start": 0,
+        "end": 120,
+        "primary": ["fn-a"],
+        "backup": ["fn-b"]
+      },
+      {
+        "id": "dual-north-bravo",
+        "name": "北向双路乙",
+        "source": "ferry",
+        "target": "north",
+        "tier": "silver",
+        "rate": 20,
+        "limit": 12,
+        "start": 0,
+        "end": 120,
+        "primary": ["fn-a"],
+        "backup": ["fn-b"]
+      },
+      {
+        "id": "dual-ferry-charlie",
+        "name": "北向双路丙",
+        "source": "ferry",
+        "target": "north",
+        "tier": "bulk",
+        "rate": 45,
+        "limit": 12,
+        "start": 0,
+        "end": 120,
+        "primary": ["fn-a"],
+        "backup": ["fn-b"]
+      },
+      {
+        "id": "dual-south-delta",
+        "name": "南岸双路丁",
+        "source": "marsh",
+        "target": "isle",
+        "tier": "silver",
+        "rate": 25,
+        "limit": 12,
+        "start": 0,
+        "end": 120,
+        "primary": ["mi", "ie", "ei"],
+        "backup": ["me", "ei"]
+      }
+    ]
+  }
+}

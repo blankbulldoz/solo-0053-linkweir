@@ -1,6 +1,7 @@
 """Bounded production HTTP walkthroughs for the sample network."""
 import copy
 import json
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 from urllib.error import HTTPError
@@ -9,6 +10,8 @@ from urllib.request import Request, urlopen
 from .application import Workbench
 from .vault.folder import FolderVault
 from .web.server import create_server
+
+PROTECTION_EXAMPLE = Path(__file__).resolve().parents[1] / 'examples' / 'protection-request.json'
 
 
 def require(condition, label):
@@ -67,6 +70,55 @@ def observe(name, call, vault):
             require(rows[0]['start'] == 0 and rows[-1]['end'] == 120 and all(a['end'] == b['start'] for a, b in zip(rows, rows[1:])), '时间段必须连续')
             body['plan']['window']['end'] = 0
             call('rehearse', body, 400)
+    elif name == 'protection':
+        request = json.loads(PROTECTION_EXAMPLE.read_text(encoding='utf-8'))
+        request['snapshot_id'] = ident
+        outcome = call('protection', request)['result']
+
+        # 检修后逐段余量：fn-a 被 wo-west 限到 40，ei 被 wo-coast 限到 102。
+        require(outcome['capacity']['fn-a'] == {'cap': 40, 'orders': ['wo-west']}, '签票须沿用检修后限额')
+        baseline = {row['id']: row for row in outcome['baseline']['tickets']}
+        require(baseline['dual-north-alpha']['status'] == 'routed', '主路申请应按序占用 fn-a')
+        require(baseline['dual-north-bravo']['status'] == 'routed', '第二项申请应拿到 fn-a 剩余 20')
+        charlie = baseline['dual-ferry-charlie']
+        require(charlie['status'] == 'blocked' and charlie['reason'] == 'maintenance_capacity'
+                and charlie['limiters'] == ['fn-a'] and charlie['headroom'] == {'fn-a': 0},
+                '仍在生效的检修必须卡住第三项申请并给出余量')
+
+        span = {row['scope']: row for row in outcome['span_failures']}
+        fna = span['fn-a']
+        decisions = {row['id']: row for row in fna['tickets']}
+        require(decisions['dual-north-alpha']['placement'] == 'backup'
+                and decisions['dual-north-bravo']['placement'] == 'backup',
+                '单条 fn-a 失效时两项申请同时切到 fn-b 共用备用余量')
+        require(decisions['dual-ferry-charlie']['reason'] == 'backup_capacity'
+                and decisions['dual-ferry-charlie']['shortfall'] == {'fn-b': 30},
+                '同批未获签必须保留 fn-b 实时余量与原因')
+
+        risk = {row['scope']: row for row in outcome['risk_failures']}
+        west = risk['west-duct']
+        west_decisions = {row['id']: row for row in west['tickets']}
+        require(west['failed_spans'] == ['fn-a', 'fn-b']
+                and all(west_decisions[a]['reason'] == 'backup_unreachable'
+                        for a in ('dual-north-alpha', 'dual-north-bravo')),
+                '整组物理风险失效时同沟双路同时中断，共用备用不再成立')
+        delta = {row['id']: row for row in risk['south-bank']['tickets']}['dual-south-delta']
+        require(delta['placement'] == 'backup', '南岸线整组失效应切到 marsh-spur 备用路')
+        coast = {row['id']: row for row in risk['coast']['tickets']}['dual-south-delta']
+        require(coast['reason'] == 'backup_unreachable' and coast['limiters'] == ['ei'],
+                '共用 ei 的备用路在 coast 风险组失效时无路可走')
+
+        coverage = outcome['coverage']
+        require(not coverage['dual-north-alpha']['span_fails']
+                and [row['scope'] for row in coverage['dual-north-alpha']['risk_fails']] == ['west-duct'],
+                '同一对申请的共用备用结论应随故障口径改变')
+        require(outcome['summary']['span_fully_covered'] == 2
+                and outcome['summary']['risk_fully_covered'] == 0,
+                '汇总须区分按单线路与按物理组两种覆盖数')
+
+        bad = copy.deepcopy(request)
+        bad['protection']['applications'][0]['backup'] = ['fn-a']
+        call('protection', bad, 400)
     elif name in ('seal', 'evidence', 'verify'):
         sealed = call('archive', body, 201)
         path = f"archive/{sealed['id']}"
@@ -96,7 +148,7 @@ def observe(name, call, vault):
         raise ValueError(f'未知工作流 {name}')
 
 
-WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision')
+WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'protection', 'seal', 'evidence', 'verify', 'revision')
 
 
 def check(name):

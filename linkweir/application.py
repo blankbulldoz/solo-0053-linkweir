@@ -1,7 +1,9 @@
 from .domain.plan import read_plan
+from .domain.protections import read_protections
 from .domain.revisions import compare_snapshots
 from .domain.snapshot import read_snapshot
 from .domain.validation import InputError, record
+from .engine.protection import sign_protection_tickets
 from .engine.simulation import simulate
 from .vault.canonical import digest
 from .vault.folder import IntegrityError
@@ -47,6 +49,18 @@ class Workbench:
         artifact = create(ident, snapshot, plan, result)
         self.vault.write('records', artifact['id'], artifact)
         return {'id': artifact['id'], 'result_hash': artifact['result_hash']}
+
+    def protect(self, payload):
+        data = record(payload, '双路签票请求')
+        snapshot_id = data.get('snapshot_id')
+        if not isinstance(snapshot_id, str):
+            raise InputError('需要拓扑 ID')
+        snapshot = self.topology(snapshot_id)['snapshot']
+        plan = read_plan(data.get('plan'), snapshot)
+        request = read_protections(data.get('protection'), snapshot)
+        result = sign_protection_tickets(snapshot, plan, request)
+        return {'snapshot_id': snapshot_id, 'plan': plan,
+                'protection': request, 'result': result}
 
     def artifact(self, ident):
         return checked(self.vault.read('records', ident), ident)
