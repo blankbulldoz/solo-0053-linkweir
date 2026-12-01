@@ -5,12 +5,22 @@ from ..vault.folder import Missing
 from .httpio import read_json, respond
 
 EXAMPLE = Path(__file__).resolve().parents[2] / 'examples' / 'strait.json'
+POLICY_EXAMPLE = Path(__file__).resolve().parents[2] / 'examples' / 'luxia-policy.json'
 
 
 def handle_api(handler, parts, write):
     app = handler.app
     if parts == ['api', 'example'] and not write:
         respond(handler, 200, json.loads(EXAMPLE.read_bytes()))
+    elif parts == ['api', 'policy', 'example'] and not write:
+        snapshot = json.loads(POLICY_EXAMPLE.read_bytes())
+        respond(handler, 200, app.policy_example(snapshot))
+    elif parts == ['api', 'policy', 'rehearse'] and write:
+        respond(handler, 200, app.policy_rehearse(read_json(handler)))
+    elif parts == ['api', 'policy'] and not write:
+        respond(handler, 200, {'ids': app.vault.keys('policies')})
+    elif len(parts) == 3 and parts[:2] == ['api', 'policy'] and not write:
+        respond(handler, 200, {'id': parts[2], 'snapshot': app.vault.read('policies', parts[2])})
     elif parts == ['api', 'topologies']:
         if write:
             respond(handler, 201, app.import_snapshot(read_json(handler)))

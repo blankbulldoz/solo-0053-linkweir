@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="分业务类别、按方向穿越区域边界的互通策略预演">
+  <title>堰径 Linkweir · 互通策略预演</title>
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/policy.css">
+  <script type="module" src="/static/policy.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/" aria-label="返回检修预演"><span class="mark" aria-hidden="true">⌘</span><span>堰径 <small>LINKWEIR</small></span></a>
+    <span class="bar-label">骨干网络 / 互通策略预演</span>
+    <div class="bar-actions"><a class="nav-link" href="/">检修窗口预演</a></div>
+  </header>
+  <main id="main">
+    <section class="intro">
+      <div>
+        <p class="network-id"><span></span><b id="network">正在读取鹭峡三区示例</b><code id="policy-id"></code></p>
+        <h1>互通策略预演</h1>
+        <p class="description">按站点所属区域与每类业务的区界穿越方向，预演同一实际线路承载不同规则业务时的改道与余量挤占。</p>
+      </div>
+      <div class="actions"><button id="edit" type="button">编辑规约</button><button id="rerun" type="button" class="primary">重新预演</button></div>
+    </section>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <div class="bench">
+      <section class="panel" aria-labelledby="map-title">
+        <div class="panel-head"><div><h2 id="map-title">三区路网</h2><p id="map-sub">—</p></div></div>
+        <div class="graph"><canvas id="map" role="img" aria-label="区域、站点与带区界方向的线路。"></canvas></div>
+        <div class="legend">
+          <span><i class="dot z-north"></i>北岸区</span>
+          <span><i class="dot z-center"></i>中心岛区</span>
+          <span><i class="dot z-south"></i>南岸区</span>
+          <span><i class="stroke deny"></i>命中禁用规则</span>
+          <span><i class="stroke detour"></i>改道路线</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="rule-title">
+        <div class="panel-head"><div><h2 id="rule-title">穿越规约</h2><p id="rule-sub">—</p></div></div>
+        <div id="rules" class="rule-list"></div>
+        <details class="group-box" open><summary>类别组与类别复用</summary><div id="groups" class="group-list"></div></details>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="ticket-title">
+      <div class="panel-head"><div><h2 id="ticket-title">逐项签发对照</h2><p>同一需求的无规约基线与施加策略结果，高类别先签发。</p></div></div>
+      <div id="tickets" class="tickets"></div>
+      <div id="detail" class="detail" aria-live="polite"></div>
+    </section>
+
+    <div class="evidence-grid">
+      <section class="panel evidence" aria-labelledby="e1">
+        <h2 id="e1">① 规约卡住的路线</h2>
+        <p class="hint">候选路线上具体哪一跳、被哪条规则按什么方向禁用。</p>
+        <div id="ev-denied" class="table-wrap"></div>
+      </section>
+      <section class="panel evidence" aria-labelledby="e2">
+        <h2 id="e2">② 改道触发的余量挤占</h2>
+        <p class="hint">新占用者、被替换挤出者与逐线路余量变化。</p>
+        <div id="ev-squeeze" class="table-wrap"></div>
+      </section>
+      <section class="panel evidence" aria-labelledby="e3">
+        <h2 id="e3">③ 反向同名区界放行</h2>
+        <p class="hint">同一区界相反方向实际允许通行的举证。</p>
+        <div id="ev-reverse" class="table-wrap"></div>
+      </section>
+      <section class="panel evidence" aria-labelledby="e4">
+        <h2 id="e4">④ 线路余量对照</h2>
+        <p class="hint">每条线路在两遍预演中的占用与穿越声明。</p>
+        <div id="ev-links" class="table-wrap"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="editor">
+    <form method="dialog" class="dialog-head"><h2>编辑互通策略规约</h2><button value="close" aria-label="关闭编辑">关闭</button></form>
+    <form id="policy-form" class="dialog-body">
+      <label for="policy-text">规约 JSON（站点区域、线路穿越、类别组、规则、需求）</label>
+      <textarea id="policy-text" required spellcheck="false" rows="18"></textarea>
+      <p class="error" role="alert" id="policy-error"></p>
+      <div class="dialog-actions"><button type="submit" class="primary">运行预演</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

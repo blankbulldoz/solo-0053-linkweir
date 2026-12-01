@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "name": "鹭峡三区互通策略预演",
+  "classes": ["gold", "silver", "bronze", "voice", "video", "iot"],
+  "groups": [
+    {
+      "id": "ordinary",
+      "name": "常规业务组",
+      "members": ["voice", "iot"]
+    }
+  ],
+  "zones": [
+    {"id": "north", "name": "北岸区"},
+    {"id": "center", "name": "中心岛区"},
+    {"id": "south", "name": "南岸区"}
+  ],
+  "sites": [
+    {"id": "n1", "name": "北岸一号", "zone": "north", "x": 12, "y": 18},
+    {"id": "n2", "name": "北岸二号", "zone": "north", "x": 12, "y": 62},
+    {"id": "c1", "name": "鹭峡中岛", "zone": "center", "x": 50, "y": 40},
+    {"id": "s1", "name": "南岸一号", "zone": "south", "x": 86, "y": 18},
+    {"id": "s2", "name": "南岸二号", "zone": "south", "x": 86, "y": 62}
+  ],
+  "links": [
+    {"id": "n1-n2", "name": "北岸转接", "source": "n1", "target": "n2", "capacity": 1000, "delay": 2},
+    {"id": "s1-s2", "name": "南岸转接", "source": "s1", "target": "s2", "capacity": 1000, "delay": 2},
+    {"id": "s2-s1", "name": "南岸返程转接", "source": "s2", "target": "s1", "capacity": 1000, "delay": 2},
+
+    {"id": "nc-a", "name": "北中界正向主用", "source": "n1", "target": "c1", "capacity": 400, "delay": 5,
+     "crossing": {"boundary": "b-nc", "direction": "forward"}},
+    {"id": "cn-a", "name": "北中界反向主用", "source": "c1", "target": "n1", "capacity": 400, "delay": 5,
+     "crossing": {"boundary": "b-nc", "direction": "reverse"}},
+    {"id": "nc-b", "name": "北中界正向备线", "source": "n2", "target": "c1", "capacity": 300, "delay": 8,
+     "crossing": {"boundary": "b-nc", "direction": "forward"}},
+
+    {"id": "cs-a", "name": "中南界正向主用", "source": "c1", "target": "s1", "capacity": 400, "delay": 5,
+     "crossing": {"boundary": "b-cs", "direction": "forward"}},
+    {"id": "sc-a", "name": "中南界反向主用", "source": "s1", "target": "c1", "capacity": 400, "delay": 5,
+     "crossing": {"boundary": "b-cs", "direction": "reverse"}},
+    {"id": "cs-b", "name": "中南界正向备线", "source": "c1", "target": "s2", "capacity": 200, "delay": 9,
+     "crossing": {"boundary": "b-cs", "direction": "forward"}},
+
+    {"id": "ns-direct", "name": "北南纵贯直达（高时延）", "source": "n1", "target": "s1", "capacity": 50, "delay": 30,
+     "crossing": {"boundary": "b-ns", "direction": "forward"}},
+    {"id": "ns-long", "name": "北南纵贯窄通道", "source": "n2", "target": "s2", "capacity": 50, "delay": 12,
+     "crossing": {"boundary": "b-ns", "direction": "forward"}},
+    {"id": "sn-long", "name": "南北纵贯线", "source": "s2", "target": "n2", "capacity": 60, "delay": 12,
+     "crossing": {"boundary": "b-ns", "direction": "reverse"}}
+  ],
+  "rules": [
+    {
+      "id": "r1-gold-nc",
+      "name": "金级业务禁用北中界正向穿越",
+      "selector": "class",
+      "name": "gold",
+      "boundary": "b-nc",
+      "direction": "forward",
+      "effect": "deny"
+    },
+    {
+      "id": "r2-ordinary-cs",
+      "name": "常规业务组禁用中南界正向穿越",
+      "selector": "group",
+      "name": "ordinary",
+      "boundary": "b-cs",
+      "direction": "forward",
+      "effect": "deny"
+    }
+  ],
+  "default": "allow",
+  "demands": [
+    {
+      "id": "gold-detour",
+      "name": "金级北南专线（改道主角）",
+      "source": "n1",
+      "target": "s1",
+      "class": "gold",
+      "rate": 30,
+      "limit": 40
+    },
+    {
+      "id": "gold-return",
+      "name": "金级返程（反向同名区界）",
+      "source": "s1",
+      "target": "n1",
+      "class": "gold",
+      "rate": 20,
+      "limit": 40
+    },
+    {
+      "id": "bronze-lease",
+      "name": "铜级租用线（未触禁用边界的被挤占者）",
+      "source": "n2",
+      "target": "s2",
+      "class": "bronze",
+      "rate": 40,
+      "limit": 13
+    },
+    {
+      "id": "iot-mesh",
+      "name": "物联采集（组规则复用）",
+      "source": "c1",
+      "target": "s2",
+      "class": "iot",
+      "rate": 25,
+      "limit": 40
+    }
+  ]
+}

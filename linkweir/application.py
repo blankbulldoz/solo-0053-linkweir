@@ -3,6 +3,8 @@ from .domain.revisions import compare_snapshots
 from .domain.snapshot import read_snapshot
 from .domain.validation import InputError, record
 from .engine.simulation import simulate
+from .policy.engine import run_policy
+from .policy.model import read_policy_snapshot
 from .vault.canonical import digest
 from .vault.folder import IntegrityError
 from .vault.recheck import recheck
@@ -53,3 +55,16 @@ class Workbench:
 
     def verify(self, ident):
         return recheck(self.artifact(ident))
+
+    def policy_rehearse(self, payload):
+        """互通策略预演：规约入库后重放基线与策略两遍签发。"""
+        data = record(payload, '互通策略请求')
+        snapshot = read_policy_snapshot(data.get('snapshot'))
+        ident = digest(snapshot)
+        self.vault.write('policies', ident, snapshot)
+        result = run_policy(snapshot)
+        return {'policy_id': ident, 'snapshot': snapshot, 'result': result}
+
+    def policy_example(self, raw):
+        snapshot = read_policy_snapshot(raw)
+        return {'snapshot': snapshot, 'result': run_policy(snapshot)}

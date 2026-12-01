@@ -16,7 +16,7 @@ def require(condition, label):
         raise RuntimeError(label)
 
 
-def observe(name, call, vault):
+def observe(name, call, vault, base):
     sample = call('example')
     original = sample['snapshot']
     ident = call('topologies', original)['id']
@@ -92,11 +92,60 @@ def observe(name, call, vault):
         diff = call(f'revisions/{ident}/{newer_id}')
         require(diff['spans']['changed'] == [{'id': 'fn-a', 'state': 'replaced', 'fields': ['source']}], '同名线路换端点必须标记为替换')
         call(f'revisions/{ident}/' + '0' * 64, expect=404)
+    elif name == 'policy':
+        with urlopen(f'{base}policy', timeout=5) as page:
+            require('互通策略预演'.encode() in page.read(), '应提供互通策略 HTML 入口')
+        sample = call('policy/example')
+        snapshot = sample['snapshot']
+        require(sample['result']['ruleset'] == 'linkweir/crossing-policy-v1', '策略预演需要声明规则集')
+        require({zone['id'] for zone in snapshot['zones']} == {'north', 'center', 'south'}, '鹭峡需要三个区域')
+
+        # 金级因禁用北中界正向而改道南岸，并直接挤掉未触碰禁用边界的铜级业务。
+        gold = next(ticket for ticket in sample['result']['tickets'] if ticket['id'] == 'gold-detour')
+        require(gold['baseline']['path'] == ['nc-a', 'cs-a'], '金级基线应走北中界主用')
+        require(gold['policy']['path'] == ['n1-n2', 'ns-long', 's2-s1'], '金级应改道南岸纵贯窄通道')
+        blocked_gold = sample['result']['evidence']['rule_blocked_routes']
+        require(any(row['demand'] == 'gold-detour' and row['rule_id'] == 'r1-gold-nc'
+                    and row['boundary'] == 'b-nc' and row['direction'] == 'forward'
+                    for row in blocked_gold), '须举出规约卡住金级候选路线的证据')
+
+        bronze = next(ticket for ticket in sample['result']['tickets'] if ticket['id'] == 'bronze-lease')
+        require(bronze['baseline']['status'] == 'routed' and bronze['policy']['status'] == 'blocked',
+                '铜级基线可承载、策略下应被阻断')
+        require(bronze['policy']['reason'] == 'capacity', '铜级不能因穿越规则被阻断')
+        require(all(candidate['state'] != 'policy_denied' for candidate in bronze['policy']['candidates']),
+                '被挤占业务的候选不应触碰任何禁用边界')
+        squeeze = next(row for row in sample['result']['evidence']['margin_squeezes'] if row['link'] == 'ns-long')
+        require(squeeze['new_consumers'] == [{'demand': 'gold-detour', 'rate': 30}]
+                and squeeze['displaced_consumers'] == ['bronze-lease']
+                and any(item['demand'] == 'bronze-lease' for item in squeeze['squeezed_demands']),
+                '窄通道挤占须可归因到金级改道并记录被挤掉的铜级')
+
+        # 反向同名区界允许通行。
+        reverse = sample['result']['evidence']['reverse_allowed_crossings']
+        require(any(row['demand'] == 'gold-return' and row['boundary'] == 'b-nc'
+                    and row['direction'] == 'reverse' for row in reverse),
+                '北中界反向应允许金级返程通行')
+
+        # 少量规则经类别组复用到多个类别，并可追溯到单条路线的每次穿越。
+        iot = next(ticket for ticket in sample['result']['tickets'] if ticket['id'] == 'iot-mesh')
+        require(any(row['rule_id'] == 'r2-ordinary-cs' for row in blocked_gold
+                    if row['demand'] == 'iot-mesh'), '类别组规则须复用到物联类别')
+        require(all('basis' in hop or hop.get('decision') == 'internal'
+                    for hop in iot['policy']['crossing_trace']), '最终路线每跳都要可追溯')
+
+        stored = call('policy/rehearse', {'snapshot': snapshot})
+        require(call('policy')['ids'] == [stored['policy_id']], '规约应按摘要入库并可枚举')
+        require(call(f"policy/{stored['policy_id']}")['snapshot']['name'] == snapshot['name'], '入库规约应可读回')
+        broken = copy.deepcopy(snapshot)
+        broken['rules'][0]['direction'] = 'sideways'
+        call('policy/rehearse', {'snapshot': broken}, 400)
+        call('policy/' + '0' * 64, expect=404)
     else:
         raise ValueError(f'未知工作流 {name}')
 
 
-WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision')
+WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision', 'policy')
 
 
 def check(name):
@@ -124,7 +173,7 @@ def check(name):
 
                     with urlopen(base, timeout=5) as homepage:
                         require('检修窗口预演'.encode() in homepage.read(), '应提供 HTML 工作台')
-                    observe(workflow, call, vault)
+                    observe(workflow, call, vault, base)
                 finally:
                     server.shutdown()
                     thread.join()
