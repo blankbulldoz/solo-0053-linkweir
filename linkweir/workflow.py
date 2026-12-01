@@ -7,6 +7,8 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from .application import Workbench
+from .paircli import load_case
+from .engine.pairsimulation import pair_simulation
 from .vault.folder import FolderVault
 from .web.server import create_server
 
@@ -96,11 +98,39 @@ def observe(name, call, vault):
         raise ValueError(f'未知工作流 {name}')
 
 
-WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision')
+def pair_walkthrough():
+    """成对通路票：维护限额改组、两视角不同选择、后序单向票见扣量、失败整对回收。"""
+    snapshot, plan = load_case()
+    outcomes = {view: pair_simulation(snapshot, plan, view) for view in ('total_latency', 'worst_leg')}
+    for view, result in outcomes.items():
+        tickets = result['slices'][0]['tickets']
+        rollback = next(ticket for ticket in tickets if ticket['id'] == 'r1-rollback')
+        pair = next(ticket for ticket in tickets if ticket['id'] == 't1-pair')
+        oneway = next(ticket for ticket in tickets if ticket['id'] == 't2-oneway')
+        require(rollback['status'] == 'blocked' and rollback['reason'] == 'fixed_capacity', '固定直连须因容量被整对阻断')
+        require(sum(item['rate'] for item in rollback['reclaimed']) == 280, '一程失败须回收两程全部预留')
+        require(pair['status'] == 'routed', '成对票应在替代通路上整对承载')
+        require(oneway['status'] == 'routed', '后序单向票应看到成对扣量后的余量')
+        links = result['slices'][0]['links']
+        require(all(row['cap'] - row['used'] == row['remaining'] for row in links.values()), '每段剩余容量须可独立核对')
+        require(all(links[ident]['used'] == 0 for ident in ('nm', 'me', 'em', 'mn')), '回收通路不得残留占用')
+    total_pick = next(t for t in outcomes['total_latency']['slices'][0]['tickets'] if t['id'] == 't1-pair')['corridor']
+    worst_pick = next(t for t in outcomes['worst_leg']['slices'][0]['tickets'] if t['id'] == 't1-pair')['corridor']
+    require(total_pick != worst_pick, '两种值班视角须选中不同合格对')
+    print('OK pair')
+
+
+WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact',
+             'timeline', 'seal', 'evidence', 'verify', 'revision', 'pair')
 
 
 def check(name):
-    for workflow in WORKFLOWS if name == 'all' else (name,):
+    if name in ('all', 'pair'):
+        pair_walkthrough()
+        if name == 'pair':
+            return
+    http_workflows = WORKFLOWS[:-1]
+    for workflow in http_workflows if name == 'all' else (name,):
         with TemporaryDirectory(prefix='linkweir-walkthrough-') as root:
             vault = FolderVault(root)
             with create_server('127.0.0.1', 0, Workbench(vault), quiet=True) as server:

@@ -1,0 +1,52 @@
+{
+  "snapshot": {
+    "version": 1,
+    "name": "北东成对通路预演",
+    "sites": [
+      {"id": "north", "name": "北坪", "x": 15, "y": 45},
+      {"id": "spire", "name": "石脊", "x": 50, "y": 20},
+      {"id": "east", "name": "东堤", "x": 85, "y": 45},
+      {"id": "marsh", "name": "苇汊", "x": 50, "y": 75}
+    ],
+    "spans": [
+      {"id": "ne", "source": "north", "target": "east", "capacity": 100, "delay": 12, "risks": ["shared-port"]},
+      {"id": "en", "source": "east", "target": "north", "capacity": 100, "delay": 14, "risks": ["shared-port"]},
+      {"id": "en2", "source": "east", "target": "north", "capacity": 100, "delay": 11, "risks": ["ridge-quick"]},
+      {"id": "ns", "source": "north", "target": "spire", "capacity": 100, "delay": 1, "risks": ["ridge"]},
+      {"id": "se", "source": "spire", "target": "east", "capacity": 100, "delay": 2, "risks": ["backbone"]},
+      {"id": "es", "source": "east", "target": "spire", "capacity": 100, "delay": 11, "risks": ["backbone"]},
+      {"id": "sn", "source": "spire", "target": "north", "capacity": 100, "delay": 10, "risks": ["ridge"]},
+      {"id": "nm", "source": "north", "target": "marsh", "capacity": 100, "delay": 5, "risks": ["south-bank"]},
+      {"id": "me", "source": "marsh", "target": "east", "capacity": 100, "delay": 9, "risks": ["marsh-spur"]},
+      {"id": "em", "source": "east", "target": "marsh", "capacity": 100, "delay": 10, "risks": ["marsh-spur"]},
+      {"id": "mn", "source": "marsh", "target": "north", "capacity": 100, "delay": 6, "risks": ["south-bank"]}
+    ],
+    "corridors": [
+      {"id": "c0-direct", "segments": ["ne"], "return_segments": ["en"]},
+      {"id": "c0-quick-return", "segments": ["ne"], "return_segments": ["en2"]},
+      {"id": "c1-ridge", "segments": ["ns", "se"]},
+      {"id": "c2-marsh", "segments": ["nm", "me"]}
+    ],
+    "demands": [
+      {"id": "t2-oneway", "name": "后到单向补量", "source": "north", "target": "east", "tier": "silver",
+       "rate": 50, "limit": 20, "start": 0, "end": 120}
+    ],
+    "pair_demands": [
+      {"id": "r1-rollback", "name": "固定直连失败回滚", "source": "north", "target": "east", "tier": "gold",
+       "out_rate": 70, "back_rate": 70, "out_limit": 20, "back_limit": 20, "start": 0, "end": 120},
+      {"id": "t1-pair", "name": "北东成对专线", "source": "north", "target": "east", "tier": "gold",
+       "out_rate": 60, "back_rate": 60, "out_limit": 25, "back_limit": 25, "start": 0, "end": 120}
+    ]
+  },
+  "plan": {
+    "name": "北东去向限额与返向并线",
+    "window": {"start": 0, "end": 120},
+    "orders": [
+      {"id": "wo-ne-limit", "name": "直连去向限额", "span": "ne", "start": 0, "end": 120, "cap": 65}
+    ],
+    "bindings": [],
+    "corridor_bindings": [
+      {"demand": "r1-rollback", "corridor": "c0-direct"}
+    ]
+  }
+}

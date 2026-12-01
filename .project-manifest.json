@@ -132,6 +132,29 @@
         "application",
         "http"
       ]
+    },
+    {
+      "id": "pair",
+      "name": "成对往返通路票",
+      "paths": [
+        "linkweir/domain/corridors.py",
+        "linkweir/domain/pairdemand.py",
+        "linkweir/engine/pairledger.py",
+        "linkweir/engine/pairadmission.py",
+        "linkweir/engine/oneway.py",
+        "linkweir/engine/pairreplay.py",
+        "linkweir/engine/pairsimulation.py",
+        "linkweir/engine/views.py",
+        "linkweir/engine/report.py",
+        "linkweir/paircli.py"
+      ],
+      "responsibility": "收发成对业务的整对承载、两程独立速率时延、临时预留与整对回收",
+      "owned_facts": "通路组正反序、成对票两程余量、值班视角排序与逐段回收明细",
+      "consumers": [
+        "http",
+        "application",
+        "routing"
+      ]
     }
   ],
   "workflows": [
@@ -365,6 +388,26 @@
         "archive",
         "topology"
       ]
+    },
+    {
+      "id": "pair",
+      "name": "成对通路票整对承载与两视角对照",
+      "entry": "python3 -m linkweir --pair",
+      "success": "两程逐段通过才整对扣量，两种值班视角选中不同合格对并显示各自余量",
+      "failure": "一程失败回收两程全部预留，后序单向票只见已确认扣量",
+      "verification": "python3 -m linkweir --check=pair",
+      "steps": [
+        "按通路组正序去向、逆序回程逐段核对两程容量与时延",
+        "临时预留两程余量，按值班视角选择合格对或整对回收",
+        "在成对扣量后的余量上重放后序单向票并输出逐段容量"
+      ],
+      "module_ids": [
+        "pair",
+        "topology",
+        "window",
+        "routing",
+        "evaluation"
+      ]
     }
   ],
   "complexity": {
@@ -398,10 +441,12 @@
       ],
       "capacity": [
         "sweep",
-        "route"
+        "route",
+        "pair"
       ],
       "ranking_reorder": [
-        "route"
+        "route",
+        "pair"
       ],
       "versioning_audit": [
         "revision",
@@ -425,7 +470,8 @@
         "revision"
       ],
       "recovery_rollback": [
-        "verify"
+        "verify",
+        "pair"
       ],
       "concurrency": [
         "seal"

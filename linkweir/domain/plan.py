@@ -2,6 +2,7 @@ from .bindings import read_bindings
 from .interval import interval
 from .validation import record, text
 from .maintenance import read_orders
+from .pairdemand import read_corridor_bindings
 
 
 def read_plan(value, snapshot):
@@ -13,4 +14,7 @@ def read_plan(value, snapshot):
         'name': text(row.get('name'), '草案名称'), 'window': window,
         'orders': read_orders(row.get('orders', []), spans, (window['start'], window['end'])),
         'bindings': read_bindings(row.get('bindings', []), demands, spans),
+        'corridor_bindings': read_corridor_bindings(
+            row.get('corridor_bindings', []),
+            snapshot.get('pair_demands', []), snapshot.get('corridors', [])),
     }

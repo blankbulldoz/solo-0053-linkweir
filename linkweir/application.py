@@ -2,6 +2,7 @@ from .domain.plan import read_plan
 from .domain.revisions import compare_snapshots
 from .domain.snapshot import read_snapshot
 from .domain.validation import InputError, record
+from .engine.pairsimulation import pair_simulation
 from .engine.simulation import simulate
 from .vault.canonical import digest
 from .vault.folder import IntegrityError
@@ -47,6 +48,16 @@ class Workbench:
         artifact = create(ident, snapshot, plan, result)
         self.vault.write('records', artifact['id'], artifact)
         return {'id': artifact['id'], 'result_hash': artifact['result_hash']}
+
+    def pair_rehearse(self, payload):
+        """成对通路票预演：draft 校验后按指定值班视角重放整对承载。"""
+        data = record(payload, '成对票试算请求')
+        view = data.get('view', 'total_latency')
+        if view not in ('total_latency', 'worst_leg'):
+            raise InputError('值班视角必须是 total_latency 或 worst_leg')
+        ident, snapshot, plan = self.draft(payload)
+        result = pair_simulation(snapshot, plan, view)
+        return {'snapshot_id': ident, 'plan': plan, 'result': result}
 
     def artifact(self, ident):
         return checked(self.vault.read('records', ident), ident)
