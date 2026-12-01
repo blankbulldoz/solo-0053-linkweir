@@ -52,6 +52,16 @@ main {max-width:1500px;margin:auto;padding:42px max(4vw,18px) 44px}
 .metric {background:#eaf0e5;border:1px solid #d6e1d4;border-radius:9px;padding:11px 15px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px}
 .metric strong {font:650 23px/1 ui-monospace,monospace;color:var(--deep)}
 .supporting {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+.approval-panel {margin:15px 0}
+.approval-body {padding:0 18px 16px;font-size:13px}
+.approval-body p {color:var(--muted);margin:6px 0}
+.approval-body .approval-pass {color:var(--green);font-weight:700}
+.approval-body .approval-fail {color:#963a2c;font-weight:700}
+.approval-body table {margin-top:6px}
+.parity {display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+.parity button {font-size:12px;padding:6px 9px}
+select {border:1px solid #b7c7bd;background:var(--surface);color:var(--deep);border-radius:7px;padding:7px 10px;font:inherit;font-size:12px}
+.result {color:var(--green);font-size:12px;margin:6px 0}
 summary {cursor:pointer;padding:14px 18px;font-weight:650}
 .table-wrap {overflow:auto}
 table {width:100%;border-collapse:collapse;text-align:left;font-size:13px}

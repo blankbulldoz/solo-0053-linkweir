@@ -1,0 +1,25 @@
+{
+  "name": "鹭峡两个值班组的额度",
+  "groups": [
+    {
+      "id": "relay-watch",
+      "name": "中继值班组（只看连续中断）",
+      "total": 300,
+      "members": [
+        {"demand": "shore-sync", "continuous": 26},
+        {"demand": "silver-relay", "continuous": 20},
+        {"demand": "gold-pulse", "continuous": 10}
+      ]
+    },
+    {
+      "id": "coast-watch",
+      "name": "沿岸值班组（只看全组总量）",
+      "total": 26,
+      "members": [
+        {"demand": "shore-sync", "continuous": 120},
+        {"demand": "silver-relay", "continuous": 120},
+        {"demand": "gold-pulse", "continuous": 120}
+      ]
+    }
+  ]
+}

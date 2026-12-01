@@ -1,4 +1,5 @@
 import {get, request} from './api.js';
+import {init as initApproval} from './approve.js';
 import {showLibrary, showArchive} from './library.js';
 import {drawSummary, drawSupport, drawTickets} from './readout.js';
 import {drawTimeline} from './timeline.js';
@@ -49,7 +50,7 @@ function load(state, archiveId) {
   get('topology-id').textContent = view.snapshot_id.slice(0, 12);
   get('draft-name').textContent = view.plan.name;
   get('span-count').textContent = `${view.snapshot.sites.length} 个站点 · ${view.snapshot.spans.length} 条有向线路`;
-  get('edit').disabled = get('seal').disabled = Boolean(archiveId);
+  get('edit').disabled = get('seal').disabled = get('approve').disabled = Boolean(archiveId);
   drawSummary(view.result);
   draw();
   status(archiveId ? `回看档案 ${archiveId.slice(0, 12)}` : '预演已完成');
@@ -98,6 +99,13 @@ get('seal').onclick = async event => {
 get('inventory').onclick = () => showLibrary(view?.snapshot_id, entry =>
   rehearse(entry, {name: '空白检修草案', window:{start:0, end:120}, orders:[], bindings:[]}));
 get('records').onclick = () => showArchive(state => load(state, state.id));
+
+initApproval(() => view, async (plan, label) => {
+  const anchor = {id: view.snapshot_id, snapshot: view.snapshot};
+  const result = await request('rehearse', {snapshot_id: anchor.id, plan});
+  load({...result, snapshot: anchor.snapshot});
+  if (label) status(`已切换到派生计划：${label}`);
+});
 
 try {
   const example = await request('example');

@@ -27,7 +27,9 @@
         "linkweir/web/static/topology.js",
         "linkweir/web/static/timeline.js",
         "linkweir/web/static/readout.js",
-        "linkweir/web/static/library.js"
+        "linkweir/web/static/library.js",
+        "linkweir/web/static/approval.js",
+        "linkweir/web/static/approve.js"
       ],
       "responsibility": "检修工作台",
       "owned_facts": "用户当前时段、路线对照及导入交互",
@@ -75,7 +77,8 @@
         "linkweir/domain/plan.py",
         "linkweir/domain/maintenance.py",
         "linkweir/domain/bindings.py",
-        "linkweir/engine/clock.py"
+        "linkweir/engine/clock.py",
+        "linkweir/domain/reviews.py"
       ],
       "responsibility": "观察时间轴和作业语义",
       "owned_facts": "作业、固定线路及事件边界",
@@ -107,7 +110,9 @@
         "linkweir/engine/simulation.py",
         "linkweir/engine/delta.py",
         "linkweir/engine/metrics.py",
-        "linkweir/engine/risks.py"
+        "linkweir/engine/risks.py",
+        "linkweir/engine/quota.py",
+        "linkweir/engine/derive.py"
       ],
       "responsibility": "方案对照及影响计算",
       "owned_facts": "两次重放对照、时段影响、风险关联与总量",
@@ -124,13 +129,27 @@
         "linkweir/vault/folder.py",
         "linkweir/vault/canonical.py",
         "linkweir/vault/records.py",
-        "linkweir/vault/recheck.py"
+        "linkweir/vault/recheck.py",
+        "linkweir/vault/assessments.py"
       ],
       "responsibility": "内容寻址及复算证据",
       "owned_facts": "原子证据发布、摘要和独立复算契约",
       "consumers": [
         "application",
         "http"
+      ]
+    },
+    {
+      "id": "quota",
+      "name": "值班组额度门槛",
+      "paths": [
+        "linkweir/domain/quota.py"
+      ],
+      "responsibility": "用户组、连续门槛与全组需求分钟",
+      "owned_facts": "组成员、半开复查窗口和额度边界",
+      "consumers": [
+        "application",
+        "evaluation"
       ]
     }
   ],
@@ -365,6 +384,119 @@
         "archive",
         "topology"
       ]
+    },
+    {
+      "id": "derive",
+      "name": "派生同分钟交接与一分钟恢复计划",
+      "entry": "POST /api/derive",
+      "success": "由单独重放的阻挡分钟选定作业，拆成同分钟交接与只恢复一分钟两份草案",
+      "failure": "没有作业或窗口不足两分钟时拒绝派生",
+      "verification": "python3 -m linkweir --check=derive",
+      "steps": [
+        "逐作业单独重放并累计阻断需求分钟",
+        "在选中作业的中点拆分前后段",
+        "两份草案分别以无缝和一分钟空档重放"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "window",
+        "routing",
+        "evaluation"
+      ]
+    },
+    {
+      "id": "quota",
+      "name": "核对用户组额度策略",
+      "entry": "POST /api/quota",
+      "success": "多个用户组与每项业务连续门槛、全组总需求分钟通过检查",
+      "failure": "未知需求、重复成员或越界分钟拒绝整份策略",
+      "verification": "python3 -m linkweir --check=quota",
+      "steps": [
+        "解析组、成员与两项门槛",
+        "按需求 ID 规范化成员顺序"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "topology",
+        "quota"
+      ]
+    },
+    {
+      "id": "approve",
+      "name": "判定并存证额度门槛",
+      "entry": "POST /api/assess",
+      "success": "同一重放上同时给出两个组各自越界的门槛与时间证据",
+      "failure": "同分钟交接违反而一分钟恢复通过时分别给出结论",
+      "verification": "python3 -m linkweir --check=approve",
+      "steps": [
+        "以复查并集裁剪每项业务的连续阻断",
+        "分别累计每组复查内需求分钟",
+        "封存门限判定与重放摘要"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "evaluation",
+        "archive"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "name": "核对半开边界与组累计",
+      "entry": "POST /api/assess",
+      "success": "加入、退出和同分钟接续的阻断段与两组累计一致",
+      "failure": "重叠复查或业务缺失时不得重复计时",
+      "verification": "python3 -m linkweir --check=boundaries",
+      "steps": [
+        "从重放票读取每段阻断",
+        "按复查并集裁剪并累计到各组"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "window",
+        "evaluation",
+        "archive"
+      ]
+    },
+    {
+      "id": "groups",
+      "name": "按组独立复核已封存判定",
+      "entry": "GET /api/assessments/<id>/groups/<group>",
+      "success": "每组可独立复核同一份重放且结论与档案一致",
+      "failure": "未知组返回 400，改动后重算不符返回 409",
+      "verification": "python3 -m linkweir --check=groups",
+      "steps": [
+        "读取档案中的策略与复查",
+        "重算该组并比对摘要"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "evaluation",
+        "archive"
+      ]
+    },
+    {
+      "id": "reviews",
+      "name": "追加复查并避免重复计时",
+      "entry": "POST /api/assessments/<id>/reviews",
+      "success": "追加窗口与既有复查合并，只把新增分钟计入追加部分",
+      "failure": "同一复查 ID 改窗口或空追加被拒绝",
+      "verification": "python3 -m linkweir --check=reviews",
+      "steps": [
+        "合并半开复查窗口",
+        "重算并集判定并区分沿用与新增分钟"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "window",
+        "evaluation",
+        "archive"
+      ]
     }
   ],
   "complexity": {
@@ -381,7 +513,9 @@
       "lineage",
       "recovery_rollback",
       "concurrency",
-      "state_machine"
+      "state_machine",
+      "quota_thresholds",
+      "review_union"
     ],
     "mechanism_evidence": {
       "snapshot_consistency": [
@@ -394,7 +528,8 @@
       ],
       "time_semantics": [
         "timeline",
-        "maintenance"
+        "maintenance",
+        "boundaries"
       ],
       "capacity": [
         "sweep",
@@ -433,6 +568,15 @@
       "state_machine": [
         "timeline",
         "compare"
+      ],
+      "quota_thresholds": [
+        "quota",
+        "approve",
+        "groups"
+      ],
+      "review_union": [
+        "reviews",
+        "approve"
       ]
     }
   }

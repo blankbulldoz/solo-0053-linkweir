@@ -23,7 +23,7 @@
         <h1>检修窗口预演</h1>
         <p class="description">逐段核对计划维护下的链路余量与业务路由。</p>
       </div>
-      <div class="actions"><button id="edit" type="button" disabled>编辑草案</button><button id="seal" type="button" class="primary" disabled>封存预演</button></div>
+      <div class="actions"><div class="parity" id="parity" hidden><span>鹭峡派生</span><button id="parity-handover" type="button">同分钟交接</button><button id="parity-blink" type="button">只恢复一分钟</button></div><button id="edit" type="button" disabled>编辑草案</button><button id="approve" type="button" disabled>额度判定</button><button id="seal" type="button" class="primary" disabled>封存预演</button></div>
     </section>
     <div class="context"><span>当前草案 <strong id="draft-name">—</strong></span><p id="status" role="status" aria-live="polite"></p></div>
     <div class="bench">
@@ -40,6 +40,10 @@
       </section>
     </div>
     <section class="summary" aria-label="全期汇总" id="summary"></section>
+    <section class="panel approval-panel" aria-labelledby="approval-title">
+      <div class="panel-head"><div><h2 id="approval-title">额度判定</h2><p id="approval-record">未封存</p></div><div class="actions"><select id="review-group-select" aria-label="选择值班组"><option value="relay-watch">中继值班组</option><option value="coast-watch">沿岸值班组</option></select><button id="review-group" type="button" disabled>复核该组</button><button id="review-open" type="button" disabled>追加复查</button></div></div>
+      <div id="approval" class="approval-body" aria-live="polite"><p>运行预演后点击「额度判定」，两组共用同一次重放。</p></div>
+    </section>
     <div class="supporting">
       <details class="panel"><summary>线路余量</summary><div id="link-list" class="table-wrap"></div></details>
       <details class="panel"><summary>共同风险组</summary><div id="risk-list" class="table-wrap"></div></details>
@@ -47,6 +51,8 @@
   </main>
   <dialog id="editor"><form method="dialog" class="dialog-head"><h2>编辑检修草案</h2><button value="close" aria-label="关闭编辑">关闭</button></form><form id="plan-form" class="dialog-body"><label for="plan-text">草案 JSON</label><p>观察时刻按分钟填写。线路与需求 ID 可在拓扑版本中核对。</p><textarea id="plan-text" required spellcheck="false" rows="17"></textarea><p class="error" role="alert" id="plan-error"></p><div class="dialog-actions"><button type="submit" class="primary">运行预演</button></div></form></dialog>
   <dialog id="library"><form method="dialog" class="dialog-head"><h2>拓扑版本</h2><button value="close" aria-label="关闭拓扑版本">关闭</button></form><div class="dialog-body"><label for="file">导入拓扑 JSON</label><input type="file" accept=".json,application/json" id="file"><p class="error" role="alert" id="library-error"></p><div id="versions"></div><div id="revision" class="table-wrap"></div></div></dialog>
+  <dialog id="approval-dialog"><form method="dialog" class="dialog-head"><h2>额度判定</h2><button value="close" aria-label="关闭额度判定">关闭</button></form><form id="approval-form" class="dialog-body"><label for="quota-text">用户组与门槛</label><p>每组给出每项业务允许的最长连续阻断分钟与全组消耗的总需求分钟。同一需求可出现在多个组。</p><textarea id="quota-text" required spellcheck="false" rows="12"></textarea><label for="review-text">复查窗口</label><p>半开区间；重叠窗口在判定时合并，同一分钟只计一次。</p><textarea id="review-text" required spellcheck="false" rows="5"></textarea><p class="error" role="alert" id="approval-error"></p><div id="approval-preview" class="preview" aria-live="polite"></div><div class="dialog-actions"><button type="submit">试算判定</button><button type="button" id="approval-seal" class="primary" disabled>封存判定</button></div></form></dialog>
+  <dialog id="review-dialog"><form method="dialog" class="dialog-head"><h2>追加复查</h2><button value="close" aria-label="关闭追加复查">关闭</button></form><form id="review-form" class="dialog-body"><p>复用已封存的重放，只把尚未计入的分钟加入判定。</p><div id="review-list"></div><label for="follow-text">新的复查窗口</label><textarea id="follow-text" required spellcheck="false" rows="5"></textarea><p class="error" role="alert" id="review-error"></p><div id="review-result" class="result" role="status"></div><div class="dialog-actions"><button type="submit" class="primary">追加并复判</button></div></form></dialog>
   <dialog id="archive"><form method="dialog" class="dialog-head"><h2>证据档案</h2><button value="close" aria-label="关闭证据档案">关闭</button></form><div class="dialog-body"><p class="error" role="alert" id="archive-error"></p><div id="archive-list"></div><div id="archive-result" role="status"></div></div></dialog>
 </body>
 </html>

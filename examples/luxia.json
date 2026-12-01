@@ -1,0 +1,35 @@
+{
+  "name": "鹭峡同分钟交接与一分钟恢复",
+  "source": {
+    "plan": "11号纤芯切换",
+    "note": "由示例草案逐作业重放派生：造成阻断的沿岸限流被拆成前后两段。交接计划在两段之间没有空档，恢复计划只留一分钟空档。"
+  },
+  "plans": {
+    "handover": {
+      "name": "沿岸交接（同一分钟结束并开始）",
+      "window": {"start": 0, "end": 120},
+      "orders": [
+        {"id": "wo-west", "name": "北向纤芯切换", "span": "fn-a", "start": 25, "end": 65, "cap": 40},
+        {"id": "wo-spire", "name": "石脊端口维护", "span": "se", "start": 42, "end": 78, "cap": 0},
+        {"id": "wo-coast-a", "name": "沿岸限流（前段）", "span": "ei", "start": 58, "end": 71, "cap": 102},
+        {"id": "wo-coast-b", "name": "沿岸限流（后段）", "span": "ei", "start": 71, "end": 85, "cap": 102}
+      ],
+      "bindings": []
+    },
+    "blink": {
+      "name": "沿岸只恢复一分钟",
+      "window": {"start": 0, "end": 120},
+      "orders": [
+        {"id": "wo-west", "name": "北向纤芯切换", "span": "fn-a", "start": 25, "end": 65, "cap": 40},
+        {"id": "wo-spire", "name": "石脊端口维护", "span": "se", "start": 42, "end": 78, "cap": 0},
+        {"id": "wo-coast-a", "name": "沿岸限流（前段）", "span": "ei", "start": 58, "end": 71, "cap": 102},
+        {"id": "wo-coast-b", "name": "沿岸限流（后段）", "span": "ei", "start": 72, "end": 85, "cap": 102}
+      ],
+      "bindings": []
+    }
+  },
+  "quota": "quota.json",
+  "reviews": [
+    {"id": "shift", "window": {"start": 0, "end": 120}}
+  ]
+}
