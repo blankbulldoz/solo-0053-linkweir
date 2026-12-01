@@ -1,4 +1,5 @@
 import {get, request} from './api.js';
+import {drawMerge, showCouncil} from './council.js';
 import {showLibrary, showArchive} from './library.js';
 import {drawSummary, drawSupport, drawTickets} from './readout.js';
 import {drawTimeline} from './timeline.js';
@@ -50,6 +51,9 @@ function load(state, archiveId) {
   get('draft-name').textContent = view.plan.name;
   get('span-count').textContent = `${view.snapshot.sites.length} 个站点 · ${view.snapshot.spans.length} 条有向线路`;
   get('edit').disabled = get('seal').disabled = Boolean(archiveId);
+  const mergePanel = get('merge-panel');
+  mergePanel.hidden = !view.merge;
+  if (view.merge) drawMerge(view.merge);
   drawSummary(view.result);
   draw();
   status(archiveId ? `回看档案 ${archiveId.slice(0, 12)}` : '预演已完成');
@@ -98,6 +102,7 @@ get('seal').onclick = async event => {
 get('inventory').onclick = () => showLibrary(view?.snapshot_id, entry =>
   rehearse(entry, {name: '空白检修草案', window:{start:0, end:120}, orders:[], bindings:[]}));
 get('records').onclick = () => showArchive(state => load(state, state.id));
+get('council').onclick = () => showCouncil(async id => load(await request(`archive/${id}`), id));
 
 try {
   const example = await request('example');

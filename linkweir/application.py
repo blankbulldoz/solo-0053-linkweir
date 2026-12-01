@@ -1,3 +1,5 @@
+from . import RULESET
+from .domain.council import combine, deliberate
 from .domain.plan import read_plan
 from .domain.revisions import compare_snapshots
 from .domain.snapshot import read_snapshot
@@ -53,3 +55,35 @@ class Workbench:
 
     def verify(self, ident):
         return recheck(self.artifact(ident))
+
+    def _council_inputs(self, payload):
+        data = record(payload, '合议请求')
+        ids = {}
+        for side in ('base', 'left', 'right'):
+            if not isinstance(data.get(side), str):
+                raise InputError(f'需要{side}档案 ID')
+            ids[side] = data[side]
+        archives = {side: self.artifact(ident) for side, ident in ids.items()}
+        for archive in archives.values():
+            if archive.get('ruleset') != RULESET:
+                raise IntegrityError('此档案使用不同计算规约')
+        if len({archive['snapshot_id'] for archive in archives.values()}) != 1:
+            raise InputError('三份档案必须基于同一拓扑')
+        plans = {side: archive['plan'] for side, archive in archives.items()}
+        return ids, plans, archives['base']['snapshot'], archives['base']['snapshot_id']
+
+    def council(self, payload):
+        ids, plans, snapshot, snapshot_id = self._council_inputs(payload)
+        return {'snapshot_id': snapshot_id, 'ids': ids, **deliberate(snapshot, plans)}
+
+    def seal_council(self, payload):
+        data = record(payload, '合议请求')
+        ids, plans, snapshot, snapshot_id = self._council_inputs(data)
+        choices = data.get('choices', {})
+        if not isinstance(choices, dict):
+            raise InputError('choices 必须为对象')
+        plan, merge = combine(snapshot, plans, ids, choices)
+        result = simulate(snapshot, plan)
+        artifact = create(snapshot_id, snapshot, plan, result, merge)
+        self.vault.write('records', artifact['id'], artifact)
+        return {'id': artifact['id'], 'result_hash': artifact['result_hash']}

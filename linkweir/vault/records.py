@@ -3,9 +3,11 @@ from .canonical import digest
 from .folder import IntegrityError
 
 
-def create(snapshot_id, snapshot, plan, result):
+def create(snapshot_id, snapshot, plan, result, merge=None):
     content = {'ruleset': RULESET, 'snapshot_id': snapshot_id, 'snapshot': snapshot,
                'plan': plan, 'result': result, 'result_hash': digest(result)}
+    if merge is not None:
+        content['merge'] = merge
     return {'id': digest(content), **content}
 
 

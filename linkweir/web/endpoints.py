@@ -28,6 +28,10 @@ def handle_api(handler, parts, write):
         else:
             seal = parts[1] == 'archive'
             respond(handler, 201 if seal else 200, app.rehearse(payload, seal))
+    elif parts == ['api', 'council'] and write:
+        respond(handler, 200, app.council(read_json(handler)))
+    elif parts == ['api', 'council', 'seal'] and write:
+        respond(handler, 201, app.seal_council(read_json(handler)))
     elif parts == ['api', 'archive'] and not write:
         respond(handler, 200, {'ids': app.vault.keys('records')})
     elif len(parts) in (3, 4) and parts[:2] == ['api', 'archive'] and not write:

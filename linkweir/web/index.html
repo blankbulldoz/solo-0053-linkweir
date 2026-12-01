@@ -14,7 +14,7 @@
   <header class="bar">
     <a class="brand" href="/" aria-label="堰径首页"><span class="mark" aria-hidden="true">⌘</span><span>堰径 <small>LINKWEIR</small></span></a>
     <span class="bar-label">骨干网络 / 变更预演</span>
-    <div class="bar-actions"><button id="inventory" type="button">拓扑版本</button><button id="records" type="button">证据档案</button></div>
+    <div class="bar-actions"><button id="inventory" type="button">拓扑版本</button><button id="council" type="button">两班合议</button><button id="records" type="button">证据档案</button></div>
   </header>
   <main id="main">
     <section class="intro">
@@ -41,6 +41,7 @@
     </div>
     <section class="summary" aria-label="全期汇总" id="summary"></section>
     <div class="supporting">
+      <details class="panel" id="merge-panel" hidden><summary>合议来源与待复核项</summary><div id="merge-info" class="table-wrap"></div></details>
       <details class="panel"><summary>线路余量</summary><div id="link-list" class="table-wrap"></div></details>
       <details class="panel"><summary>共同风险组</summary><div id="risk-list" class="table-wrap"></div></details>
     </div>
@@ -48,5 +49,6 @@
   <dialog id="editor"><form method="dialog" class="dialog-head"><h2>编辑检修草案</h2><button value="close" aria-label="关闭编辑">关闭</button></form><form id="plan-form" class="dialog-body"><label for="plan-text">草案 JSON</label><p>观察时刻按分钟填写。线路与需求 ID 可在拓扑版本中核对。</p><textarea id="plan-text" required spellcheck="false" rows="17"></textarea><p class="error" role="alert" id="plan-error"></p><div class="dialog-actions"><button type="submit" class="primary">运行预演</button></div></form></dialog>
   <dialog id="library"><form method="dialog" class="dialog-head"><h2>拓扑版本</h2><button value="close" aria-label="关闭拓扑版本">关闭</button></form><div class="dialog-body"><label for="file">导入拓扑 JSON</label><input type="file" accept=".json,application/json" id="file"><p class="error" role="alert" id="library-error"></p><div id="versions"></div><div id="revision" class="table-wrap"></div></div></dialog>
   <dialog id="archive"><form method="dialog" class="dialog-head"><h2>证据档案</h2><button value="close" aria-label="关闭证据档案">关闭</button></form><div class="dialog-body"><p class="error" role="alert" id="archive-error"></p><div id="archive-list"></div><div id="archive-result" role="status"></div></div></dialog>
+  <dialog id="council"><form method="dialog" class="dialog-head"><h2>两班合议</h2><button value="close" aria-label="关闭合议">关闭</button></form><div class="dialog-body"><p>两个分站从同一份草案各自封存后在此碰头。先逐项查看冲突与提议，值班员逐条处置后才重放并保存新提案。</p><div class="council-pick"><label>共同祖先<select id="council-base"></select></label><label>甲班档案<select id="council-left"></select></label><label>乙班档案<select id="council-right"></select></label></div><div class="dialog-actions"><button id="council-run" type="button">生成合议</button></div><p class="error" role="alert" id="council-error"></p><div id="council-report"></div><div class="dialog-actions"><button id="council-seal" type="button" class="primary" disabled>确认处置并重放封存</button></div></div></dialog>
 </body>
 </html>

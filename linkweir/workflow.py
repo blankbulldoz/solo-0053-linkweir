@@ -92,11 +92,61 @@ def observe(name, call, vault):
         diff = call(f'revisions/{ident}/{newer_id}')
         require(diff['spans']['changed'] == [{'id': 'fn-a', 'state': 'replaced', 'fields': ['source']}], '同名线路换端点必须标记为替换')
         call(f'revisions/{ident}/' + '0' * 64, expect=404)
+    elif name == 'council':
+        base = call('archive', body, 201)
+        left_plan = copy.deepcopy(sample['plan'])
+        spire = next(order for order in left_plan['orders'] if order['id'] == 'wo-spire')
+        spire['end'], spire['cap'] = 90, 20
+        left_plan['orders'] = [order for order in left_plan['orders'] if order['id'] != 'wo-coast']
+        left = call('archive', {'snapshot_id': ident, 'plan': left_plan}, 201)
+        right_plan = copy.deepcopy(sample['plan'])
+        right_plan['orders'].append({'id': 'wo-spire-b', 'name': '石脊备用端口', 'span': 'se',
+                                     'start': 78, 'end': 96, 'cap': 50})
+        next(order for order in right_plan['orders'] if order['id'] == 'wo-coast')['cap'] = 80
+        right_plan['bindings'] = [{'demand': 'bulk-mirror', 'path': ['fm', 'me']}]
+        right = call('archive', {'snapshot_id': ident, 'plan': right_plan}, 201)
+        ids = {'base': base['id'], 'left': left['id'], 'right': right['id']}
+        council = call('council', ids)
+        items = {item['key']: item for item in council['items']}
+        require(items['order:wo-spire']['state'] == 'auto' and items['order:wo-spire']['source'] == 'left',
+                '甲班同时改作业结束和限额应整体自动采纳')
+        require(items['order:wo-spire-b']['state'] == 'auto' and items['order:wo-spire-b']['source'] == 'right',
+                '乙班给同条边新增相邻作业应自动采纳')
+        require(items['order:wo-coast']['state'] == 'conflict' and items['order:wo-coast']['detail'] == 'delete-edit',
+                '一侧删除而另一侧编辑同一作业必须构成冲突')
+        require(items['binding:bulk-mirror']['state'] == 'auto', '单侧新增固定路径应自动采纳')
+        overlap = [row for row in council['review'] if row['span'] == 'se']
+        require(len(overlap) == 1 and overlap[0]['start'] == 78 and overlap[0]['end'] == 90,
+                '相邻作业合并后变成实际重叠必须在确认前可见')
+        require(overlap[0]['active']['merged'] == ['wo-spire', 'wo-spire-b']
+                and overlap[0]['caps'] == {'merged': 20, 'left': 20, 'right': 50},
+                '重叠段须对照两班各自限额')
+        call('council/seal', {**ids, 'choices': {}}, 400)
+        call('council/seal', {**ids, 'choices': {'order:wo-coast': 'nowhere'}}, 400)
+        call('council/seal', {**ids, 'choices': {'order:wo-coast': 'right', 'order:ghost': 'left'}}, 400)
+        foreign = call('archive', {'snapshot_id': call('topologies', {**original, 'name': '另一张网'}, 201)['id'],
+                                   'plan': sample['plan']}, 201)
+        call('council', {'base': base['id'], 'left': left['id'], 'right': foreign['id']}, 400)
+        sealed = call('council/seal', {**ids, 'choices': {'order:wo-coast': 'right'}}, 201)
+        require(call('council/seal', {**ids, 'choices': {'order:wo-coast': 'right'}}, 201) == sealed,
+                '相同合议结果重复封存必须同标识')
+        archive = call(f"archive/{sealed['id']}")
+        provenance = {item['key']: item for item in archive['merge']['items']}
+        require(provenance['order:wo-spire']['fields'] == {'name': 'base', 'span': 'base', 'cap': 'left',
+                                                           'start': 'base', 'end': 'left'},
+                '合并结果重放须说明字段来自哪一班')
+        require(provenance['order:wo-coast']['choice'] == 'right', '值班员逐项处置须入档')
+        require(provenance['order:wo-spire-b']['fields']['cap'] == 'right', '新增作业字段须记为乙班来源')
+        require(any(row['span'] == 'se' for row in archive['merge']['review']),
+                '已成功合并仍须复核的叠加项须随档案保存')
+        require(call(f"archive/{sealed['id']}/verify")['verified'], '合并档案须独立复算通过')
+        require(call('archive')['ids'] == sorted([base['id'], left['id'], right['id'], foreign['id'], sealed['id']]),
+                '合议只应新增一份合并档案')
     else:
         raise ValueError(f'未知工作流 {name}')
 
 
-WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision')
+WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision', 'council')
 
 
 def check(name):
