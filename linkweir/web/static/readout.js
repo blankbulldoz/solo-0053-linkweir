@@ -12,7 +12,8 @@ export function drawTickets(snapshot, slice, selected, choose) {
     const button = el('button', undefined, 'ticket');
     button.type = 'button';
     button.setAttribute('aria-pressed', String(ticket.id === selected));
-    button.append(el('strong', demands.get(ticket.id).name),
+    const demand = demands.get(ticket.id);
+    button.append(el('strong', demand?.name ?? ticket.id),
       el('span', ticket.status === 'blocked' ? '阻断' : '已承载', `tag ${ticket.status}`),
       el('small', `${tier[ticket.tier]} · ${ticket.rate} Mbps${ticket.fixed ? ' · 固定' : ''}`),
       el('small', ticket.delay == null ? '—' : `${ticket.delay} ms`, 'mono'));
@@ -26,6 +27,10 @@ export function drawTickets(snapshot, slice, selected, choose) {
     return;
   }
   const demand = demands.get(selected);
+  if (!demand) {
+    target.replaceChildren(el('h3', ticket.id), el('p', `新增业务 · ${tier[ticket.tier]}级 · 时延 ${ticket.delay ?? '—'} ms`));
+    return;
+  }
   const site = id => snapshot.sites.find(s => s.id === id).name;
   const detail = [el('h3', `${site(demand.source)} → ${site(demand.target)}`)];
   if (ticket.status === 'routed') {
@@ -57,9 +62,11 @@ export function drawSupport(slice, risks, names) {
     risks.map(row => [row.id, row.spans.join('、'), row.available.join('、') || '—', row.crossing.join('、') || '—'])));
 }
 
-export function drawSummary(result) {
-  const items = [['时段', result.slices.length], ['承载需求分钟', result.summary.minutes.routed ?? 0],
-    ['阻断需求分钟', result.summary.minutes.blocked ?? 0], ['改道需求分钟', result.summary.changes.rerouted ?? 0]];
+export function drawSummary(result, curveIndex = 0) {
+  const summary = Array.isArray(result.curves) ? result.curves[curveIndex].summary : result.summary;
+  const items = [['时段', Array.isArray(result.curves) ? result.curves[curveIndex].slices.length : result.slices.length],
+    ['承载需求分钟', summary.minutes.routed ?? 0],
+    ['阻断需求分钟', summary.minutes.blocked ?? 0], ['改道需求分钟', summary.changes.rerouted ?? 0]];
   get('summary').replaceChildren(...items.map(([label, count]) => {
     const item = el('div', undefined, 'metric');
     item.append(el('strong', count), el('span', label));

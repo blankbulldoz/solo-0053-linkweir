@@ -1,8 +1,8 @@
 from .domain.plan import read_plan
 from .domain.revisions import compare_snapshots
 from .domain.snapshot import read_snapshot
-from .domain.validation import InputError, record
-from .engine.simulation import simulate
+from .domain.validation import InputError, integer, record
+from .engine.simulation import probe, simulate
 from .vault.canonical import digest
 from .vault.folder import IntegrityError
 from .vault.recheck import recheck
@@ -47,6 +47,20 @@ class Workbench:
         artifact = create(ident, snapshot, plan, result)
         self.vault.write('records', artifact['id'], artifact)
         return {'id': artifact['id'], 'result_hash': artifact['result_hash']}
+
+    def explain(self, payload):
+        data = record(payload, '取证请求')
+        minute = integer(data.get('minute'), '取证分钟', 0, 10_079)
+        profile_id = data.get('profile')
+        if not isinstance(profile_id, str) or not profile_id:
+            raise InputError('需要增长曲线 ID')
+        archive_id = data.get('archive_id')
+        if isinstance(archive_id, str) and archive_id:
+            artifact = self.artifact(archive_id)
+            snapshot, plan = artifact['snapshot'], artifact['plan']
+        else:
+            _, snapshot, plan = self.draft(data)
+        return probe(snapshot, plan, profile_id, minute)
 
     def artifact(self, ident):
         return checked(self.vault.read('records', ident), ident)

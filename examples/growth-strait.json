@@ -1,0 +1,103 @@
+{
+  "snapshot": {
+    "version": 1,
+    "name": "鹭溪增长试算网",
+    "sites": [
+      {"id": "a", "name": "溪口", "x": 10, "y": 50},
+      {"id": "b", "name": "北塬", "x": 38, "y": 20},
+      {"id": "c", "name": "南塬", "x": 62, "y": 80},
+      {"id": "d", "name": "东港", "x": 90, "y": 50}
+    ],
+    "spans": [
+      {"id": "ab", "source": "a", "target": "b", "capacity": 200, "delay": 3, "risks": ["north-trench"]},
+      {"id": "bc", "source": "b", "target": "c", "capacity": 120, "delay": 3, "risks": ["mid-trench"]},
+      {"id": "cd", "source": "c", "target": "d", "capacity": 200, "delay": 3, "risks": ["mid-trench"]},
+      {"id": "bd", "source": "b", "target": "d", "capacity": 80, "delay": 9, "risks": ["north-trench"]}
+    ],
+    "demands": [
+      {
+        "id": "d1-gold",
+        "name": "金级专线",
+        "source": "a",
+        "target": "d",
+        "tier": "gold",
+        "rate": 40,
+        "limit": 20,
+        "start": 0,
+        "end": 100
+      },
+      {
+        "id": "d2-silver",
+        "name": "银级中继",
+        "source": "a",
+        "target": "d",
+        "tier": "silver",
+        "rate": 50,
+        "limit": 20,
+        "start": 10,
+        "end": 110
+      },
+      {
+        "id": "d3-bulk",
+        "name": "批量回传",
+        "source": "b",
+        "target": "d",
+        "tier": "bulk",
+        "rate": 40,
+        "limit": 15,
+        "start": 20,
+        "end": 90
+      }
+    ]
+  },
+  "plan": {
+    "name": "同沟双作业增长预演",
+    "window": {"start": 0, "end": 120},
+    "orders": [
+      {"id": "wo-bc", "name": "南塬中段限流", "span": "bc", "start": 45, "end": 75, "cap": 60},
+      {"id": "wo-bd", "name": "直达边检修", "span": "bd", "start": 50, "end": 70, "cap": 0}
+    ],
+    "bindings": [],
+    "profiles": [
+      {
+        "id": "curve-inflight",
+        "name": "原业务中途涨速",
+        "ladders": [
+          {
+            "id": "lad-gold-a",
+            "request": "REQ-GOLD-2041",
+            "tier": "gold",
+            "site": "a",
+            "points": [
+              {"at": 45, "rate": 80},
+              {"at": 105, "rate": 90}
+            ]
+          }
+        ],
+        "additions": []
+      },
+      {
+        "id": "curve-newcomer",
+        "name": "新业务稍后加入",
+        "ladders": [],
+        "additions": [
+          {
+            "id": "add-d4",
+            "name": "新签约银级业务",
+            "request": "REQ-SILVER-3188",
+            "source": "a",
+            "target": "d",
+            "tier": "silver",
+            "rate": 30,
+            "limit": 20,
+            "start": 30,
+            "end": 115,
+            "points": [
+              {"at": 60, "rate": 45}
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

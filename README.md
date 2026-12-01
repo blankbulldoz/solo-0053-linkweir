@@ -23,14 +23,28 @@ python3 -m linkweir
 
 `examples/carrier-north.txt` 和 `examples/carrier-east.txt` 是独立的线路交接原始材料，保留供人工核对的方向、CIR 单位、台内别名和待定线路。原始材料没有直接进入默认拓扑计算。
 
+### 增长曲线试算
+
+规划组可在同一份维护计划 `plan.profiles` 下保存最多两条增长曲线，分别重放并对照。每条曲线由两类规则组成：
+
+- `ladders`：按业务等级 `tier` 与源站 `site` 匹配既有需求的稀疏速率阶梯。每条阶梯携带 `request` 原始请求标识，`points` 是 `{at, rate}` 形式的数百个稀疏增长点，速率在增长点之间保持，直到下一个增长点。
+- `additions`：稍后才加入观察期的新业务，拥有自己的半开区间、基线速率与可选增长点，同样携带原始请求标识。
+
+增长规则只改变当分钟确实在线的业务速率。阶梯点落在某需求的 `[开始, 结束)` 之外时不会把它提前拉起或延后保留，新增业务只在自身区间内存在，因此跨过业务起止时刻的规则不会虚增在线业务。每个时段仍按等级和需求 ID 重新排序、按当分钟实际速率预留容量并选择线路。
+
+重放结果按曲线返回 `first_exhaustion`（首个容量耗尽或维护停用分钟），其中给出耗尽线路及其承载、被阻断的具体需求，可从该分钟直接跳回需求。每张承载票据带 `origin` 证据，说明速率来自拓扑原始值、哪条阶梯或新增业务规则、哪个原始请求以及在哪个增长点生效。`POST /api/probe` 与全量重放共用同一套切片引擎，对任意分钟返回该分钟的完整重放和 `origin` 证据；传入 `archive_id` 时仅依据封存档案取证，便于下一班独立复核。`examples/growth-strait.json` 给出原业务中途涨速撞上重叠维护、另一条曲线新业务稍后加入的完整验收场景。
+
+
 | 入口 | 输入或结果 |
 | --- | --- |
 | `GET /api/example` | 示例拓扑和草案 |
+| `GET /api/growth-example` | 带两条增长曲线的试算示例 |
 | `POST /api/topologies` | 提交拓扑对象并返回 ID 和归一化内容 |
 | `GET /api/topologies[/<id>]` | 枚举拓扑 ID 或返回指定拓扑 |
 | `GET /api/revisions/<left>/<right>` | 站点、线路及需求的版本差异 |
 | `POST /api/draft` | 验证并归一化 `{snapshot_id, plan}` |
 | `POST /api/rehearse` | 使用同一个请求结构重放观察期 |
+| `POST /api/probe` | 对任意分钟做单点取证，解释速率来自哪条规则和原始请求 |
 | `POST /api/archive` | 重放并封存同一个请求，返回记录与结果摘要 |
 | `GET /api/archive[/<id>]` | 枚举档案 ID 或读回完整档案 |
 | `GET /api/archive/<id>/download` | 下载归档 JSON |

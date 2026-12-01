@@ -23,9 +23,21 @@
         <h1>检修窗口预演</h1>
         <p class="description">逐段核对计划维护下的链路余量与业务路由。</p>
       </div>
-      <div class="actions"><button id="edit" type="button" disabled>编辑草案</button><button id="seal" type="button" class="primary" disabled>封存预演</button></div>
+      <div class="actions"><button id="growth-example" type="button">增长试算示例</button><button id="edit" type="button" disabled>编辑草案</button><button id="seal" type="button" class="primary" disabled>封存预演</button></div>
     </section>
     <div class="context"><span>当前草案 <strong id="draft-name">—</strong></span><p id="status" role="status" aria-live="polite"></p></div>
+    <div class="growth-bar" id="growth-bar" hidden>
+      <div class="curve-switch" id="curve-switch" role="group" aria-label="增长曲线切换"></div>
+      <div class="growth-actions">
+        <button id="jump-exhaust" type="button" disabled>跳到首个容量耗尽分钟</button>
+        <form id="probe-form" class="probe-form">
+          <label for="probe-minute">取证分钟</label>
+          <input id="probe-minute" type="number" min="0" max="10079" required>
+          <button type="submit">解释该分钟</button>
+        </form>
+      </div>
+      <p id="exhaust-note" class="exhaust-note"></p>
+    </div>
     <div class="bench">
       <section class="panel network-panel" aria-labelledby="network-title">
         <div class="panel-head"><div><h2 id="network-title">网络路径</h2><p id="span-count">—</p></div><div class="toggle" aria-label="路径对照"><button type="button" data-mode="baseline" aria-pressed="false">维护前</button><button type="button" data-mode="rehearsal" aria-pressed="true">预演</button></div></div>

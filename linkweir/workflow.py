@@ -1,6 +1,7 @@
 """Bounded production HTTP walkthroughs for the sample network."""
 import copy
 import json
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 from urllib.error import HTTPError
@@ -9,6 +10,8 @@ from urllib.request import Request, urlopen
 from .application import Workbench
 from .vault.folder import FolderVault
 from .web.server import create_server
+
+GROWTH_EXAMPLE = Path(__file__).resolve().parents[1] / 'examples' / 'growth-strait.json'
 
 
 def require(condition, label):
@@ -84,6 +87,54 @@ def observe(name, call, vault):
             archive['result']['slices'][0]['rehearsal']['links']['ei']['used'] += 1
             vault.file('records', sealed['id']).write_text(json.dumps(archive), encoding='utf-8')
             call(path + '/verify', expect=409)
+    elif name in ('growth', 'probe'):
+        scenario = json.loads(GROWTH_EXAMPLE.read_bytes())
+        anchor = call('topologies', scenario['snapshot'])
+        payload = {'snapshot_id': anchor['id'], 'plan': scenario['plan']}
+        verified = call('draft', payload)['plan']
+        require(len(verified['profiles']) == 2, '同一份维护计划须保存两条增长曲线')
+        outcome = call('rehearse', payload)['result']
+        require(set(outcome) == {'ruleset', 'curves'} and len(outcome['curves']) == 2, '增长试算须逐曲线返回结果')
+        inflight, newcomer = outcome['curves']
+        require(inflight['id'] == 'curve-inflight' and newcomer['id'] == 'curve-newcomer', '曲线身份须保留')
+        first = inflight['first_exhaustion']
+        require(first and first['minute'] == 45, '须从首个容量耗尽分钟开始报告')
+        require(any(span['span'] == 'bd' and span['carried'] == ['d1-gold'] for span in first['spans']),
+                '首个耗尽须能跳回具体承载需求')
+        overlap = next(row for row in inflight['slices'] if row['start'] == 50)
+        gold = next(ticket for ticket in overlap['rehearsal']['tickets'] if ticket['id'] == 'd1-gold')
+        require(gold['status'] == 'blocked' and gold['origin']['rule'] == 'lad-gold-a'
+                and gold['origin']['request'] == 'REQ-GOLD-2041', '阻断须按实际涨速重排并保留规则与原始请求证据')
+        late = next(row for row in inflight['slices'] if row['start'] == 105)
+        require(all(ticket['id'] != 'd1-gold' for ticket in late['rehearsal']['tickets']),
+                '跨业务结束时刻的阶梯不得虚增已下线业务')
+        joined = next(row for row in newcomer['slices'] if row['start'] == 30)
+        require(any(ticket['id'] == 'add-d4' for ticket in joined['rehearsal']['tickets']),
+                '新业务只能在自身起点之后加入')
+        before_join = next(row for row in newcomer['slices'] if row['start'] == 20)
+        require(all(ticket['id'] != 'add-d4' for ticket in before_join['rehearsal']['tickets']),
+                '加入时刻之前不得出现新业务')
+        bad = copy.deepcopy(payload)
+        bad['plan']['profiles'][0]['ladders'][0]['tier'] = 'platinum'
+        call('rehearse', bad, 400)
+        bad = copy.deepcopy(payload)
+        bad['plan']['profiles'].append(copy.deepcopy(bad['plan']['profiles'][0]))
+        call('rehearse', bad, 400)
+        sealed = call('archive', payload, 201)
+        if name == 'probe':
+            evidence = call('probe', {'snapshot_id': anchor['id'], 'plan': scenario['plan'],
+                                      'profile': 'curve-inflight', 'minute': 55})
+            ticket = next(item for item in evidence['rehearsal']['tickets'] if item['id'] == 'd1-gold')
+            require(ticket['origin'] == gold['origin'], '单点取证须与全量重放同源')
+            require(evidence['minute'] == 55 and evidence['profile']['id'] == 'curve-inflight', '取证须锚定分钟与曲线')
+            archived = call('probe', {'archive_id': sealed['id'], 'profile': 'curve-newcomer', 'minute': 65})
+            add = next(item for item in archived['rehearsal']['tickets'] if item['id'] == 'add-d4')
+            require(add['origin']['kind'] == 'addition_step' and add['origin']['at'] == 60
+                    and add['origin']['request'] == 'REQ-SILVER-3188', '档案取证须解释涨速来自哪条规则和原始请求')
+            call('probe', {'snapshot_id': anchor['id'], 'plan': scenario['plan'],
+                           'profile': 'curve-newcomer', 'minute': 120}, 400)
+            call('probe', {'snapshot_id': anchor['id'], 'plan': scenario['plan'],
+                           'profile': 'missing', 'minute': 10}, 400)
     elif name == 'revision':
         newer = copy.deepcopy(original)
         span = next(row for row in newer['spans'] if row['id'] == 'fn-a')
@@ -96,7 +147,7 @@ def observe(name, call, vault):
         raise ValueError(f'未知工作流 {name}')
 
 
-WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision')
+WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision', 'growth', 'probe')
 
 
 def check(name):
