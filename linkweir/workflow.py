@@ -34,10 +34,10 @@ def observe(name, call, vault):
         require(len(topology['spans']) == 14 and len(topology['sites']) == 8, '拓扑需要包含站点和线路')
         call('topologies/' + '0' * 64, expect=404)
     elif name == 'maintenance':
-        require(len(call('draft', body)['plan']['orders']) == 3, '已验证草案应保留全部作业')
+        require(len(call('draft', body)['plan']['orders']) == 4, '已验证草案应保留全部作业')
         body['plan']['orders'][0]['end'] = 121
         call('draft', body, 400)
-    elif name in ('sweep', 'route', 'compare', 'impact', 'timeline'):
+    elif name in ('sweep', 'route', 'compare', 'impact', 'timeline', 'split'):
         if name == 'route':
             body['plan']['bindings'] = [{'demand': 'gold-pulse', 'path': ['fn-a', 'ns', 'se', 'ei']}]
         outcome = call('rehearse', body)['result']
@@ -63,10 +63,12 @@ def observe(name, call, vault):
             backbone = next(risk for risk in overlap['risks'] if risk['id'] == 'backbone')
             require(backbone['available'] == ['ie'] and backbone['crossing'] == ['gold-pulse'], '停用线路不能算成该组有效路线')
         elif name == 'timeline':
-            require(len(rows) == 14 and outcome['summary']['minutes']['blocked'] == 27, '时间切片与阻断分钟须对应')
+            require(len(rows) == 14 and outcome['summary']['minutes']['blocked'] == 42, '时间切片与阻断分钟须对应')
             require(rows[0]['start'] == 0 and rows[-1]['end'] == 120 and all(a['end'] == b['start'] for a, b in zip(rows, rows[1:])), '时间段必须连续')
             body['plan']['window']['end'] = 0
             call('rehearse', body, 400)
+        elif name == 'split':
+            observe_split(call, body, rows, original)
     elif name in ('seal', 'evidence', 'verify'):
         sealed = call('archive', body, 201)
         path = f"archive/{sealed['id']}"
@@ -96,7 +98,53 @@ def observe(name, call, vault):
         raise ValueError(f'未知工作流 {name}')
 
 
-WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision')
+WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'split', 'seal', 'evidence', 'verify', 'revision')
+
+
+def observe_split(call, body, rows, original):
+    twin = next(row for row in rows if row['start'] == 15)['rehearsal']
+    ticket = next(item for item in twin['tickets'] if item['id'] == 'mirror-twin')
+    require(ticket['status'] == 'blocked' and ticket['reason'] == 'split_capacity', '单路带不动时双路径申请必须整体阻断')
+    paths = [item['path'] for item in ticket['split']['paths']]
+    require(paths == [['ne', 'ei'], ['ns', 'se', 'ei']], '两条候选都应经过 ei 且 li 被时延预算排除')
+    require(all(not item['feasible'] for item in ticket['split']['pairs']), 'ei 路径对无法满足每片下限')
+    require(all('li' not in item['path'] for item in ticket['split']['paths']), '候选区间不应出现 li')
+    require(twin['links']['ei']['used'] == 135, '任一片无法签出时两片都不得占用')
+
+    ridge = next(row for row in rows if row['start'] == 95)['rehearsal']
+    routed = next(item for item in ridge['tickets'] if item['id'] == 'mirror-ridge')
+    require(routed['status'] == 'routed' and routed['kind'] == 'split', '可分流区间应签发双路径票')
+    require(routed['slices'] == [65, 55] and sum(routed['slices']) == 120, '保留 li 余量策略应把更多流量放到 ei 路径')
+    require(routed['paths'] == [['se', 'ei'], ['sl', 'li']], '应形成一条走 ei、一条走 li 的两片承载')
+    require(ridge['links']['ei']['used'] == 140, '两片合计占用应在线路余量表中可核对')
+
+    fixed = copy.deepcopy(body)
+    fixed['plan']['bindings'].append({'demand': 'shore-sync', 'path': ['me', 'ei']})
+    fixed_rows = call('rehearse', fixed)['result']['slices']
+    fixed_slice = next(row for row in fixed_rows if row['start'] == 95)['rehearsal']
+    shore = next(item for item in fixed_slice['tickets'] if item['id'] == 'shore-sync')
+    require(shore['status'] == 'blocked' and shore['reason'] == 'fixed_capacity' and shore['limiters'] == ['ei'],
+            '后入场固定路径必须看到两片合计扣减后的余量')
+    require(fixed_slice['links']['ei']['used'] == 140, '阻断票不得回退已签发的两片占用')
+
+    balanced_snapshot = copy.deepcopy(original)
+    demand = next(item for item in balanced_snapshot['demands'] if item['id'] == 'mirror-ridge')
+    demand['split']['policy'] = {'policy': 'balance'}
+    balanced_id = call('topologies', balanced_snapshot)['id']
+    balanced_rows = call('rehearse', {'snapshot_id': balanced_id, 'plan': body['plan']})['result']['slices']
+    balanced_ticket = next(item for item in next(row for row in balanced_rows if row['start'] == 95)['rehearsal']['tickets']
+                           if item['id'] == 'mirror-ridge')
+    require(balanced_ticket['slices'] == [60, 60], '均衡策略应在可行分法中选择两片最接近的整数分法')
+
+    bound = copy.deepcopy(body)
+    bound['plan']['bindings'].append({'demand': 'mirror-ridge', 'path': [['se', 'ei'], ['sl', 'li']]})
+    bound_rows = call('rehearse', bound)['result']['slices']
+    bound_ticket = next(item for item in next(row for row in bound_rows if row['start'] == 95)['rehearsal']['tickets']
+                        if item['id'] == 'mirror-ridge')
+    require(bound_ticket['fixed'] and bound_ticket['slices'] == [65, 55], '固定双路径同样按策略选择整数分法')
+    bad = copy.deepcopy(bound)
+    bad['plan']['bindings'][-1]['path'] = [['se', 'ei']]
+    call('rehearse', bad, 400)
 
 
 def check(name):

@@ -48,6 +48,10 @@
       "command": "python3 -m linkweir --check=timeline"
     },
     {
+      "workflow_id": "split",
+      "command": "python3 -m linkweir --check=split"
+    },
+    {
       "workflow_id": "seal",
       "command": "python3 -m linkweir --check=seal"
     },

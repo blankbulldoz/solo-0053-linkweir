@@ -98,7 +98,7 @@
         "source": "north",
         "target": "east",
         "capacity": 100,
-        "delay": 10,
+        "delay": 8,
         "risks": [
           "ridge",
           "shared-port"
@@ -250,6 +250,36 @@
         "limit": 16,
         "start": 50,
         "end": 112
+      },
+      {
+        "id": "mirror-twin",
+        "name": "鹭峡镜像双载",
+        "source": "north",
+        "target": "isle",
+        "tier": "bulk",
+        "rate": 100,
+        "limit": 11,
+        "start": 15,
+        "end": 25,
+        "split": {
+          "min_slice": 30,
+          "policy": {"policy": "balance"}
+        }
+      },
+      {
+        "id": "mirror-ridge",
+        "name": "石脊镜像分流",
+        "source": "spire",
+        "target": "isle",
+        "tier": "bulk",
+        "rate": 120,
+        "limit": 12,
+        "start": 95,
+        "end": 104,
+        "split": {
+          "min_slice": 40,
+          "policy": {"policy": "reserve", "reserve_span": "li"}
+        }
       }
     ]
   },
@@ -283,6 +313,14 @@
         "start": 58,
         "end": 85,
         "cap": 102
+      },
+      {
+        "id": "wo-eyot",
+        "name": "外汊入口扩容观察",
+        "span": "ei",
+        "start": 95,
+        "end": 104,
+        "cap": 140
       }
     ],
     "bindings": []

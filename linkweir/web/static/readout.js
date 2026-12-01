@@ -1,7 +1,7 @@
 import {el, get} from './api.js';
 
 const reason = {unreachable:'无可达线路', latency:'超出时延预算', capacity:'剩余容量不足',
-  fixed_latency:'固定路径超时延', fixed_capacity:'固定路径容量不足'};
+  fixed_latency:'固定路径超时延', fixed_capacity:'固定路径容量不足', split_capacity:'两片均无法签出'};
 const tier = {gold:'金级', silver:'银级', bulk:'批量'};
 
 export function drawTickets(snapshot, slice, selected, choose) {
@@ -12,9 +12,12 @@ export function drawTickets(snapshot, slice, selected, choose) {
     const button = el('button', undefined, 'ticket');
     button.type = 'button';
     button.setAttribute('aria-pressed', String(ticket.id === selected));
+    const split = ticket.kind === 'split';
+    const rateText = split ? `双路径 ${ticket.slices?.join(' + ') ?? ticket.rate} / ${ticket.rate} Mbps`
+      : `${ticket.rate} Mbps`;
     button.append(el('strong', demands.get(ticket.id).name),
       el('span', ticket.status === 'blocked' ? '阻断' : '已承载', `tag ${ticket.status}`),
-      el('small', `${tier[ticket.tier]} · ${ticket.rate} Mbps${ticket.fixed ? ' · 固定' : ''}`),
+      el('small', `${tier[ticket.tier]} · ${rateText}${ticket.fixed ? ' · 固定' : ''}${split ? ' · 双载' : ''}`),
       el('small', ticket.delay == null ? '—' : `${ticket.delay} ms`, 'mono'));
     button.onclick = () => { choose(ticket.id); get('tickets').querySelector('[aria-pressed=true]')?.focus(); };
     return button;
@@ -28,14 +31,47 @@ export function drawTickets(snapshot, slice, selected, choose) {
   const demand = demands.get(selected);
   const site = id => snapshot.sites.find(s => s.id === id).name;
   const detail = [el('h3', `${site(demand.source)} → ${site(demand.target)}`)];
-  if (ticket.status === 'routed') {
+  if (ticket.status === 'routed' && ticket.kind === 'split') {
+    detail.push(...drawSplit(ticket, demand));
+  } else if (ticket.status === 'routed') {
     detail.push(el('p', `${ticket.delay} / ${demand.limit} ms · 核算当时最小余量 ${ticket.headroom} Mbps`), el('code', ticket.path.join(' → ')));
   } else {
-    detail.push(el('p', `${reason[ticket.reason]} · 时延上限 ${demand.limit} ms`));
-    if (ticket.candidate.length) detail.push(el('code', `候选 ${ticket.candidate.join(' → ')}`));
+    detail.push(el('p', `${reason[ticket.reason] ?? ticket.reason} · 时延上限 ${demand.limit} ms`));
+    if (ticket.kind === 'split') detail.push(...drawBlockedSplit(ticket));
+    else if (ticket.candidate.length) detail.push(el('code', `候选 ${ticket.candidate.join(' → ')}`));
     if (ticket.limiters.length) detail.push(el('p', `限额线路 ${ticket.limiters.join('、')}`));
   }
   target.replaceChildren(...detail);
+}
+
+function drawSplit(ticket, demand) {
+  const nodes = [el('p', `两片合计 ${ticket.rate} Mbps · 每片下限 ${ticket.split.min_slice} Mbps · 最大时延 ${ticket.delay} / ${demand.limit} ms`)];
+  ticket.paths.forEach((path, index) => {
+    nodes.push(el('code', `第 ${index + 1} 片 ${ticket.slices[index]} Mbps · 时延 ${ticket.chosen[index === 0 ? 'delay1' : 'delay2']} ms · ${path.join(' → ')}`));
+  });
+  nodes.push(el('p', `核算当时最小余量 ${ticket.headroom} Mbps`));
+  const policy = ticket.split.policy;
+  const rule = policy.policy === 'reserve'
+    ? `选择规则：尽量保留线路 ${policy.reserve_span} 的余量，其次两片均衡`
+    : '选择规则：两片尽量均衡，同分时按总时延与线路序列排序';
+  nodes.push(el('p', rule));
+  const feasible = ticket.split.pairs.filter(pair => pair.feasible);
+  if (feasible.length > 1) nodes.push(el('p', `共评估 ${ticket.split.pairs.length} 个路径对，${feasible.length} 个可分；当前分法按规则唯一确定`));
+  return nodes;
+}
+
+function drawBlockedSplit(ticket) {
+  const nodes = [];
+  const plan = ticket.split;
+  if (plan.paths.length) {
+    nodes.push(el('p', `时延预算内候选路径 ${plan.paths.length} 条、路径对 ${plan.pairs.length} 个，均无法满足每片下限 ${plan.min_slice} Mbps`));
+    for (const pair of plan.pairs) {
+      nodes.push(el('code', `${pair.path1.join(' → ')} ＋ ${pair.path2.join(' → ')} · ${pair.feasible ? `可行区间 ${pair.low}–${pair.high}` : '容量不足'}`));
+    }
+  } else {
+    nodes.push(el('p', '时延预算内没有可达路径'));
+  }
+  return nodes;
 }
 
 export function table(headers, rows) {

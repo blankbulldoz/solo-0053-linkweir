@@ -12,8 +12,9 @@ def read_snapshot(value):
     if len(sites) < 2:
         raise InputError('至少需要两个站点')
     site_ids = {site['id'] for site in sites}
+    spans = read_spans(row.get('spans'), site_ids)
     return {
         'version': 1, 'name': text(row.get('name'), '拓扑名称'), 'sites': sites,
-        'spans': read_spans(row.get('spans'), site_ids),
-        'demands': read_demands(row.get('demands'), site_ids),
+        'spans': spans,
+        'demands': read_demands(row.get('demands'), site_ids, spans),
     }

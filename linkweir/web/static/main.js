@@ -17,7 +17,8 @@ function status(text, error = false) {
 function drawMap() {
   if (!view) return;
   const slice = view.result.slices[segment][mode];
-  const path = slice.tickets.find(ticket => ticket.id === selected)?.path ?? [];
+  const selectedTicket = slice.tickets.find(ticket => ticket.id === selected);
+  const path = selectedTicket?.paths?.flat() ?? selectedTicket?.path ?? [];
   paint(get('map'), view.snapshot, slice.links, path);
 }
 
