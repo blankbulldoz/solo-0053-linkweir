@@ -40,6 +40,7 @@ function draw() {
 
 function load(state, archiveId) {
   view = state;
+  window.linkweirView = state;
   mode = 'rehearsal';
   document.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
   const firstBlocked = view.result.slices.findIndex(row => row.changes.some(change => change.kind === 'lost'));

@@ -35,8 +35,25 @@ python3 -m linkweir
 | `GET /api/archive[/<id>]` | 枚举档案 ID 或读回完整档案 |
 | `GET /api/archive/<id>/download` | 下载归档 JSON |
 | `GET /api/archive/<id>/verify` | 按归档输入重算并校验摘要 |
+| `GET /api/probes/example` | 合成探针笔记 `examples/probe-notes.json` |
+| `POST /api/probes/calibrate` | 校准 `{notes, snapshot?, plan?, refine?}`，返回线路范围、解释、矛盾、上限结论与承载对照 |
 
 请求错误返回 400，未找到标识返回 404，证据损坏或规则不兼容返回 409。单份输入限 1 MB。持久化档案以规范化 JSON 内容的 SHA-256 命名，写入使用同卷临时文件及原子硬链接。运行目录需位于支持硬链接的文件系统上。历史回看与复算可在仅保留档案文件时独立运行。
+
+## 探针笔记离线校准
+
+顶部「探针校准」面板对应一条独立的离线校准工作流，随仓示例为 `examples/probe-notes.json`（0053 场景，分析简报见 `examples/probe-calibration-brief.md`）。值班员录入的每条观测带误差区间，候选路径引用笔记登记的有向线路；`available` 是当天可用线路，`maintenance` 与检修草案同语义——`cap=0` 的时段线路停用，含该线路的候选路径直接排除且永不参与解释，`cap>0` 仅为限流。
+
+`linkweir/engine/probe_calibration.py` 是纯标准库、确定性的区间校准引擎：把每条线路时延视为区间变量，对观测和约束做投影传播到不动点，给出每条待核查线路的声音外包范围与识别状态（宽度 ≤1 ms 记为已识别）；逐条裁定候选解释（可行 / 两套以上可行 / 维护排除 / 区间无解），矛盾观测隔离；小规模笔记枚举路径场景核对联合可行性；再结合当前拓扑需求的时延上限给出支持 / 不能定论 / 不支持结论，并把校准上界取整为时延画像复用逐分钟重放，比较「保留保守区间」与「优先补测某路径（窄带 What-if）」对阻断分钟和现行承载的影响，输出补测杠杆排序。
+
+示例场景强制覆盖任务要点：`fn-a`/`fn-b` 并行对让 `note-g1-a`、`note-g1-b` 各有 `PA=fn-a+ns` 与 `PB=fn-b+ns` 两套解释；北径组与东径组两组观测共享 `ns`（另有 `ns/se/ei` 单跳直测把共享边收窄）；`note-bad-clock` 是与候选路径互相矛盾的观测；`note-g2-d` 在 `se` 停用窗口（作业 `wo-spire`，42–78 分钟，cap=0）内的 `PC` 被维护规则排除。复算数字：标称画像 27 阻断需求分钟，保守上界画像 117；补测回程单跳 `R-EN`（6.0±0.2 ms）后 `en` 收窄至 [5.8, 6.2]，`east-return` 的 70 分钟阻断恢复、全天降至 47；补测 `PA`（7.0±0.2 ms）把 `fn-a` 收窄到约 [2.8, 3.6] 并消除并行歧义，但维护窗内的容量/停用约束不变。
+
+命令行可直接复算简报：
+
+```sh
+python3 -m linkweir --probe-brief examples/probe-notes.json        # 输出 Markdown 到 stdout
+python3 -m linkweir --probe-brief examples/probe-notes.json --probe-out examples/probe-calibration-brief.md
+```
 
 ## 构建与验证
 
@@ -45,4 +62,4 @@ python3 -m compileall -q linkweir
 python3 -m linkweir --check all
 ```
 
-可把 `all` 换成 `.project-runtime.json` 列出的任一工作流标识。检查使用真实 HTTP 服务、示例输入以及临时目录。默认场景包含 8 个站点、14 条有向线路、5 项需求和 3 项作业，产生 14 段结果、27 个阻断需求分钟与 113 个改道需求分钟。正式测试套件留待后续。
+可把 `all` 换成 `.project-runtime.json` 列出的任一工作流标识（含 `probes`）。检查使用真实 HTTP 服务、示例输入以及临时目录。默认场景包含 8 个站点、14 条有向线路、5 项需求和 3 项作业，产生 14 段结果、27 个阻断需求分钟与 113 个改道需求分钟。`probes` 检查覆盖探针笔记的两套解释、矛盾隔离、维护排除、区间识别与补测承载对照。正式测试套件留待后续。

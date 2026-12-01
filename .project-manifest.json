@@ -132,6 +132,27 @@
         "application",
         "http"
       ]
+    },
+    {
+      "id": "probe-calibration",
+      "name": "合成探针端到端离线校准",
+      "paths": [
+        "linkweir/domain/probes.py",
+        "linkweir/engine/probe_calibration.py",
+        "linkweir/engine/probe_brief.py",
+        "linkweir/web/static/probes.js",
+        "linkweir/web/static/probe.css",
+        "examples/probe-notes.json",
+        "examples/probe-calibration-brief.md"
+      ],
+      "responsibility": "带误差区间观测的线路时延区间校准、多解释/矛盾/维护排除裁定、业务上限结论与补测杠杆的承载对照",
+      "owned_facts": "线路校准区间、观测可行解释、矛盾观测、维护排除、补测 What-if 阻断分钟",
+      "consumers": [
+        "application",
+        "http",
+        "screen",
+        "evaluation"
+      ]
     }
   ],
   "workflows": [
@@ -364,6 +385,26 @@
         "application",
         "archive",
         "topology"
+      ]
+    },
+    {
+      "id": "probes",
+      "name": "录入探针笔记并离线校准时延区间",
+      "entry": "POST /api/probes/calibrate",
+      "success": "fn-a/fn-b 保留两套解释、矛盾观测隔离、维护停用路径排除，并给出补测与保守区间的承载对照",
+      "failure": "未知路径、坏区间或缺少拓扑的草案请求返回 400",
+      "verification": "python3 -m linkweir --check=probes",
+      "steps": [
+        "读取合成探针笔记中的观测、候选路径与当天可用线路",
+        "区间传播与解释枚举得到线路范围、歧义、矛盾和维护排除",
+        "用保守/补测时延画像重放同一草案，比较业务上限与阻断分钟"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "probe-calibration",
+        "routing",
+        "evaluation"
       ]
     }
   ],

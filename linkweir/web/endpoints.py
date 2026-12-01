@@ -5,12 +5,17 @@ from ..vault.folder import Missing
 from .httpio import read_json, respond
 
 EXAMPLE = Path(__file__).resolve().parents[2] / 'examples' / 'strait.json'
+PROBE_EXAMPLE = Path(__file__).resolve().parents[2] / 'examples' / 'probe-notes.json'
 
 
 def handle_api(handler, parts, write):
     app = handler.app
     if parts == ['api', 'example'] and not write:
         respond(handler, 200, json.loads(EXAMPLE.read_bytes()))
+    elif parts == ['api', 'probes', 'example'] and not write:
+        respond(handler, 200, json.loads(PROBE_EXAMPLE.read_bytes()))
+    elif parts == ['api', 'probes', 'calibrate'] and write:
+        respond(handler, 200, app.calibrate_probes(read_json(handler)))
     elif parts == ['api', 'topologies']:
         if write:
             respond(handler, 201, app.import_snapshot(read_json(handler)))

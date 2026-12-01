@@ -8,13 +8,15 @@
   <link rel="stylesheet" href="/static/base.css">
   <link rel="stylesheet" href="/static/workbench.css">
   <link rel="stylesheet" href="/static/dialog.css">
+  <link rel="stylesheet" href="/static/probe.css">
   <script type="module" src="/static/main.js"></script>
+  <script type="module" src="/static/probes.js"></script>
 </head>
 <body>
   <header class="bar">
     <a class="brand" href="/" aria-label="堰径首页"><span class="mark" aria-hidden="true">⌘</span><span>堰径 <small>LINKWEIR</small></span></a>
     <span class="bar-label">骨干网络 / 变更预演</span>
-    <div class="bar-actions"><button id="inventory" type="button">拓扑版本</button><button id="records" type="button">证据档案</button></div>
+    <div class="bar-actions"><button id="probe-nav" type="button">探针校准</button><button id="inventory" type="button">拓扑版本</button><button id="records" type="button">证据档案</button></div>
   </header>
   <main id="main">
     <section class="intro">
@@ -43,6 +45,80 @@
     <div class="supporting">
       <details class="panel"><summary>线路余量</summary><div id="link-list" class="table-wrap"></div></details>
       <details class="panel"><summary>共同风险组</summary><div id="risk-list" class="table-wrap"></div></details>
+    </div>
+  </main>
+  <main id="probe-view" class="probe-view" hidden>
+    <section class="intro">
+      <div>
+        <p class="network-id"><span></span><b>合成端到端探针 · 离线校准</b></p>
+        <h1>探针笔记校准</h1>
+        <p class="description">录入带误差区间的端到端观测、候选路径与当天可用线路；维护停用路径自动排除。产出待核查线路时延范围、业务时延上限结论，并比较优先补测某条路径与保留保守区间对现行承载的影响。</p>
+      </div>
+      <div class="actions">
+        <button id="probe-back" type="button">返回预演</button>
+        <button id="probe-load" type="button">载入合成笔记</button>
+        <button id="probe-download" type="button" disabled>下载校准 JSON</button>
+        <button id="probe-run" type="button" class="primary">运行校准</button>
+      </div>
+    </section>
+    <div class="context"><span id="probe-status" role="status" aria-live="polite">正在准备探针工作台…</span></div>
+    <div class="probe-grid">
+      <section class="panel probe-editor-panel" aria-labelledby="probe-editor-title">
+        <div class="panel-head"><div><h2 id="probe-editor-title">探针笔记 JSON</h2><p>可提交多条观测；候选路径引用笔记内线路；maintenance 中 cap=0 的时段按停用处理。</p></div></div>
+        <div class="probe-editor-body">
+          <textarea id="probe-text" spellcheck="false" rows="24" aria-label="探针笔记 JSON"></textarea>
+          <p class="error" id="probe-error" role="alert"></p>
+          <div class="refine-form">
+            <h3>优先补测试算</h3>
+            <div class="refine-grid">
+              <label>补测路径
+                <select id="refine-path"></select>
+              </label>
+              <label>测得值 ms
+                <input id="refine-measured" type="number" step="0.1" value="7.0">
+              </label>
+              <label>误差半宽 ms
+                <input id="refine-error" type="number" step="0.1" min="0" value="0.2">
+              </label>
+              <label>时刻 分钟
+                <input id="refine-at" type="number" step="1" min="0" max="10080" value="90">
+              </label>
+            </div>
+            <div class="dialog-actions">
+              <button id="refine-run" type="button" class="primary">加入补测并校准</button>
+              <button id="refine-clear" type="button">清除补测 · 回到保守区间</button>
+            </div>
+            <p class="hint">在下方「补测路径杠杆比较」中点击任一行，会按该路径当前区间填充建议补测参数；补测作为一条窄区间观测追加后重算范围与承载对照。</p>
+          </div>
+        </div>
+      </section>
+      <div class="probe-results">
+        <section id="probe-verdict" class="probe-verdict" aria-live="polite"></section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>校准摘要</h2><p>区间传播为声音外包范围；宽度 ≤ 1 ms 记为已识别</p></div></div>
+          <div id="probe-metrics" class="probe-metrics"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>观测与可行解释</h2><p>绿色＝区间可行；琥珀＝维护/可用性排除；红色＝矛盾无解；一枚观测可有多套解释</p></div></div>
+          <div id="probe-obs" class="table-wrap"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>待核查线路时延范围</h2><p>浅条为先验区间，深条为校准后区间（统一毫秒刻度）</p></div></div>
+          <div id="probe-ranges" class="table-wrap"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>业务时延上限核对</h2><p>对当前工作台拓扑的需求枚举简单路径，按校准保守区间判定</p></div></div>
+          <div id="probe-cap" class="table-wrap"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>现行承载影响对照</h2><p>同一草案逐分钟重放：标称规划时延 vs 保守上界画像 vs 补测后画像</p></div></div>
+          <div id="probe-carrying"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>补测路径杠杆比较</h2><p>每条候选路径的窄带 What-if：阻断恢复分钟与可收窄的边；点击行填充左侧表单</p></div></div>
+          <div id="probe-options" class="table-wrap"></div>
+        </section>
+      </div>
     </div>
   </main>
   <dialog id="editor"><form method="dialog" class="dialog-head"><h2>编辑检修草案</h2><button value="close" aria-label="关闭编辑">关闭</button></form><form id="plan-form" class="dialog-body"><label for="plan-text">草案 JSON</label><p>观察时刻按分钟填写。线路与需求 ID 可在拓扑版本中核对。</p><textarea id="plan-text" required spellcheck="false" rows="17"></textarea><p class="error" role="alert" id="plan-error"></p><div class="dialog-actions"><button type="submit" class="primary">运行预演</button></div></form></dialog>

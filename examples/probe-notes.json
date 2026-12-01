@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "name": "0053 合成探针笔记 · 鹭峡北线离线校准",
+  "day": "2026-12-01",
+  "window": {"start": 0, "end": 120},
+  "units": "ms",
+  "description": "值班员录入的合成端到端探针笔记。观测值带误差区间；候选路径引用当天拓扑中的有向线路；maintenance 与检修草案同语义，cap=0 表示时段内停用，停用线路所在路径不得用于解释观测。",
+  "available": ["fn-a", "fn-b", "fm", "ns", "ne", "mi", "se", "ie", "ei", "sl", "li", "en", "me", "im"],
+  "maintenance": [
+    {"id": "wo-west", "name": "北向纤芯切换（限速 40）", "span": "fn-a", "start": 25, "end": 65, "cap": 40},
+    {"id": "wo-spire", "name": "石脊端口维护（停用）", "span": "se", "start": 42, "end": 78, "cap": 0},
+    {"id": "wo-coast", "name": "沿岸限流（限额 102）", "span": "ei", "start": 58, "end": 85, "cap": 102}
+  ],
+  "spans": [
+    {"id": "fn-a", "name": "北纤·渡口→北坪", "delay": 3, "range": [2.0, 5.0]},
+    {"id": "fn-b", "name": "南纤·渡口→北坪", "delay": 4, "range": [3.0, 6.0]},
+    {"id": "fm", "name": "渡口→苇汊", "delay": 5, "range": [4.0, 7.0]},
+    {"id": "ns", "name": "北坪→石脊", "delay": 4, "range": [3.0, 6.0]},
+    {"id": "ne", "name": "北坪→东堤", "delay": 10, "range": [8.0, 13.0]},
+    {"id": "mi", "name": "苇汊→小湾", "delay": 4, "range": [3.0, 6.0]},
+    {"id": "se", "name": "石脊→东堤", "delay": 4, "range": [3.0, 5.5]},
+    {"id": "ie", "name": "小湾→东堤", "delay": 5, "range": [4.0, 7.0]},
+    {"id": "ei", "name": "东堤→外汊", "delay": 3, "range": [2.0, 4.5]},
+    {"id": "sl", "name": "石脊→峡闸", "delay": 3, "range": [2.0, 4.5]},
+    {"id": "li", "name": "峡闸→外汊", "delay": 6, "range": [3.5, 6.5]},
+    {"id": "en", "name": "东堤→北坪回程", "delay": 6, "range": [5.0, 10.0]},
+    {"id": "me", "name": "苇汊→东堤", "delay": 8, "range": [6.0, 11.0]},
+    {"id": "im", "name": "小湾→苇汊", "delay": 4, "range": [3.0, 6.0]}
+  ],
+  "paths": [
+    {"id": "PA", "name": "北径 A · 经 fn-a", "spans": ["fn-a", "ns"]},
+    {"id": "PB", "name": "北径 B · 经 fn-b", "spans": ["fn-b", "ns"]},
+    {"id": "PC", "name": "石脊主干 · ns+se+ei", "spans": ["ns", "se", "ei"]},
+    {"id": "PE", "name": "峡闸绕行 · ns+sl+li", "spans": ["ns", "sl", "li"]},
+    {"id": "R-NS", "name": "分段直测 · 北坪→石脊", "spans": ["ns"]},
+    {"id": "R-SE", "name": "分段直测 · 石脊→东堤", "spans": ["se"]},
+    {"id": "R-EI", "name": "分段直测 · 东堤→外汊", "spans": ["ei"]},
+    {"id": "R-EN", "name": "回程单跳 · 东堤→北坪", "spans": ["en"]},
+    {"id": "R-GOLD-N", "name": "核心同步北径全链", "spans": ["fn-a", "ns", "se", "ei"]},
+    {"id": "R-GOLD-S", "name": "核心同步南径全链", "spans": ["fm", "mi", "ie", "ei"]}
+  ],
+  "observations": [
+    {"id": "note-g1-a", "group": "北径组 · 渡口→石脊（共享 ns）", "at": 10, "measured": 7.0, "error": 0.9, "paths": ["PA", "PB"], "note": "探针未记录所走并行纤芯；区间同时覆盖 fn-a+ns 与 fn-b+ns 的估计和，形成两套可行解释。"},
+    {"id": "note-g1-b", "group": "北径组 · 渡口→石脊（共享 ns）", "at": 10, "measured": 7.5, "error": 0.5, "paths": ["PA", "PB"], "note": "同组第二条观测，误差带更窄，仍不能区分 fn-a 与 fn-b。"},
+    {"id": "note-g2-a", "group": "东径组 · 北坪→外汊（共享 ns）", "at": 90, "measured": 10.2, "error": 0.3, "paths": ["PC"], "note": "带路由标签的探针，确认走石脊主干 PC。"},
+    {"id": "note-g2-b", "group": "东径组 · 北坪→外汊（共享 ns）", "at": 90, "measured": 10.6, "error": 0.4, "paths": ["PE"], "note": "带路由标签的探针，确认走峡闸绕行 PE。"},
+    {"id": "note-g2-c", "group": "东径组 · 北坪→外汊（共享 ns）", "at": 90, "measured": 10.4, "error": 0.5, "paths": ["PC", "PE"], "note": "未带路由标签，PC 与 PE 两套解释都保留。"},
+    {"id": "note-g2-d", "group": "东径组 · 北坪→外汊（共享 ns）", "at": 50, "measured": 10.2, "error": 0.3, "paths": ["PC", "PE"], "note": "石脊端口维护窗口内的历史笔记：PC 含 cap=0 停用的 se，按规则不得用于解释，只剩 PE。"},
+    {"id": "note-seg-ns", "group": "分段直测", "at": 90, "measured": 3.8, "error": 0.2, "paths": ["R-NS"], "note": "北坪—石脊单跳探针，直接收窄共享边 ns。"},
+    {"id": "note-seg-se", "group": "分段直测", "at": 90, "measured": 3.6, "error": 0.2, "paths": ["R-SE"], "note": "石脊—东堤单跳探针。"},
+    {"id": "note-seg-ei", "group": "分段直测", "at": 90, "measured": 2.8, "error": 0.2, "paths": ["R-EI"], "note": "东堤—外汊单跳探针。"},
+    {"id": "note-bad-clock", "group": "异常笔记", "at": 10, "measured": 4.8, "error": 0.3, "paths": ["PC"], "note": "测得值低于 PC 在所有先验区间下的最小可能和（约 8 ms），与候选路径互相矛盾，疑似单位或时钟错误，需值班员复核。"}
+  ],
+  "showcase_refinements": [
+    {"path": "R-EN", "measured": 6.0, "error": 0.2, "at": 90, "label": "优先补测回程单跳 en：直接收窄 east-return 的 9 ms 上限风险"},
+    {"path": "PA", "measured": 7.0, "error": 0.2, "at": 90, "label": "补测北径 PA：给 fn-a/fn-b 并行歧义一个带路由标签的答案"}
+  ]
+}
