@@ -126,11 +126,33 @@
         "linkweir/vault/records.py",
         "linkweir/vault/recheck.py"
       ],
-      "responsibility": "内容寻址及复算证据",
+      "responsibility": "内容寻址、原子证据发布、摘要和独立复算契约",
       "owned_facts": "原子证据发布、摘要和独立复算契约",
       "consumers": [
         "application",
         "http"
+      ]
+    },
+    {
+      "id": "drill",
+      "name": "物理风险组批量演练",
+      "paths": [
+        "linkweir/drill/request.py",
+        "linkweir/drill/analysis.py",
+        "linkweir/drill/batch.py",
+        "linkweir/drill/cancel.py",
+        "linkweir/drill/fixture.py",
+        "linkweir/drill/demo.py",
+        "linkweir/drill/__main__.py",
+        "linkweir/web/static/drill.js"
+      ],
+      "responsibility": "逐登记风险组退出的首次掉线归因、替代线路承接、组级逐段证据与批量复用/取消交付",
+      "owned_facts": "组×约束模式结果、首次掉线、承接路径、证据哈希、批量复用计数与取消边界",
+      "consumers": [
+        "http",
+        "screen",
+        "application",
+        "archive"
       ]
     }
   ],
@@ -364,6 +386,29 @@
         "application",
         "archive",
         "topology"
+      ]
+    },
+    {
+      "id": "drill",
+      "name": "批量演练各已登记物理风险组退出",
+      "entry": "POST /api/drill/batch",
+      "success": "每组×每种约束产出可独立复算的逐段证据、首次掉线与替代承接",
+      "failure": "未知风险组、缺失额外线路或坏引用返回 400，未知证据返回 404/409",
+      "verification": "python3 -m linkweir --check=drill",
+      "steps": [
+        "解析拓扑与批量请求（组清单、solo/extra/plan 约束、半程额外线路）",
+        "共享拓扑、时轴与模式对照重放，逐组执行整组退出的逐段核算与归因",
+        "每组证据内容寻址发布，支持读回、下载与独立复算"
+      ],
+      "module_ids": [
+        "http",
+        "screen",
+        "application",
+        "topology",
+        "routing",
+        "evaluation",
+        "archive",
+        "drill"
       ]
     }
   ],

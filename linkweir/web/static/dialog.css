@@ -12,3 +12,42 @@ textarea {width:100%;resize:vertical;padding:11px;border-radius:7px;border:1px s
 .record-row span {flex:1;min-width:80px}
 .record-row a {white-space:nowrap}
 #archive-result {overflow-wrap:anywhere;color:var(--green)}
+
+/* 物理风险组批量演练 */
+#drill-dialog {width:min(1080px,calc(100% - 28px))}
+.drill-modes {border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:12px 0;display:flex;flex-wrap:wrap;gap:8px 18px}
+.drill-modes legend {padding:0 6px;font-weight:700;font-size:13px;color:var(--deep)}
+.drill-modes label {display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:13px}
+.drill-field {margin:12px 0}
+.drill-field > label {font-size:13px;margin-bottom:6px}
+.drill-extra-row {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.drill-extra-row select {flex:1;min-width:240px}
+.drill-at {display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
+.drill-at input {width:96px;padding:7px 9px;border:1px solid #b7c7bd;border-radius:7px;background:#f2f7ee}
+#drill-groups {width:100%;padding:6px;border:1px solid #b7c7bd;border-radius:8px;background:#f2f7ee;font:13px/1.5 ui-monospace,monospace}
+.drill-group-actions {display:flex;gap:8px;margin-top:6px}
+.drill-group-actions button {padding:4px 12px;font-size:12px}
+.drill-status {color:var(--green);font-size:13px;flex:1;min-width:180px}
+.drill-results {display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.drill-card {border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdf9}
+.drill-card-head {display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.drill-card-head strong {font-size:15px;color:var(--deep)}
+.drill-card-head > span {color:var(--muted);font-size:12px;flex-basis:100%}
+.drill-card-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.drill-card-actions button,.drill-card-actions a {font-size:12px;padding:5px 10px}
+.drill-verify {font-size:12px;color:var(--green)}
+.drill-verify.bad {color:var(--red)}
+.drill-metrics {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.drill-metric {background:#eaf0e5;border:1px solid #d6e1d4;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.drill-metric strong {font:650 20px/1.1 ui-monospace,monospace;color:var(--deep)}
+.drill-metric span {color:var(--muted);font-size:11px}
+.drill-card h4 {margin:12px 0 6px;font-size:14px;color:var(--deep)}
+.drill-ok {color:var(--green);font-size:13px;margin:8px 0}
+.drill-segments {margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.drill-segments > summary {padding:8px 0;font-size:13px}
+.drill-seg {border:1px solid #e1e8df;border-radius:8px;padding:8px 10px;margin:8px 0;background:var(--surface)}
+.drill-seg h5 {font-size:12px;color:var(--green);margin:2px 0 6px}
+.drill-seg table {font-size:12px}
+.drill-seg th,.drill-seg td {padding:5px 8px}
+.drill-changes {font-size:12px;color:var(--amber);margin-top:6px}
+@media(max-width:720px) {.drill-metrics {grid-template-columns:repeat(2,1fr)}}

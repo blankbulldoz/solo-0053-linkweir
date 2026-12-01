@@ -11,7 +11,12 @@ def main():
     parser.add_argument('--port', type=int, default=8873)
     parser.add_argument('--store', type=Path, default=Path('.linkweir-vault'))
     parser.add_argument('--check', metavar='WORKFLOW')
+    parser.add_argument('--drill', nargs=argparse.REMAINDER,
+                        help='风险组批量演练子命令，参数透传给 python3 -m linkweir.drill')
     args = parser.parse_args()
+    if args.drill is not None:
+        from .drill.demo import main as drill_main
+        raise SystemExit(drill_main(args.drill))
     if args.check:
         from .workflow import check
         check(args.check)

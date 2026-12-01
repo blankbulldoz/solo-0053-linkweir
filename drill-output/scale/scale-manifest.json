@@ -1,0 +1,652 @@
+{
+  "kind": "linkweir-scale-demo-manifest/v1",
+  "fixture": "四十余风险组链网(45段)",
+  "group_count": 49,
+  "timing": {
+    "naive_each_group_full_analyze_and_artifact_ms": 1213.97,
+    "reused_batch_wall_ms_in_memory": 1105.37,
+    "cancellation_batch_wall_ms": 2223.441,
+    "naive_slice_runs": 1372,
+    "reused_slice_runs": 700,
+    "reuse_detail": {
+      "topology_builds": 1,
+      "topology_ms": 0.032,
+      "reference_replays": 1,
+      "reference_ms": {
+        "solo": 4.844
+      },
+      "reference_slice_runs": 14,
+      "group_runs": 49,
+      "group_slice_runs": 686,
+      "total_slice_runs": 700,
+      "group_ms": {
+        "solo:alt-ring": 10.474,
+        "solo:cross-alpha": 22.599,
+        "solo:cross-beta": 22.206,
+        "solo:cross-gamma": 21.405,
+        "solo:seg-00": 20.168,
+        "solo:seg-01": 19.805,
+        "solo:seg-02": 20.817,
+        "solo:seg-03": 20.626,
+        "solo:seg-04": 21.176,
+        "solo:seg-05": 30.571,
+        "solo:seg-06": 31.118,
+        "solo:seg-07": 60.618,
+        "solo:seg-08": 30.117,
+        "solo:seg-09": 27.394,
+        "solo:seg-10": 20.678,
+        "solo:seg-11": 20.42,
+        "solo:seg-12": 21.449,
+        "solo:seg-13": 21.132,
+        "solo:seg-14": 20.133,
+        "solo:seg-15": 20.496,
+        "solo:seg-16": 20.525,
+        "solo:seg-17": 17.024,
+        "solo:seg-18": 31.358,
+        "solo:seg-19": 16.316,
+        "solo:seg-20": 16.391,
+        "solo:seg-21": 16.364,
+        "solo:seg-22": 21.125,
+        "solo:seg-23": 20.671,
+        "solo:seg-24": 21.136,
+        "solo:seg-25": 21.383,
+        "solo:seg-26": 20.616,
+        "solo:seg-27": 19.617,
+        "solo:seg-28": 21.03,
+        "solo:seg-29": 41.213,
+        "solo:seg-30": 20.656,
+        "solo:seg-31": 16.278,
+        "solo:seg-32": 16.485,
+        "solo:seg-33": 16.015,
+        "solo:seg-34": 15.527,
+        "solo:seg-35": 15.774,
+        "solo:seg-36": 20.629,
+        "solo:seg-37": 20.221,
+        "solo:seg-38": 20.266,
+        "solo:seg-39": 20.107,
+        "solo:seg-40": 46.434,
+        "solo:seg-41": 20.276,
+        "solo:seg-42": 20.654,
+        "solo:seg-43": 20.318,
+        "solo:seg-44": 21.326
+      },
+      "wall_ms": 1105.03
+    },
+    "machine_note": "耗时随机器负载变化；切片重放次数是确定性的复用收益证据。"
+  },
+  "cancellation": {
+    "target": "seg-20",
+    "cancel_at_segment": 2,
+    "cancel_batch_status": "completed_with_cancelled_groups",
+    "delivered": 48,
+    "cancelled": [
+      {
+        "mode": "solo",
+        "group": "seg-20",
+        "status": "cancelled",
+        "reason": "风险组 seg-20 的演练被中途取消",
+        "cancelled_group": "seg-20"
+      }
+    ],
+    "resume_status": "completed",
+    "final_files": 49
+  },
+  "global_cancel": {
+    "status": "cancelled",
+    "delivered": 4,
+    "pending": 45,
+    "files": [
+      "alt-ring.json",
+      "cross-alpha.json",
+      "cross-beta.json",
+      "cross-gamma.json"
+    ]
+  },
+  "checks": [
+    {
+      "name": "夹具含至少 40 个风险组（实际 49）",
+      "ok": true,
+      "detail": "['alt-ring', 'cross-alpha', 'cross-beta', 'cross-gamma', 'seg-00', 'seg-01', 'seg-02', 'seg-03', 'seg-04', 'seg-05', 'seg-06', 'seg-07', 'seg-08', 'seg-09', 'seg-10', 'seg-11', 'seg-12', 'seg-13', 'seg-14', 'seg-15', 'seg-16', 'seg-17', 'seg-18', 'seg-19', 'seg-20', 'seg-21', 'seg-22', 'seg-23', 'seg-24', 'seg-25', 'seg-26', 'seg-27', 'seg-28', 'seg-29', 'seg-30', 'seg-31', 'seg-32', 'seg-33', 'seg-34', 'seg-35', 'seg-36', 'seg-37', 'seg-38', 'seg-39', 'seg-40', 'seg-41', 'seg-42', 'seg-43', 'seg-44']"
+    },
+    {
+      "name": "45 个 seg-* 主体风险组的成员线路两两不相交",
+      "ok": true,
+      "detail": "seg 组 45 个；另有 alt-ring 与 3 个 cross 重叠组"
+    },
+    {
+      "name": "复用批处理只构造 1 次拓扑、每模式只做 1 次对照重放",
+      "ok": true,
+      "detail": "{'topology_builds': 1, 'topology_ms': 0.032, 'reference_replays': 1, 'reference_ms': {'solo': 4.844}, 'reference_slice_runs': 14, 'group_runs': 49, 'group_slice_runs': 686, 'total_slice_runs': 700, 'group_ms': {'solo:alt-ring': 10.474, 'solo:cross-alpha': 22.599, 'solo:cross-beta': 22.206, 'solo:cross-gamma': 21.405, 'solo:seg-00': 20.168, 'solo:seg-01': 19.805, 'solo:seg-02': 20.817, 'solo:seg-03': 20.626, 'solo:seg-04': 21.176, 'solo:seg-05': 30.571, 'solo:seg-06': 31.118, 'solo:seg-07': 60.618, 'solo:seg-08': 30.117, 'solo:seg-09': 27.394, 'solo:seg-10': 20.678, 'solo:seg-11': 20.42, 'solo:seg-12': 21.449, 'solo:seg-13': 21.132, 'solo:seg-14': 20.133, 'solo:seg-15': 20.496, 'solo:seg-16': 20.525, 'solo:seg-17': 17.024, 'solo:seg-18': 31.358, 'solo:seg-19': 16.316, 'solo:seg-20': 16.391, 'solo:seg-21': 16.364, 'solo:seg-22': 21.125, 'solo:seg-23': 20.671, 'solo:seg-24': 21.136, 'solo:seg-25': 21.383, 'solo:seg-26': 20.616, 'solo:seg-27': 19.617, 'solo:seg-28': 21.03, 'solo:seg-29': 41.213, 'solo:seg-30': 20.656, 'solo:seg-31': 16.278, 'solo:seg-32': 16.485, 'solo:seg-33': 16.015, 'solo:seg-34': 15.527, 'solo:seg-35': 15.774, 'solo:seg-36': 20.629, 'solo:seg-37': 20.221, 'solo:seg-38': 20.266, 'solo:seg-39': 20.107, 'solo:seg-40': 46.434, 'solo:seg-41': 20.276, 'solo:seg-42': 20.654, 'solo:seg-43': 20.318, 'solo:seg-44': 21.326}, 'wall_ms': 1105.03}"
+    },
+    {
+      "name": "切片重放计数：朴素 1372 次 vs 复用 700 次（49 组 × 14 片）",
+      "ok": true,
+      "detail": "{'naive_slice_runs': 1372, 'reused_slice_runs': 700}"
+    },
+    {
+      "name": "单组取消后批处理状态为 completed_with_cancelled_groups",
+      "ok": true,
+      "detail": "completed_with_cancelled_groups"
+    },
+    {
+      "name": "恰好 48 个组完整交付，seg-20 标记 cancelled 且无文件",
+      "ok": true,
+      "detail": "{'items': 48, 'files': 48, 'cancelled': [{'mode': 'solo', 'group': 'seg-20', 'status': 'cancelled', 'reason': '风险组 seg-20 的演练被中途取消', 'cancelled_group': 'seg-20'}]}"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/alt-ring",
+      "ok": true,
+      "detail": "alt-ring.json a5ad222a90e66804"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/cross-alpha",
+      "ok": true,
+      "detail": "cross-alpha.json c3f1bd18688d2cf7"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/cross-beta",
+      "ok": true,
+      "detail": "cross-beta.json a32e52a59eb0c62f"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/cross-gamma",
+      "ok": true,
+      "detail": "cross-gamma.json aff8e11d887bfcf8"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-00",
+      "ok": true,
+      "detail": "seg-00.json 0e9a43d82436d435"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-01",
+      "ok": true,
+      "detail": "seg-01.json e3c18a0f996e52b5"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-02",
+      "ok": true,
+      "detail": "seg-02.json 57b9080f5bbb1d1b"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-03",
+      "ok": true,
+      "detail": "seg-03.json 14b603d77c4b0357"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-04",
+      "ok": true,
+      "detail": "seg-04.json bbcb573c53f17b7a"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-05",
+      "ok": true,
+      "detail": "seg-05.json 89a3b70e26d69e2a"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-06",
+      "ok": true,
+      "detail": "seg-06.json 12ee356651fe0139"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-07",
+      "ok": true,
+      "detail": "seg-07.json 3a1ac169b546c9d9"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-08",
+      "ok": true,
+      "detail": "seg-08.json d0c4bd9b5af122d1"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-09",
+      "ok": true,
+      "detail": "seg-09.json 22c0aa5b8290c8f4"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-10",
+      "ok": true,
+      "detail": "seg-10.json e54e940cb1ae5bdb"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-11",
+      "ok": true,
+      "detail": "seg-11.json 56497f11caefa5ec"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-12",
+      "ok": true,
+      "detail": "seg-12.json 135ecd4b13268286"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-13",
+      "ok": true,
+      "detail": "seg-13.json 2024dec6295f9c82"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-14",
+      "ok": true,
+      "detail": "seg-14.json d05965f127c4c5d1"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-15",
+      "ok": true,
+      "detail": "seg-15.json b1abf9be8f0dc5e3"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-16",
+      "ok": true,
+      "detail": "seg-16.json 1397bea62369808b"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-17",
+      "ok": true,
+      "detail": "seg-17.json 191fcef3b2035fce"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-18",
+      "ok": true,
+      "detail": "seg-18.json 4a1478d80d65ab75"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-19",
+      "ok": true,
+      "detail": "seg-19.json 15abc59fc8bf6048"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-21",
+      "ok": true,
+      "detail": "seg-21.json 4cd07700cc609b42"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-22",
+      "ok": true,
+      "detail": "seg-22.json 88d54c0607e96efe"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-23",
+      "ok": true,
+      "detail": "seg-23.json f86b7962e4141705"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-24",
+      "ok": true,
+      "detail": "seg-24.json 49cb8a03ecfd47e6"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-25",
+      "ok": true,
+      "detail": "seg-25.json 4f15960ed8207eb5"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-26",
+      "ok": true,
+      "detail": "seg-26.json 7d5296e401f5e4f4"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-27",
+      "ok": true,
+      "detail": "seg-27.json a2154a43c0f7ac9d"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-28",
+      "ok": true,
+      "detail": "seg-28.json ddbcad24d3d35c5e"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-29",
+      "ok": true,
+      "detail": "seg-29.json ec5aa25b74c4b1cf"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-30",
+      "ok": true,
+      "detail": "seg-30.json 0a0dfe49d3c6f6c3"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-31",
+      "ok": true,
+      "detail": "seg-31.json 1894b0de9ae2eb8f"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-32",
+      "ok": true,
+      "detail": "seg-32.json b1af2564f7a60f05"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-33",
+      "ok": true,
+      "detail": "seg-33.json 86c70b95fad34035"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-34",
+      "ok": true,
+      "detail": "seg-34.json 24521e82e21fe558"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-35",
+      "ok": true,
+      "detail": "seg-35.json ae675a12410811d8"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-36",
+      "ok": true,
+      "detail": "seg-36.json 44f76697f6e03e4b"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-37",
+      "ok": true,
+      "detail": "seg-37.json 7604aa0b512970ad"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-38",
+      "ok": true,
+      "detail": "seg-38.json f8645b78a28597c9"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-39",
+      "ok": true,
+      "detail": "seg-39.json ab2f1a0c7649a93a"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-40",
+      "ok": true,
+      "detail": "seg-40.json 99761e4af3660257"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-41",
+      "ok": true,
+      "detail": "seg-41.json 71d27f8c6ab4dac0"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-42",
+      "ok": true,
+      "detail": "seg-42.json fca7dccba65aa99e"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-43",
+      "ok": true,
+      "detail": "seg-43.json 8593f8722fc6355a"
+    },
+    {
+      "name": "取消批次已交付 复算 solo/seg-44",
+      "ok": true,
+      "detail": "seg-44.json c517d89f55b90add"
+    },
+    {
+      "name": "取消组补跑成功并独立复算一致，最终 49 份组证据齐全",
+      "ok": true,
+      "detail": "{'resume': 'completed', 'target_id': '697ea6f5bdfb870d', 'files': 49}"
+    },
+    {
+      "name": "补跑后全量 复算 solo/alt-ring",
+      "ok": true,
+      "detail": "alt-ring.json a5ad222a90e66804"
+    },
+    {
+      "name": "补跑后全量 复算 solo/cross-alpha",
+      "ok": true,
+      "detail": "cross-alpha.json c3f1bd18688d2cf7"
+    },
+    {
+      "name": "补跑后全量 复算 solo/cross-beta",
+      "ok": true,
+      "detail": "cross-beta.json a32e52a59eb0c62f"
+    },
+    {
+      "name": "补跑后全量 复算 solo/cross-gamma",
+      "ok": true,
+      "detail": "cross-gamma.json aff8e11d887bfcf8"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-00",
+      "ok": true,
+      "detail": "seg-00.json 0e9a43d82436d435"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-01",
+      "ok": true,
+      "detail": "seg-01.json e3c18a0f996e52b5"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-02",
+      "ok": true,
+      "detail": "seg-02.json 57b9080f5bbb1d1b"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-03",
+      "ok": true,
+      "detail": "seg-03.json 14b603d77c4b0357"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-04",
+      "ok": true,
+      "detail": "seg-04.json bbcb573c53f17b7a"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-05",
+      "ok": true,
+      "detail": "seg-05.json 89a3b70e26d69e2a"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-06",
+      "ok": true,
+      "detail": "seg-06.json 12ee356651fe0139"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-07",
+      "ok": true,
+      "detail": "seg-07.json 3a1ac169b546c9d9"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-08",
+      "ok": true,
+      "detail": "seg-08.json d0c4bd9b5af122d1"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-09",
+      "ok": true,
+      "detail": "seg-09.json 22c0aa5b8290c8f4"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-10",
+      "ok": true,
+      "detail": "seg-10.json e54e940cb1ae5bdb"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-11",
+      "ok": true,
+      "detail": "seg-11.json 56497f11caefa5ec"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-12",
+      "ok": true,
+      "detail": "seg-12.json 135ecd4b13268286"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-13",
+      "ok": true,
+      "detail": "seg-13.json 2024dec6295f9c82"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-14",
+      "ok": true,
+      "detail": "seg-14.json d05965f127c4c5d1"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-15",
+      "ok": true,
+      "detail": "seg-15.json b1abf9be8f0dc5e3"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-16",
+      "ok": true,
+      "detail": "seg-16.json 1397bea62369808b"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-17",
+      "ok": true,
+      "detail": "seg-17.json 191fcef3b2035fce"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-18",
+      "ok": true,
+      "detail": "seg-18.json 4a1478d80d65ab75"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-19",
+      "ok": true,
+      "detail": "seg-19.json 15abc59fc8bf6048"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-20",
+      "ok": true,
+      "detail": "seg-20.json 697ea6f5bdfb870d"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-21",
+      "ok": true,
+      "detail": "seg-21.json 4cd07700cc609b42"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-22",
+      "ok": true,
+      "detail": "seg-22.json 88d54c0607e96efe"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-23",
+      "ok": true,
+      "detail": "seg-23.json f86b7962e4141705"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-24",
+      "ok": true,
+      "detail": "seg-24.json 49cb8a03ecfd47e6"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-25",
+      "ok": true,
+      "detail": "seg-25.json 4f15960ed8207eb5"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-26",
+      "ok": true,
+      "detail": "seg-26.json 7d5296e401f5e4f4"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-27",
+      "ok": true,
+      "detail": "seg-27.json a2154a43c0f7ac9d"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-28",
+      "ok": true,
+      "detail": "seg-28.json ddbcad24d3d35c5e"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-29",
+      "ok": true,
+      "detail": "seg-29.json ec5aa25b74c4b1cf"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-30",
+      "ok": true,
+      "detail": "seg-30.json 0a0dfe49d3c6f6c3"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-31",
+      "ok": true,
+      "detail": "seg-31.json 1894b0de9ae2eb8f"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-32",
+      "ok": true,
+      "detail": "seg-32.json b1af2564f7a60f05"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-33",
+      "ok": true,
+      "detail": "seg-33.json 86c70b95fad34035"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-34",
+      "ok": true,
+      "detail": "seg-34.json 24521e82e21fe558"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-35",
+      "ok": true,
+      "detail": "seg-35.json ae675a12410811d8"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-36",
+      "ok": true,
+      "detail": "seg-36.json 44f76697f6e03e4b"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-37",
+      "ok": true,
+      "detail": "seg-37.json 7604aa0b512970ad"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-38",
+      "ok": true,
+      "detail": "seg-38.json f8645b78a28597c9"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-39",
+      "ok": true,
+      "detail": "seg-39.json ab2f1a0c7649a93a"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-40",
+      "ok": true,
+      "detail": "seg-40.json 99761e4af3660257"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-41",
+      "ok": true,
+      "detail": "seg-41.json 71d27f8c6ab4dac0"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-42",
+      "ok": true,
+      "detail": "seg-42.json fca7dccba65aa99e"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-43",
+      "ok": true,
+      "detail": "seg-43.json 8593f8722fc6355a"
+    },
+    {
+      "name": "补跑后全量 复算 solo/seg-44",
+      "ok": true,
+      "detail": "seg-44.json c517d89f55b90add"
+    },
+    {
+      "name": "整批取消：前 4 个无交集组（alt-ring + 3 cross）已安全交付，状态 cancelled",
+      "ok": true,
+      "detail": "{'status': 'cancelled', 'items': 4, 'files': ['alt-ring.json', 'cross-alpha.json', 'cross-beta.json', 'cross-gamma.json'], 'pending': 45}"
+    },
+    {
+      "name": "整批取消已交付 复算 solo/alt-ring",
+      "ok": true,
+      "detail": "alt-ring.json a5ad222a90e66804"
+    },
+    {
+      "name": "整批取消已交付 复算 solo/cross-alpha",
+      "ok": true,
+      "detail": "cross-alpha.json c3f1bd18688d2cf7"
+    },
+    {
+      "name": "整批取消已交付 复算 solo/cross-beta",
+      "ok": true,
+      "detail": "cross-beta.json a32e52a59eb0c62f"
+    },
+    {
+      "name": "整批取消已交付 复算 solo/cross-gamma",
+      "ok": true,
+      "detail": "cross-gamma.json aff8e11d887bfcf8"
+    }
+  ]
+}

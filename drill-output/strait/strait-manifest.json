@@ -1,0 +1,214 @@
+{
+  "kind": "linkweir-drill-output-manifest/v1",
+  "scenario": "examples/strait.json",
+  "window": {
+    "start": 0,
+    "end": 120
+  },
+  "extra_choice": {
+    "span": "ei"
+  },
+  "group_files": {
+    "extra__ridge": "groups/extra__ridge.json",
+    "extra__shared-port": "groups/extra__shared-port.json",
+    "plan__ridge": "groups/plan__ridge.json",
+    "plan__shared-port": "groups/plan__shared-port.json",
+    "solo__backbone": "groups/solo__backbone.json",
+    "solo__coast": "groups/solo__coast.json",
+    "solo__marsh-spur": "groups/solo__marsh-spur.json",
+    "solo__ridge": "groups/solo__ridge.json",
+    "solo__shared-port": "groups/solo__shared-port.json",
+    "solo__south-bank": "groups/solo__south-bank.json",
+    "solo__west-duct": "groups/solo__west-duct.json"
+  },
+  "batches": {
+    "all_solo": {
+      "topology_builds": 1,
+      "topology_ms": 0.015,
+      "reference_replays": 1,
+      "reference_ms": {
+        "solo": 0.262
+      },
+      "reference_slice_runs": 8,
+      "group_runs": 7,
+      "group_slice_runs": 56,
+      "total_slice_runs": 64,
+      "group_ms": {
+        "solo:backbone": 3.288,
+        "solo:coast": 2.677,
+        "solo:marsh-spur": 2.36,
+        "solo:ridge": 2.704,
+        "solo:shared-port": 2.099,
+        "solo:south-bank": 2.676,
+        "solo:west-duct": 3.048
+      },
+      "wall_ms": 19.243
+    },
+    "matrix": {
+      "topology_builds": 1,
+      "topology_ms": 0.009,
+      "reference_replays": 3,
+      "reference_ms": {
+        "solo": 0.152,
+        "extra": 0.187,
+        "plan": 0.311
+      },
+      "reference_slice_runs": 31,
+      "group_runs": 6,
+      "group_slice_runs": 62,
+      "total_slice_runs": 93,
+      "group_ms": {
+        "solo:ridge": 3.246,
+        "solo:shared-port": 2.384,
+        "extra:ridge": 3.013,
+        "extra:shared-port": 2.435,
+        "plan:ridge": 4.474,
+        "plan:shared-port": 4.195
+      },
+      "wall_ms": 20.536
+    }
+  },
+  "checks": [
+    {
+      "name": "鹭峡矩阵共 11 份组级证据（7 组 solo + ridge/shared-port 的 extra/plan）",
+      "ok": true,
+      "detail": "实际 ['extra/ridge', 'extra/shared-port', 'plan/ridge', 'plan/shared-port', 'solo/backbone', 'solo/coast', 'solo/marsh-spur', 'solo/ridge', 'solo/shared-port', 'solo/south-bank', 'solo/west-duct']"
+    },
+    {
+      "name": "鹭峡 复算 extra/ridge",
+      "ok": true,
+      "detail": "extra__ridge.json 5849fe4280fbf9d3"
+    },
+    {
+      "name": "鹭峡 复算 extra/shared-port",
+      "ok": true,
+      "detail": "extra__shared-port.json 3866e85e09d5f786"
+    },
+    {
+      "name": "鹭峡 复算 plan/ridge",
+      "ok": true,
+      "detail": "plan__ridge.json 27a4d01273858708"
+    },
+    {
+      "name": "鹭峡 复算 plan/shared-port",
+      "ok": true,
+      "detail": "plan__shared-port.json b74f60af2b2b8a55"
+    },
+    {
+      "name": "鹭峡 复算 solo/backbone",
+      "ok": true,
+      "detail": "solo__backbone.json 242e394124e2cc05"
+    },
+    {
+      "name": "鹭峡 复算 solo/coast",
+      "ok": true,
+      "detail": "solo__coast.json 0859d63405707acc"
+    },
+    {
+      "name": "鹭峡 复算 solo/marsh-spur",
+      "ok": true,
+      "detail": "solo__marsh-spur.json 4496a356cc71b918"
+    },
+    {
+      "name": "鹭峡 复算 solo/ridge",
+      "ok": true,
+      "detail": "solo__ridge.json 1fb635df60fee3dd"
+    },
+    {
+      "name": "鹭峡 复算 solo/shared-port",
+      "ok": true,
+      "detail": "solo__shared-port.json ef2aea06875d06f7"
+    },
+    {
+      "name": "鹭峡 复算 solo/south-bank",
+      "ok": true,
+      "detail": "solo__south-bank.json b18314a71062960d"
+    },
+    {
+      "name": "鹭峡 复算 solo/west-duct",
+      "ok": true,
+      "detail": "solo__west-duct.json 9bee5f6a85f92618"
+    },
+    {
+      "name": "ridge 单组退出：唯一首次掉线是 silver-relay（北坪→外汊）",
+      "ok": true,
+      "detail": "['silver-relay']"
+    },
+    {
+      "name": "ridge/solo：silver-relay 在其生效首段 [15,34)（第 15 分钟）无可达线路",
+      "ok": true,
+      "detail": "at=15 reason=unreachable"
+    },
+    {
+      "name": "ridge/solo：silver-relay 全窗无替代承接（北坪出向 ns/ne 同属 ridge）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ridge/solo：gold-pulse、bulk-mirror、shore-sync 由南线替代承接并改道",
+      "ok": true,
+      "detail": "['bulk-mirror', 'gold-pulse', 'shore-sync']"
+    },
+    {
+      "name": "ridge/solo：替代边台账覆盖 fm/mi/ie/ei/me",
+      "ok": true,
+      "detail": "['ei', 'fm', 'ie', 'me', 'mi']"
+    },
+    {
+      "name": "shared-port 单组退出：唯一首次掉线是 east-return（东堤→北坪，依赖 en）",
+      "ok": true,
+      "detail": "['east-return']"
+    },
+    {
+      "name": "shared-port/solo：east-return 第 34 分钟首段即无可达线路",
+      "ok": true,
+      "detail": "at=34 reason=unreachable"
+    },
+    {
+      "name": "shared-port/solo：east-return 无替代承接，且其余需求路径不变",
+      "ok": true,
+      "detail": "(['east-return'], [])"
+    },
+    {
+      "name": "ridge+半程 ei 退出：掉线顺序为 silver-relay@15、gold-pulse@60",
+      "ok": true,
+      "detail": "['silver-relay', 'gold-pulse']"
+    },
+    {
+      "name": "ridge+extra：gold-pulse 在半程时刻 60 新增掉线且无承接（ei 与 sl/li 两条外汊入口同时失效）",
+      "ok": true,
+      "detail": "at=60 reason=unreachable"
+    },
+    {
+      "name": "ridge+extra：额外线 ei 为 [60,120) cap0，且不属于 ridge 成员（约束不重复）",
+      "ok": true,
+      "detail": "{'span': 'ei', 'start': 60, 'end': 120, 'cap': 0}"
+    },
+    {
+      "name": "shared-port+半程 ei 退出：组归因掉线仍只有 east-return@34",
+      "ok": true,
+      "detail": "['east-return']"
+    },
+    {
+      "name": "ridge+原定检修：组归因首次掉线仍只有 silver-relay@15",
+      "ok": true,
+      "detail": "['silver-relay']"
+    },
+    {
+      "name": "shared-port+原定检修：east-return@34 先掉，silver-relay@65 因容量连锁再掉",
+      "ok": true,
+      "detail": "['east-return', 'silver-relay']"
+    },
+    {
+      "name": "shared-port/plan：silver-relay 65–78 段容量阻断，限额边为 sl、li",
+      "ok": true,
+      "detail": "at=65 reason=capacity lim=['sl', 'li']"
+    },
+    {
+      "name": "shared-port/plan：silver-relay 在 78 分钟检修边界后由 ns→sl→li 承接恢复",
+      "ok": true,
+      "detail": "['ns', 'sl', 'li']"
+    }
+  ],
+  "ledger_rows": 33
+}

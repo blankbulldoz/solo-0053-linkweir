@@ -1,5 +1,6 @@
 import {get, request} from './api.js';
 import {showLibrary, showArchive} from './library.js';
+import {showDrill} from './drill.js';
 import {drawSummary, drawSupport, drawTickets} from './readout.js';
 import {drawTimeline} from './timeline.js';
 import {paint} from './topology.js';
@@ -98,6 +99,10 @@ get('seal').onclick = async event => {
 get('inventory').onclick = () => showLibrary(view?.snapshot_id, entry =>
   rehearse(entry, {name: '空白检修草案', window:{start:0, end:120}, orders:[], bindings:[]}));
 get('records').onclick = () => showArchive(state => load(state, state.id));
+get('drill-entry').onclick = () => {
+  if (view) showDrill(view);
+  else status('拓扑仍在读取，请稍候再运行风险组演练', true);
+};
 
 try {
   const example = await request('example');

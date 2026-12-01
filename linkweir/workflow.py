@@ -92,11 +92,66 @@ def observe(name, call, vault):
         diff = call(f'revisions/{ident}/{newer_id}')
         require(diff['spans']['changed'] == [{'id': 'fn-a', 'state': 'replaced', 'fields': ['source']}], '同名线路换端点必须标记为替换')
         call(f'revisions/{ident}/' + '0' * 64, expect=404)
+    elif name == 'drill':
+        inventory = call('drill/groups', {'snapshot_id': ident})
+        group_ids = [group['id'] for group in inventory['groups']]
+        require({'ridge', 'shared-port'} <= set(group_ids), '风险组清单应包含 ridge 与 shared-port')
+        ridge = next(group for group in inventory['groups'] if group['id'] == 'ridge')
+        require(ridge['spans'] == ['ne', 'ns', 'sl'], 'ridge 成员应为 ne、ns、sl')
+        payload = {'snapshot_id': ident, 'plan': sample['plan'],
+                   'modes': ['solo', 'extra', 'plan'],
+                   'groups': ['ridge', 'shared-port'], 'extra': {'span': 'ei'}}
+        batch = call('drill/batch', payload)
+        require(batch['status'] == 'completed' and len(batch['items']) == 6, '矩阵应产出 6 份组结果')
+        by_key = {(item['mode'], item['group']): item for item in batch['items']}
+        require(all(item['status'] == 'completed' and item['id'] for item in batch['items']),
+                '每个组都应有内容寻址证据 ID')
+        call('drill/batch', {**payload, 'groups': ['no-such-group']}, 400)
+        call('drill/batch', {**payload, 'modes': ['extra'], 'extra': None}, 400)
+        call('drill/groups', {'snapshot_id': '0' * 64}, expect=404)
+        single = call('drill/group', {'snapshot_id': ident, 'mode': 'solo', 'group': 'ridge'})
+        require(single['kind'] == 'linkweir-risk-group-drill-artifact/v1', '单组入口应返回组证据')
+        for item in batch['items']:
+            run = call(f"drill/runs/{item['id']}")
+            require(run['id'] == item['id'] and run['result']['kind'] == 'linkweir-risk-group-drill-result/v1',
+                    '组证据读回应包含完整结果')
+            verdict = call(f"drill/runs/{item['id']}/verify")
+            require(verdict['verified'] is True, '组证据应能独立复算')
+            downloaded = call(f"drill/runs/{item['id']}/download")
+            require(downloaded['id'] == item['id'], '下载内容应与读回一致')
+
+        def run_artifact(mode, group):
+            return call(f"drill/runs/{by_key[(mode, group)]['id']}")['result']
+
+        ridge_solo = run_artifact('solo', 'ridge')
+        require(ridge_solo['summary']['dropped_demand_ids'] == ['silver-relay'],
+                'ridge 单组退出应首先掉线 silver-relay')
+        first = ridge_solo['impact']['first_drops'][0]['first_drop']
+        require(first['at_minute'] == 15 and first['reason'] == 'unreachable',
+                'silver-relay 应在第 15 分钟无可达线路')
+        sp_solo = run_artifact('solo', 'shared-port')
+        require(sp_solo['summary']['dropped_demand_ids'] == ['east-return'],
+                'shared-port 单组退出应首先掉线 east-return')
+        ridge_extra = run_artifact('extra', 'ridge')
+        require(ridge_extra['summary']['dropped_demand_ids'] == ['silver-relay', 'gold-pulse'],
+                'ridge 叠加半程 ei 后掉线顺序应为 silver、gold')
+        gold = next(row for row in ridge_extra['impact']['first_drops']
+                    if row['demand_id'] == 'gold-pulse')
+        require(gold['first_drop']['at_minute'] == 60 and gold['first_drop']['reason'] == 'unreachable',
+                'gold-pulse 应在半程第 60 分钟新增掉线')
+        sp_plan = run_artifact('plan', 'shared-port')
+        require(sp_plan['summary']['dropped_demand_ids'] == ['east-return', 'silver-relay'],
+                '原定检修叠加 shared-port 应出现 east-return 与 silver-relay 连锁掉线')
+        silver = next(row for row in sp_plan['impact']['first_drops']
+                      if row['demand_id'] == 'silver-relay')
+        require(silver['first_drop']['at_minute'] == 65
+                and silver['first_drop']['limiters'] == ['sl', 'li'],
+                'silver-relay 应在 65 分段被 sl、li 容量阻断')
     else:
         raise ValueError(f'未知工作流 {name}')
 
 
-WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision')
+WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision', 'drill')
 
 
 def check(name):

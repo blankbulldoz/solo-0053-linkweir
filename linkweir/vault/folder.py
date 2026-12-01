@@ -18,7 +18,7 @@ class IntegrityError(Exception):
 class FolderVault:
     def __init__(self, root):
         self.root = Path(root)
-        for kind in ('topologies', 'records'):
+        for kind in ('topologies', 'records', 'drills'):
             (self.root / kind).mkdir(parents=True, exist_ok=True)
 
     def file(self, kind, ident):

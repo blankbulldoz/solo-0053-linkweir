@@ -28,6 +28,23 @@ def handle_api(handler, parts, write):
         else:
             seal = parts[1] == 'archive'
             respond(handler, 201 if seal else 200, app.rehearse(payload, seal))
+    elif parts == ['api', 'drill', 'groups'] and write:
+        respond(handler, 200, app.drill_groups(read_json(handler)))
+    elif parts == ['api', 'drill', 'group'] and write:
+        respond(handler, 200, app.drill_group(read_json(handler)))
+    elif parts == ['api', 'drill', 'batch'] and write:
+        respond(handler, 200, app.drill_batch(read_json(handler)))
+    elif len(parts) in (4, 5) and parts[:3] == ['api', 'drill', 'runs'] and not write:
+        ident = parts[3]
+        tail = parts[4:]
+        if not tail:
+            respond(handler, 200, app.drill_run(ident))
+        elif tail == ['download']:
+            respond(handler, 200, app.drill_run(ident), f'linkweir-drill-{ident}.json')
+        elif tail == ['verify']:
+            respond(handler, 200, app.drill_verify(ident))
+        else:
+            raise Missing('入口不存在')
     elif parts == ['api', 'archive'] and not write:
         respond(handler, 200, {'ids': app.vault.keys('records')})
     elif len(parts) in (3, 4) and parts[:2] == ['api', 'archive'] and not write:

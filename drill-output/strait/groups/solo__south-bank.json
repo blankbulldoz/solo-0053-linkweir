@@ -1,0 +1,2098 @@
+{
+  "id": "b18314a71062960d5d0d8d6d941dc57003678a2afe0a1da1021fdbaec9f004b7",
+  "kind": "linkweir-risk-group-drill-artifact/v1",
+  "ruleset": "linkweir/minute-route-v1",
+  "snapshot_id": "8b4b9f8bfb8ba667ccb957848e4388701df17ed33e84e353835d8ce28d1715b0",
+  "snapshot": {
+    "version": 1,
+    "name": "鹭峡骨干环",
+    "sites": [
+      {
+        "id": "east",
+        "name": "东堤",
+        "x": 75,
+        "y": 49
+      },
+      {
+        "id": "ferry",
+        "name": "渡口",
+        "x": 8,
+        "y": 49
+      },
+      {
+        "id": "inlet",
+        "name": "小湾",
+        "x": 53,
+        "y": 77
+      },
+      {
+        "id": "isle",
+        "name": "外汊",
+        "x": 93,
+        "y": 49
+      },
+      {
+        "id": "lock",
+        "name": "峡闸",
+        "x": 75,
+        "y": 21
+      },
+      {
+        "id": "marsh",
+        "name": "苇汊",
+        "x": 29,
+        "y": 77
+      },
+      {
+        "id": "north",
+        "name": "北坪",
+        "x": 29,
+        "y": 22
+      },
+      {
+        "id": "spire",
+        "name": "石脊",
+        "x": 53,
+        "y": 22
+      }
+    ],
+    "spans": [
+      {
+        "id": "ei",
+        "source": "east",
+        "target": "isle",
+        "capacity": 175,
+        "delay": 3,
+        "risks": [
+          "coast"
+        ]
+      },
+      {
+        "id": "en",
+        "source": "east",
+        "target": "north",
+        "capacity": 90,
+        "delay": 6,
+        "risks": [
+          "shared-port"
+        ]
+      },
+      {
+        "id": "fm",
+        "source": "ferry",
+        "target": "marsh",
+        "capacity": 140,
+        "delay": 5,
+        "risks": [
+          "south-bank"
+        ]
+      },
+      {
+        "id": "fn-a",
+        "source": "ferry",
+        "target": "north",
+        "capacity": 160,
+        "delay": 3,
+        "risks": [
+          "west-duct"
+        ]
+      },
+      {
+        "id": "fn-b",
+        "source": "ferry",
+        "target": "north",
+        "capacity": 70,
+        "delay": 4,
+        "risks": [
+          "west-duct"
+        ]
+      },
+      {
+        "id": "ie",
+        "source": "inlet",
+        "target": "east",
+        "capacity": 110,
+        "delay": 5,
+        "risks": [
+          "backbone"
+        ]
+      },
+      {
+        "id": "im",
+        "source": "inlet",
+        "target": "marsh",
+        "capacity": 95,
+        "delay": 4,
+        "risks": [
+          "south-bank"
+        ]
+      },
+      {
+        "id": "li",
+        "source": "lock",
+        "target": "isle",
+        "capacity": 90,
+        "delay": 6,
+        "risks": [
+          "coast"
+        ]
+      },
+      {
+        "id": "me",
+        "source": "marsh",
+        "target": "east",
+        "capacity": 70,
+        "delay": 8,
+        "risks": [
+          "marsh-spur"
+        ]
+      },
+      {
+        "id": "mi",
+        "source": "marsh",
+        "target": "inlet",
+        "capacity": 135,
+        "delay": 4,
+        "risks": [
+          "south-bank"
+        ]
+      },
+      {
+        "id": "ne",
+        "source": "north",
+        "target": "east",
+        "capacity": 100,
+        "delay": 10,
+        "risks": [
+          "ridge",
+          "shared-port"
+        ]
+      },
+      {
+        "id": "ns",
+        "source": "north",
+        "target": "spire",
+        "capacity": 150,
+        "delay": 4,
+        "risks": [
+          "ridge"
+        ]
+      },
+      {
+        "id": "se",
+        "source": "spire",
+        "target": "east",
+        "capacity": 155,
+        "delay": 4,
+        "risks": [
+          "backbone"
+        ]
+      },
+      {
+        "id": "sl",
+        "source": "spire",
+        "target": "lock",
+        "capacity": 95,
+        "delay": 3,
+        "risks": [
+          "ridge"
+        ]
+      }
+    ],
+    "demands": [
+      {
+        "id": "gold-pulse",
+        "name": "核心同步",
+        "source": "ferry",
+        "target": "isle",
+        "tier": "gold",
+        "rate": 75,
+        "limit": 18,
+        "start": 0,
+        "end": 100
+      },
+      {
+        "id": "east-return",
+        "name": "回程采样",
+        "source": "east",
+        "target": "north",
+        "tier": "silver",
+        "rate": 45,
+        "limit": 9,
+        "start": 34,
+        "end": 104
+      },
+      {
+        "id": "silver-relay",
+        "name": "区域中继",
+        "source": "north",
+        "target": "isle",
+        "tier": "silver",
+        "rate": 60,
+        "limit": 18,
+        "start": 15,
+        "end": 95
+      },
+      {
+        "id": "bulk-mirror",
+        "name": "异地镜像",
+        "source": "ferry",
+        "target": "east",
+        "tier": "bulk",
+        "rate": 55,
+        "limit": 20,
+        "start": 0,
+        "end": 120
+      },
+      {
+        "id": "shore-sync",
+        "name": "沿岸同步",
+        "source": "marsh",
+        "target": "isle",
+        "tier": "bulk",
+        "rate": 30,
+        "limit": 16,
+        "start": 50,
+        "end": 112
+      }
+    ]
+  },
+  "drill": {
+    "window": {
+      "start": 0,
+      "end": 120
+    },
+    "mode": "solo",
+    "group": "south-bank",
+    "extra": null,
+    "plan": {
+      "name": "11号纤芯切换",
+      "window": {
+        "start": 0,
+        "end": 120
+      },
+      "orders": [
+        {
+          "id": "wo-west",
+          "name": "北向纤芯切换",
+          "span": "fn-a",
+          "cap": 40,
+          "start": 25,
+          "end": 65
+        },
+        {
+          "id": "wo-spire",
+          "name": "石脊端口维护",
+          "span": "se",
+          "cap": 0,
+          "start": 42,
+          "end": 78
+        },
+        {
+          "id": "wo-coast",
+          "name": "沿岸限流",
+          "span": "ei",
+          "cap": 102,
+          "start": 58,
+          "end": 85
+        }
+      ],
+      "bindings": []
+    }
+  },
+  "result": {
+    "kind": "linkweir-risk-group-drill-result/v1",
+    "ruleset": "linkweir/minute-route-v1",
+    "scenario": {
+      "snapshot_id": "8b4b9f8bfb8ba667ccb957848e4388701df17ed33e84e353835d8ce28d1715b0",
+      "snapshot_name": "鹭峡骨干环",
+      "window": {
+        "start": 0,
+        "end": 120
+      },
+      "mode": "solo",
+      "mode_label": "仅演练该风险组",
+      "group": {
+        "id": "south-bank",
+        "members": [
+          "fm",
+          "im",
+          "mi"
+        ]
+      },
+      "extra": null,
+      "extra_overlaps_group": false,
+      "base_plan_name": "11号纤芯切换",
+      "context_orders": [],
+      "group_orders": [
+        {
+          "id": "drill-out-south-bank-fm",
+          "name": "风险组 south-bank 退出 fm",
+          "span": "fm",
+          "start": 0,
+          "end": 120,
+          "cap": 0
+        },
+        {
+          "id": "drill-out-south-bank-im",
+          "name": "风险组 south-bank 退出 im",
+          "span": "im",
+          "start": 0,
+          "end": 120,
+          "cap": 0
+        },
+        {
+          "id": "drill-out-south-bank-mi",
+          "name": "风险组 south-bank 退出 mi",
+          "span": "mi",
+          "start": 0,
+          "end": 120,
+          "cap": 0
+        }
+      ],
+      "axis": [
+        [
+          0,
+          15
+        ],
+        [
+          15,
+          34
+        ],
+        [
+          34,
+          50
+        ],
+        [
+          50,
+          95
+        ],
+        [
+          95,
+          100
+        ],
+        [
+          100,
+          104
+        ],
+        [
+          104,
+          112
+        ],
+        [
+          112,
+          120
+        ]
+      ]
+    },
+    "summary": {
+      "segments": 8,
+      "first_drop_count": 0,
+      "dropped_demand_ids": [],
+      "takeover_count": 0,
+      "takeover_demand_ids": [],
+      "no_takeover_demand_ids": [],
+      "rerouted_count": 2,
+      "rerouted_demand_ids": [
+        "bulk-mirror",
+        "shore-sync"
+      ],
+      "alternative_span_ids": [
+        "ei",
+        "fn-a",
+        "me",
+        "ne"
+      ],
+      "status_minutes": {
+        "routed": 432
+      },
+      "blocked_demand_minutes": 0
+    },
+    "impact": {
+      "first_drops": [],
+      "takeovers": [],
+      "reroutes": [
+        {
+          "demand_id": "bulk-mirror",
+          "requirement": {
+            "id": "bulk-mirror",
+            "name": "异地镜像",
+            "source": "ferry",
+            "target": "east",
+            "tier": "bulk",
+            "rate": 55,
+            "limit": 20,
+            "start": 0,
+            "end": 120
+          },
+          "original_path": [
+            "fm",
+            "me"
+          ],
+          "takeover_path": [
+            "fn-a",
+            "ne"
+          ],
+          "alternative_spans": [
+            "fn-a",
+            "ne"
+          ],
+          "new_spans": [
+            "fn-a",
+            "ne"
+          ],
+          "transitions": [
+            {
+              "start": 15,
+              "end": 34,
+              "from_path": [
+                "fm",
+                "me"
+              ],
+              "to_path": [
+                "fn-a",
+                "ne"
+              ],
+              "delay": 13,
+              "headroom": 30,
+              "new_spans": [
+                "fn-a",
+                "ne"
+              ]
+            },
+            {
+              "start": 34,
+              "end": 50,
+              "from_path": [
+                "fm",
+                "me"
+              ],
+              "to_path": [
+                "fn-a",
+                "ne"
+              ],
+              "delay": 13,
+              "headroom": 30,
+              "new_spans": [
+                "fn-a",
+                "ne"
+              ]
+            },
+            {
+              "start": 50,
+              "end": 95,
+              "from_path": [
+                "fm",
+                "me"
+              ],
+              "to_path": [
+                "fn-a",
+                "ne"
+              ],
+              "delay": 13,
+              "headroom": 30,
+              "new_spans": [
+                "fn-a",
+                "ne"
+              ]
+            }
+          ]
+        },
+        {
+          "demand_id": "shore-sync",
+          "requirement": {
+            "id": "shore-sync",
+            "name": "沿岸同步",
+            "source": "marsh",
+            "target": "isle",
+            "tier": "bulk",
+            "rate": 30,
+            "limit": 16,
+            "start": 50,
+            "end": 112
+          },
+          "original_path": [
+            "mi",
+            "ie",
+            "ei"
+          ],
+          "takeover_path": [
+            "me",
+            "ei"
+          ],
+          "alternative_spans": [
+            "me",
+            "ei"
+          ],
+          "new_spans": [
+            "me"
+          ],
+          "transitions": [
+            {
+              "start": 50,
+              "end": 95,
+              "from_path": [
+                "mi",
+                "ie",
+                "ei"
+              ],
+              "to_path": [
+                "me",
+                "ei"
+              ],
+              "delay": 11,
+              "headroom": 10,
+              "new_spans": [
+                "me"
+              ]
+            }
+          ]
+        }
+      ],
+      "span_ledger": {
+        "ei": {
+          "span": {
+            "id": "ei",
+            "source": "east",
+            "target": "isle",
+            "capacity": 175,
+            "delay": 3,
+            "risks": [
+              "coast"
+            ]
+          },
+          "carriers": [
+            {
+              "demand_id": "shore-sync",
+              "roles": [
+                "reroute"
+              ],
+              "segments": [
+                {
+                  "start": 50,
+                  "end": 95
+                }
+              ]
+            }
+          ]
+        },
+        "fn-a": {
+          "span": {
+            "id": "fn-a",
+            "source": "ferry",
+            "target": "north",
+            "capacity": 160,
+            "delay": 3,
+            "risks": [
+              "west-duct"
+            ]
+          },
+          "carriers": [
+            {
+              "demand_id": "bulk-mirror",
+              "roles": [
+                "reroute"
+              ],
+              "segments": [
+                {
+                  "start": 15,
+                  "end": 34
+                },
+                {
+                  "start": 34,
+                  "end": 50
+                },
+                {
+                  "start": 50,
+                  "end": 95
+                }
+              ]
+            }
+          ]
+        },
+        "me": {
+          "span": {
+            "id": "me",
+            "source": "marsh",
+            "target": "east",
+            "capacity": 70,
+            "delay": 8,
+            "risks": [
+              "marsh-spur"
+            ]
+          },
+          "carriers": [
+            {
+              "demand_id": "shore-sync",
+              "roles": [
+                "reroute"
+              ],
+              "segments": [
+                {
+                  "start": 50,
+                  "end": 95
+                }
+              ]
+            }
+          ]
+        },
+        "ne": {
+          "span": {
+            "id": "ne",
+            "source": "north",
+            "target": "east",
+            "capacity": 100,
+            "delay": 10,
+            "risks": [
+              "ridge",
+              "shared-port"
+            ]
+          },
+          "carriers": [
+            {
+              "demand_id": "bulk-mirror",
+              "roles": [
+                "reroute"
+              ],
+              "segments": [
+                {
+                  "start": 15,
+                  "end": 34
+                },
+                {
+                  "start": 34,
+                  "end": 50
+                },
+                {
+                  "start": 50,
+                  "end": 95
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "dropped_demand_ids": [],
+      "takeover_demand_ids": [],
+      "no_takeover_demand_ids": [],
+      "rerouted_demand_ids": [
+        "bulk-mirror",
+        "shore-sync"
+      ],
+      "alternative_span_ids": [
+        "ei",
+        "fn-a",
+        "me",
+        "ne"
+      ],
+      "status_minutes": {
+        "routed": 432
+      },
+      "blocked_demand_minutes": 0
+    },
+    "segments": [
+      {
+        "start": 0,
+        "end": 15,
+        "reference_tickets": [
+          {
+            "id": "gold-pulse",
+            "rate": 75,
+            "tier": "gold",
+            "fixed": false,
+            "status": "routed",
+            "delay": 14,
+            "path": [
+              "fn-a",
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 75
+          },
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "fn-a",
+              "ns",
+              "se"
+            ],
+            "headroom": 20
+          }
+        ],
+        "tickets": [
+          {
+            "id": "gold-pulse",
+            "rate": 75,
+            "tier": "gold",
+            "fixed": false,
+            "status": "routed",
+            "delay": 14,
+            "path": [
+              "fn-a",
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 75
+          },
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "fn-a",
+              "ns",
+              "se"
+            ],
+            "headroom": 20
+          }
+        ],
+        "links": {
+          "ei": {
+            "cap": 175,
+            "used": 75,
+            "orders": []
+          },
+          "en": {
+            "cap": 90,
+            "used": 0,
+            "orders": []
+          },
+          "fm": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-fm"
+            ]
+          },
+          "fn-a": {
+            "cap": 160,
+            "used": 130,
+            "orders": []
+          },
+          "fn-b": {
+            "cap": 70,
+            "used": 0,
+            "orders": []
+          },
+          "ie": {
+            "cap": 110,
+            "used": 0,
+            "orders": []
+          },
+          "im": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-im"
+            ]
+          },
+          "li": {
+            "cap": 90,
+            "used": 0,
+            "orders": []
+          },
+          "me": {
+            "cap": 70,
+            "used": 0,
+            "orders": []
+          },
+          "mi": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-mi"
+            ]
+          },
+          "ne": {
+            "cap": 100,
+            "used": 0,
+            "orders": []
+          },
+          "ns": {
+            "cap": 150,
+            "used": 130,
+            "orders": []
+          },
+          "se": {
+            "cap": 155,
+            "used": 130,
+            "orders": []
+          },
+          "sl": {
+            "cap": 95,
+            "used": 0,
+            "orders": []
+          }
+        },
+        "changes": []
+      },
+      {
+        "start": 15,
+        "end": 34,
+        "reference_tickets": [
+          {
+            "id": "gold-pulse",
+            "rate": 75,
+            "tier": "gold",
+            "fixed": false,
+            "status": "routed",
+            "delay": 14,
+            "path": [
+              "fn-a",
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 75
+          },
+          {
+            "id": "silver-relay",
+            "rate": 60,
+            "tier": "silver",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 15
+          },
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 13,
+            "path": [
+              "fm",
+              "me"
+            ],
+            "headroom": 15
+          }
+        ],
+        "tickets": [
+          {
+            "id": "gold-pulse",
+            "rate": 75,
+            "tier": "gold",
+            "fixed": false,
+            "status": "routed",
+            "delay": 14,
+            "path": [
+              "fn-a",
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 75
+          },
+          {
+            "id": "silver-relay",
+            "rate": 60,
+            "tier": "silver",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 15
+          },
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 13,
+            "path": [
+              "fn-a",
+              "ne"
+            ],
+            "headroom": 30
+          }
+        ],
+        "links": {
+          "ei": {
+            "cap": 175,
+            "used": 135,
+            "orders": []
+          },
+          "en": {
+            "cap": 90,
+            "used": 0,
+            "orders": []
+          },
+          "fm": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-fm"
+            ]
+          },
+          "fn-a": {
+            "cap": 160,
+            "used": 130,
+            "orders": []
+          },
+          "fn-b": {
+            "cap": 70,
+            "used": 0,
+            "orders": []
+          },
+          "ie": {
+            "cap": 110,
+            "used": 0,
+            "orders": []
+          },
+          "im": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-im"
+            ]
+          },
+          "li": {
+            "cap": 90,
+            "used": 0,
+            "orders": []
+          },
+          "me": {
+            "cap": 70,
+            "used": 0,
+            "orders": []
+          },
+          "mi": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-mi"
+            ]
+          },
+          "ne": {
+            "cap": 100,
+            "used": 55,
+            "orders": []
+          },
+          "ns": {
+            "cap": 150,
+            "used": 135,
+            "orders": []
+          },
+          "se": {
+            "cap": 155,
+            "used": 135,
+            "orders": []
+          },
+          "sl": {
+            "cap": 95,
+            "used": 0,
+            "orders": []
+          }
+        },
+        "changes": [
+          {
+            "id": "bulk-mirror",
+            "kind": "rerouted",
+            "before": [
+              "fm",
+              "me"
+            ],
+            "after": [
+              "fn-a",
+              "ne"
+            ]
+          }
+        ]
+      },
+      {
+        "start": 34,
+        "end": 50,
+        "reference_tickets": [
+          {
+            "id": "gold-pulse",
+            "rate": 75,
+            "tier": "gold",
+            "fixed": false,
+            "status": "routed",
+            "delay": 14,
+            "path": [
+              "fn-a",
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 75
+          },
+          {
+            "id": "east-return",
+            "rate": 45,
+            "tier": "silver",
+            "fixed": false,
+            "status": "routed",
+            "delay": 6,
+            "path": [
+              "en"
+            ],
+            "headroom": 45
+          },
+          {
+            "id": "silver-relay",
+            "rate": 60,
+            "tier": "silver",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 15
+          },
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 13,
+            "path": [
+              "fm",
+              "me"
+            ],
+            "headroom": 15
+          }
+        ],
+        "tickets": [
+          {
+            "id": "gold-pulse",
+            "rate": 75,
+            "tier": "gold",
+            "fixed": false,
+            "status": "routed",
+            "delay": 14,
+            "path": [
+              "fn-a",
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 75
+          },
+          {
+            "id": "east-return",
+            "rate": 45,
+            "tier": "silver",
+            "fixed": false,
+            "status": "routed",
+            "delay": 6,
+            "path": [
+              "en"
+            ],
+            "headroom": 45
+          },
+          {
+            "id": "silver-relay",
+            "rate": 60,
+            "tier": "silver",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 15
+          },
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 13,
+            "path": [
+              "fn-a",
+              "ne"
+            ],
+            "headroom": 30
+          }
+        ],
+        "links": {
+          "ei": {
+            "cap": 175,
+            "used": 135,
+            "orders": []
+          },
+          "en": {
+            "cap": 90,
+            "used": 45,
+            "orders": []
+          },
+          "fm": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-fm"
+            ]
+          },
+          "fn-a": {
+            "cap": 160,
+            "used": 130,
+            "orders": []
+          },
+          "fn-b": {
+            "cap": 70,
+            "used": 0,
+            "orders": []
+          },
+          "ie": {
+            "cap": 110,
+            "used": 0,
+            "orders": []
+          },
+          "im": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-im"
+            ]
+          },
+          "li": {
+            "cap": 90,
+            "used": 0,
+            "orders": []
+          },
+          "me": {
+            "cap": 70,
+            "used": 0,
+            "orders": []
+          },
+          "mi": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-mi"
+            ]
+          },
+          "ne": {
+            "cap": 100,
+            "used": 55,
+            "orders": []
+          },
+          "ns": {
+            "cap": 150,
+            "used": 135,
+            "orders": []
+          },
+          "se": {
+            "cap": 155,
+            "used": 135,
+            "orders": []
+          },
+          "sl": {
+            "cap": 95,
+            "used": 0,
+            "orders": []
+          }
+        },
+        "changes": [
+          {
+            "id": "bulk-mirror",
+            "kind": "rerouted",
+            "before": [
+              "fm",
+              "me"
+            ],
+            "after": [
+              "fn-a",
+              "ne"
+            ]
+          }
+        ]
+      },
+      {
+        "start": 50,
+        "end": 95,
+        "reference_tickets": [
+          {
+            "id": "gold-pulse",
+            "rate": 75,
+            "tier": "gold",
+            "fixed": false,
+            "status": "routed",
+            "delay": 14,
+            "path": [
+              "fn-a",
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 75
+          },
+          {
+            "id": "east-return",
+            "rate": 45,
+            "tier": "silver",
+            "fixed": false,
+            "status": "routed",
+            "delay": 6,
+            "path": [
+              "en"
+            ],
+            "headroom": 45
+          },
+          {
+            "id": "silver-relay",
+            "rate": 60,
+            "tier": "silver",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 15
+          },
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 13,
+            "path": [
+              "fm",
+              "me"
+            ],
+            "headroom": 15
+          },
+          {
+            "id": "shore-sync",
+            "rate": 30,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 12,
+            "path": [
+              "mi",
+              "ie",
+              "ei"
+            ],
+            "headroom": 10
+          }
+        ],
+        "tickets": [
+          {
+            "id": "gold-pulse",
+            "rate": 75,
+            "tier": "gold",
+            "fixed": false,
+            "status": "routed",
+            "delay": 14,
+            "path": [
+              "fn-a",
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 75
+          },
+          {
+            "id": "east-return",
+            "rate": 45,
+            "tier": "silver",
+            "fixed": false,
+            "status": "routed",
+            "delay": 6,
+            "path": [
+              "en"
+            ],
+            "headroom": 45
+          },
+          {
+            "id": "silver-relay",
+            "rate": 60,
+            "tier": "silver",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 15
+          },
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 13,
+            "path": [
+              "fn-a",
+              "ne"
+            ],
+            "headroom": 30
+          },
+          {
+            "id": "shore-sync",
+            "rate": 30,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "me",
+              "ei"
+            ],
+            "headroom": 10
+          }
+        ],
+        "links": {
+          "ei": {
+            "cap": 175,
+            "used": 165,
+            "orders": []
+          },
+          "en": {
+            "cap": 90,
+            "used": 45,
+            "orders": []
+          },
+          "fm": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-fm"
+            ]
+          },
+          "fn-a": {
+            "cap": 160,
+            "used": 130,
+            "orders": []
+          },
+          "fn-b": {
+            "cap": 70,
+            "used": 0,
+            "orders": []
+          },
+          "ie": {
+            "cap": 110,
+            "used": 0,
+            "orders": []
+          },
+          "im": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-im"
+            ]
+          },
+          "li": {
+            "cap": 90,
+            "used": 0,
+            "orders": []
+          },
+          "me": {
+            "cap": 70,
+            "used": 30,
+            "orders": []
+          },
+          "mi": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-mi"
+            ]
+          },
+          "ne": {
+            "cap": 100,
+            "used": 55,
+            "orders": []
+          },
+          "ns": {
+            "cap": 150,
+            "used": 135,
+            "orders": []
+          },
+          "se": {
+            "cap": 155,
+            "used": 135,
+            "orders": []
+          },
+          "sl": {
+            "cap": 95,
+            "used": 0,
+            "orders": []
+          }
+        },
+        "changes": [
+          {
+            "id": "bulk-mirror",
+            "kind": "rerouted",
+            "before": [
+              "fm",
+              "me"
+            ],
+            "after": [
+              "fn-a",
+              "ne"
+            ]
+          },
+          {
+            "id": "shore-sync",
+            "kind": "rerouted",
+            "before": [
+              "mi",
+              "ie",
+              "ei"
+            ],
+            "after": [
+              "me",
+              "ei"
+            ]
+          }
+        ]
+      },
+      {
+        "start": 95,
+        "end": 100,
+        "reference_tickets": [
+          {
+            "id": "gold-pulse",
+            "rate": 75,
+            "tier": "gold",
+            "fixed": false,
+            "status": "routed",
+            "delay": 14,
+            "path": [
+              "fn-a",
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 75
+          },
+          {
+            "id": "east-return",
+            "rate": 45,
+            "tier": "silver",
+            "fixed": false,
+            "status": "routed",
+            "delay": 6,
+            "path": [
+              "en"
+            ],
+            "headroom": 45
+          },
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "fn-a",
+              "ns",
+              "se"
+            ],
+            "headroom": 20
+          },
+          {
+            "id": "shore-sync",
+            "rate": 30,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "me",
+              "ei"
+            ],
+            "headroom": 40
+          }
+        ],
+        "tickets": [
+          {
+            "id": "gold-pulse",
+            "rate": 75,
+            "tier": "gold",
+            "fixed": false,
+            "status": "routed",
+            "delay": 14,
+            "path": [
+              "fn-a",
+              "ns",
+              "se",
+              "ei"
+            ],
+            "headroom": 75
+          },
+          {
+            "id": "east-return",
+            "rate": 45,
+            "tier": "silver",
+            "fixed": false,
+            "status": "routed",
+            "delay": 6,
+            "path": [
+              "en"
+            ],
+            "headroom": 45
+          },
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "fn-a",
+              "ns",
+              "se"
+            ],
+            "headroom": 20
+          },
+          {
+            "id": "shore-sync",
+            "rate": 30,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "me",
+              "ei"
+            ],
+            "headroom": 40
+          }
+        ],
+        "links": {
+          "ei": {
+            "cap": 175,
+            "used": 105,
+            "orders": []
+          },
+          "en": {
+            "cap": 90,
+            "used": 45,
+            "orders": []
+          },
+          "fm": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-fm"
+            ]
+          },
+          "fn-a": {
+            "cap": 160,
+            "used": 130,
+            "orders": []
+          },
+          "fn-b": {
+            "cap": 70,
+            "used": 0,
+            "orders": []
+          },
+          "ie": {
+            "cap": 110,
+            "used": 0,
+            "orders": []
+          },
+          "im": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-im"
+            ]
+          },
+          "li": {
+            "cap": 90,
+            "used": 0,
+            "orders": []
+          },
+          "me": {
+            "cap": 70,
+            "used": 30,
+            "orders": []
+          },
+          "mi": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-mi"
+            ]
+          },
+          "ne": {
+            "cap": 100,
+            "used": 0,
+            "orders": []
+          },
+          "ns": {
+            "cap": 150,
+            "used": 130,
+            "orders": []
+          },
+          "se": {
+            "cap": 155,
+            "used": 130,
+            "orders": []
+          },
+          "sl": {
+            "cap": 95,
+            "used": 0,
+            "orders": []
+          }
+        },
+        "changes": []
+      },
+      {
+        "start": 100,
+        "end": 104,
+        "reference_tickets": [
+          {
+            "id": "east-return",
+            "rate": 45,
+            "tier": "silver",
+            "fixed": false,
+            "status": "routed",
+            "delay": 6,
+            "path": [
+              "en"
+            ],
+            "headroom": 45
+          },
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "fn-a",
+              "ns",
+              "se"
+            ],
+            "headroom": 95
+          },
+          {
+            "id": "shore-sync",
+            "rate": 30,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "me",
+              "ei"
+            ],
+            "headroom": 40
+          }
+        ],
+        "tickets": [
+          {
+            "id": "east-return",
+            "rate": 45,
+            "tier": "silver",
+            "fixed": false,
+            "status": "routed",
+            "delay": 6,
+            "path": [
+              "en"
+            ],
+            "headroom": 45
+          },
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "fn-a",
+              "ns",
+              "se"
+            ],
+            "headroom": 95
+          },
+          {
+            "id": "shore-sync",
+            "rate": 30,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "me",
+              "ei"
+            ],
+            "headroom": 40
+          }
+        ],
+        "links": {
+          "ei": {
+            "cap": 175,
+            "used": 30,
+            "orders": []
+          },
+          "en": {
+            "cap": 90,
+            "used": 45,
+            "orders": []
+          },
+          "fm": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-fm"
+            ]
+          },
+          "fn-a": {
+            "cap": 160,
+            "used": 55,
+            "orders": []
+          },
+          "fn-b": {
+            "cap": 70,
+            "used": 0,
+            "orders": []
+          },
+          "ie": {
+            "cap": 110,
+            "used": 0,
+            "orders": []
+          },
+          "im": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-im"
+            ]
+          },
+          "li": {
+            "cap": 90,
+            "used": 0,
+            "orders": []
+          },
+          "me": {
+            "cap": 70,
+            "used": 30,
+            "orders": []
+          },
+          "mi": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-mi"
+            ]
+          },
+          "ne": {
+            "cap": 100,
+            "used": 0,
+            "orders": []
+          },
+          "ns": {
+            "cap": 150,
+            "used": 55,
+            "orders": []
+          },
+          "se": {
+            "cap": 155,
+            "used": 55,
+            "orders": []
+          },
+          "sl": {
+            "cap": 95,
+            "used": 0,
+            "orders": []
+          }
+        },
+        "changes": []
+      },
+      {
+        "start": 104,
+        "end": 112,
+        "reference_tickets": [
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "fn-a",
+              "ns",
+              "se"
+            ],
+            "headroom": 95
+          },
+          {
+            "id": "shore-sync",
+            "rate": 30,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "me",
+              "ei"
+            ],
+            "headroom": 40
+          }
+        ],
+        "tickets": [
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "fn-a",
+              "ns",
+              "se"
+            ],
+            "headroom": 95
+          },
+          {
+            "id": "shore-sync",
+            "rate": 30,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "me",
+              "ei"
+            ],
+            "headroom": 40
+          }
+        ],
+        "links": {
+          "ei": {
+            "cap": 175,
+            "used": 30,
+            "orders": []
+          },
+          "en": {
+            "cap": 90,
+            "used": 0,
+            "orders": []
+          },
+          "fm": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-fm"
+            ]
+          },
+          "fn-a": {
+            "cap": 160,
+            "used": 55,
+            "orders": []
+          },
+          "fn-b": {
+            "cap": 70,
+            "used": 0,
+            "orders": []
+          },
+          "ie": {
+            "cap": 110,
+            "used": 0,
+            "orders": []
+          },
+          "im": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-im"
+            ]
+          },
+          "li": {
+            "cap": 90,
+            "used": 0,
+            "orders": []
+          },
+          "me": {
+            "cap": 70,
+            "used": 30,
+            "orders": []
+          },
+          "mi": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-mi"
+            ]
+          },
+          "ne": {
+            "cap": 100,
+            "used": 0,
+            "orders": []
+          },
+          "ns": {
+            "cap": 150,
+            "used": 55,
+            "orders": []
+          },
+          "se": {
+            "cap": 155,
+            "used": 55,
+            "orders": []
+          },
+          "sl": {
+            "cap": 95,
+            "used": 0,
+            "orders": []
+          }
+        },
+        "changes": []
+      },
+      {
+        "start": 112,
+        "end": 120,
+        "reference_tickets": [
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "fn-a",
+              "ns",
+              "se"
+            ],
+            "headroom": 95
+          }
+        ],
+        "tickets": [
+          {
+            "id": "bulk-mirror",
+            "rate": 55,
+            "tier": "bulk",
+            "fixed": false,
+            "status": "routed",
+            "delay": 11,
+            "path": [
+              "fn-a",
+              "ns",
+              "se"
+            ],
+            "headroom": 95
+          }
+        ],
+        "links": {
+          "ei": {
+            "cap": 175,
+            "used": 0,
+            "orders": []
+          },
+          "en": {
+            "cap": 90,
+            "used": 0,
+            "orders": []
+          },
+          "fm": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-fm"
+            ]
+          },
+          "fn-a": {
+            "cap": 160,
+            "used": 55,
+            "orders": []
+          },
+          "fn-b": {
+            "cap": 70,
+            "used": 0,
+            "orders": []
+          },
+          "ie": {
+            "cap": 110,
+            "used": 0,
+            "orders": []
+          },
+          "im": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-im"
+            ]
+          },
+          "li": {
+            "cap": 90,
+            "used": 0,
+            "orders": []
+          },
+          "me": {
+            "cap": 70,
+            "used": 0,
+            "orders": []
+          },
+          "mi": {
+            "cap": 0,
+            "used": 0,
+            "orders": [
+              "drill-out-south-bank-mi"
+            ]
+          },
+          "ne": {
+            "cap": 100,
+            "used": 0,
+            "orders": []
+          },
+          "ns": {
+            "cap": 150,
+            "used": 55,
+            "orders": []
+          },
+          "se": {
+            "cap": 155,
+            "used": 55,
+            "orders": []
+          },
+          "sl": {
+            "cap": 95,
+            "used": 0,
+            "orders": []
+          }
+        },
+        "changes": []
+      }
+    ]
+  },
+  "result_hash": "6916d2514b6c65ab1a41c0015acc58902ed0ac5b80823a9ae27c9c6896c2753d"
+}
