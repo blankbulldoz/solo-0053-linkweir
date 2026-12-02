@@ -44,9 +44,20 @@
       <details class="panel"><summary>线路余量</summary><div id="link-list" class="table-wrap"></div></details>
       <details class="panel"><summary>共同风险组</summary><div id="risk-list" class="table-wrap"></div></details>
     </div>
+    <section class="panel campaign" aria-labelledby="campaign-title">
+      <div class="panel-head"><div><h2 id="campaign-title">多周期排程</h2><p>按周期分配阻断分钟额度，风险组相邻作业留空挡，长作业可跨周期。</p></div><button id="schedule-run" type="button">运行排程</button></div>
+      <div class="campaign-grid">
+        <div class="table-wrap" id="campaign-cycles"></div>
+        <div class="table-wrap" id="campaign-jobs"></div>
+        <div class="table-wrap" id="campaign-gaps"></div>
+        <div class="table-wrap" id="campaign-teams"></div>
+      </div>
+      <p id="campaign-note" role="status" aria-live="polite"></p>
+    </section>
   </main>
   <dialog id="editor"><form method="dialog" class="dialog-head"><h2>编辑检修草案</h2><button value="close" aria-label="关闭编辑">关闭</button></form><form id="plan-form" class="dialog-body"><label for="plan-text">草案 JSON</label><p>观察时刻按分钟填写。线路与需求 ID 可在拓扑版本中核对。</p><textarea id="plan-text" required spellcheck="false" rows="17"></textarea><p class="error" role="alert" id="plan-error"></p><div class="dialog-actions"><button type="submit" class="primary">运行预演</button></div></form></dialog>
   <dialog id="library"><form method="dialog" class="dialog-head"><h2>拓扑版本</h2><button value="close" aria-label="关闭拓扑版本">关闭</button></form><div class="dialog-body"><label for="file">导入拓扑 JSON</label><input type="file" accept=".json,application/json" id="file"><p class="error" role="alert" id="library-error"></p><div id="versions"></div><div id="revision" class="table-wrap"></div></div></dialog>
   <dialog id="archive"><form method="dialog" class="dialog-head"><h2>证据档案</h2><button value="close" aria-label="关闭证据档案">关闭</button></form><div class="dialog-body"><p class="error" role="alert" id="archive-error"></p><div id="archive-list"></div><div id="archive-result" role="status"></div></div></dialog>
+  <dialog id="campaign"><form method="dialog" class="dialog-head"><h2>周期排程草案</h2><button value="close" aria-label="关闭排程">关闭</button></form><form id="campaign-form" class="dialog-body"><label for="campaign-text">排程 JSON</label><p>周期必须首尾相接；额度按 gold、silver、bulk 填写阻断分钟。界线附近可查看每周期实际消耗。</p><textarea id="campaign-text" spellcheck="false" rows="20"></textarea><p class="error" role="alert" id="campaign-error"></p><div class="dialog-actions"><button type="submit" class="primary">运行排程</button></div></form></dialog>
 </body>
 </html>

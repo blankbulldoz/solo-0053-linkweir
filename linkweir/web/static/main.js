@@ -1,4 +1,5 @@
 import {get, request} from './api.js';
+import {drawCampaign} from './campaign.js';
 import {showLibrary, showArchive} from './library.js';
 import {drawSummary, drawSupport, drawTickets} from './readout.js';
 import {drawTimeline} from './timeline.js';
@@ -8,6 +9,7 @@ let view;
 let segment = 0;
 let mode = 'rehearsal';
 let selected;
+let campaign;
 
 function status(text, error = false) {
   get('status').textContent = text;
@@ -39,7 +41,8 @@ function draw() {
 }
 
 function load(state, archiveId) {
-  view = state;
+  const sampleCampaign = view?.sampleCampaign;
+  view = {...state, sampleCampaign};
   mode = 'rehearsal';
   document.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
   const firstBlocked = view.result.slices.findIndex(row => row.changes.some(change => change.kind === 'lost'));
@@ -58,6 +61,43 @@ function load(state, archiveId) {
 async function rehearse(anchor, plan) {
   const result = await request('rehearse', {snapshot_id: anchor.id, plan});
   load({...result, snapshot: anchor.snapshot});
+}
+
+async function runCampaign(draft) {
+  if (!view) return;
+  status('正在排程…');
+  try {
+    const state = await request('schedule', {snapshot_id: view.snapshot_id, campaign: draft});
+    campaign = state.planned ? state : null;
+    drawCampaign(state);
+    status(state.planned ? '排程已完成' : '排程无解，请查看待复查约束', !state.planned);
+    return true;
+  } catch (failure) { status(failure.message, true); throw failure; }
+}
+
+get('schedule-run').onclick = () => {
+  if (!view) return;
+  const seed = campaign?.campaign ?? view.sampleCampaign;
+  get('campaign-text').value = JSON.stringify(seed ?? {
+    name: '空白检修排程', gap: 30, cycles: [], jobs: [],
+  }, null, 2);
+  get('campaign-error').textContent = '';
+  get('campaign').showModal();
+};
+get('campaign-form').onsubmit = async event => {
+  event.preventDefault();
+  try {
+    await runCampaign(JSON.parse(get('campaign-text').value));
+    get('campaign').close();
+  } catch (failure) { get('campaign-error').textContent = failure.message; }
+};
+
+async function sample() {
+  const example = await request('example');
+  const entry = await request('topologies', example.snapshot);
+  await rehearse(entry, example.plan);
+  view.sampleCampaign = example.campaign;
+  if (example.campaign) await runCampaign(example.campaign);
 }
 
 new ResizeObserver(drawMap).observe(get('map'));
@@ -95,12 +135,10 @@ get('seal').onclick = async event => {
   } catch (failure) { status(failure.message, true); }
   finally { button.disabled = false; }
 };
-get('inventory').onclick = () => showLibrary(view?.snapshot_id, entry =>
-  rehearse(entry, {name: '空白检修草案', window:{start:0, end:120}, orders:[], bindings:[]}));
+get('inventory').onclick = () => showLibrary(view?.snapshot_id, async entry => {
+  view = {...(view ?? {}), snapshot: entry.snapshot, snapshot_id: entry.id, sampleCampaign: undefined};
+  await rehearse(entry, {name: '空白检修草案', window:{start:0, end:320}, orders:[], bindings:[]});
+});
 get('records').onclick = () => showArchive(state => load(state, state.id));
 
-try {
-  const example = await request('example');
-  const entry = await request('topologies', example.snapshot);
-  await rehearse(entry, example.plan);
-} catch (failure) { status(failure.message, true); }
+sample().catch(failure => status(failure.message, true));

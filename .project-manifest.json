@@ -27,7 +27,8 @@
         "linkweir/web/static/topology.js",
         "linkweir/web/static/timeline.js",
         "linkweir/web/static/readout.js",
-        "linkweir/web/static/library.js"
+        "linkweir/web/static/library.js",
+        "linkweir/web/static/campaign.js"
       ],
       "responsibility": "检修工作台",
       "owned_facts": "用户当前时段、路线对照及导入交互",
@@ -131,6 +132,21 @@
       "consumers": [
         "application",
         "http"
+      ]
+    },
+    {
+      "id": "campaign",
+      "name": "多周期排程与额度核算",
+      "paths": [
+        "linkweir/domain/campaign.py",
+        "linkweir/engine/schedule.py"
+      ],
+      "responsibility": "多周期起点分配、按周期额度与实际消耗证据",
+      "owned_facts": "周期额度、作业区间、风险空挡、可复查约束与班组余量",
+      "consumers": [
+        "application",
+        "http",
+        "screen"
       ]
     }
   ],
@@ -364,6 +380,97 @@
         "application",
         "archive",
         "topology"
+      ]
+    },
+    {
+      "id": "campaign",
+      "name": "排定多周期起点并核对全期可行",
+      "entry": "POST /api/schedule",
+      "success": "三个周期额度、空挡与长作业跨周期消耗全部达标",
+      "failure": "首周期最早位置会令后一个作业再无合格排法",
+      "verification": "python3 -m linkweir --check=campaign",
+      "steps": [
+        "解析周期、额度与作业",
+        "按周期核对并回溯分配起点",
+        "输出每周期每项实际消耗"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "campaign",
+        "archive"
+      ]
+    },
+    {
+      "id": "quota",
+      "name": "核对每周期每项实际消耗",
+      "entry": "POST /api/schedule",
+      "success": "各周期消耗不超过额度且跨周期分钟可逐项相加",
+      "failure": "跨界限额叠加的长作业必须分摊到经过的周期",
+      "verification": "python3 -m linkweir --check=quota",
+      "steps": [
+        "逐周期计算重叠分钟",
+        "核对作业总时长等于分摊之和"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "campaign",
+        "archive"
+      ]
+    },
+    {
+      "id": "blocking",
+      "name": "核对风险组空挡与无解约束",
+      "entry": "POST /api/schedule",
+      "success": "同组相邻作业间隔达标",
+      "failure": "空挡过长时给出最先需要复查的约束组合",
+      "verification": "python3 -m linkweir --check=blocking",
+      "steps": [
+        "计算同组作业间隔",
+        "删除法求最小约束组合"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "campaign",
+        "archive"
+      ]
+    },
+    {
+      "id": "shortfall",
+      "name": "额度过紧时定位首个待复查约束",
+      "entry": "POST /api/schedule",
+      "success": "无解时不伪造排法并指出首个周期额度",
+      "failure": "额度过紧必须显式阻断",
+      "verification": "python3 -m linkweir --check=shortfall",
+      "steps": [
+        "收紧周期额度",
+        "删除法定位最小约束组合并按周期排序"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "campaign",
+        "archive"
+      ]
+    },
+    {
+      "id": "handover",
+      "name": "两个班组分别核对并调整后续作业",
+      "entry": "POST /api/audit + POST /api/adjust",
+      "success": "各班组只核对自身周期，锁定起点后只移动可调作业",
+      "failure": "锁定与可调集合外的作业不得移动",
+      "verification": "python3 -m linkweir --check=handover",
+      "steps": [
+        "按班组过滤周期与消耗",
+        "固定承诺起点并重排可调作业"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "campaign",
+        "archive"
       ]
     }
   ],

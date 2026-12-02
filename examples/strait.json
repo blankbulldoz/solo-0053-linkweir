@@ -286,5 +286,78 @@
       }
     ],
     "bindings": []
+  },
+  "campaign": {
+    "name": "三日检修排程",
+    "gap": 30,
+    "cycles": [
+      {
+        "id": "day-one",
+        "team": "jia",
+        "start": 0,
+        "end": 240,
+        "quotas": {
+          "gold": 60,
+          "silver": 60,
+          "bulk": 210
+        }
+      },
+      {
+        "id": "day-two",
+        "team": "yi",
+        "start": 240,
+        "end": 480,
+        "quotas": {
+          "gold": 60,
+          "silver": 60,
+          "bulk": 120
+        }
+      },
+      {
+        "id": "day-three",
+        "team": "jia",
+        "start": 480,
+        "end": 720,
+        "quotas": {
+          "gold": 60,
+          "silver": 60,
+          "bulk": 120
+        }
+      }
+    ],
+    "jobs": [
+      {
+        "id": "wo-feeder",
+        "name": "馈线切换",
+        "span": "fn-a",
+        "tier": "bulk",
+        "duration": 60,
+        "start": 0
+      },
+      {
+        "id": "wo-branch",
+        "name": "支路巡检",
+        "span": "fn-b",
+        "tier": "bulk",
+        "duration": 60,
+        "start": 0
+      },
+      {
+        "id": "wo-splice",
+        "name": "长段熔接",
+        "span": "se",
+        "tier": "bulk",
+        "duration": 250,
+        "start": 0
+      },
+      {
+        "id": "wo-brace",
+        "name": "脊梁加固",
+        "span": "ie",
+        "tier": "bulk",
+        "duration": 60,
+        "start": 0
+      }
+    ]
   }
 }

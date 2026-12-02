@@ -28,6 +28,15 @@ def handle_api(handler, parts, write):
         else:
             seal = parts[1] == 'archive'
             respond(handler, 201 if seal else 200, app.rehearse(payload, seal))
+    elif parts in (['api', 'schedule'], ['api', 'adjust'], ['api', 'audit']) and write:
+        payload = read_json(handler)
+        action = parts[1]
+        if action == 'schedule':
+            respond(handler, 200, app.schedule(payload))
+        elif action == 'adjust':
+            respond(handler, 200, app.adjust(payload))
+        else:
+            respond(handler, 200, app.cycle_audit(payload))
     elif parts == ['api', 'archive'] and not write:
         respond(handler, 200, {'ids': app.vault.keys('records')})
     elif len(parts) in (3, 4) and parts[:2] == ['api', 'archive'] and not write:

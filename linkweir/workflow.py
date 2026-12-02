@@ -84,6 +84,77 @@ def observe(name, call, vault):
             archive['result']['slices'][0]['rehearsal']['links']['ei']['used'] += 1
             vault.file('records', sealed['id']).write_text(json.dumps(archive), encoding='utf-8')
             call(path + '/verify', expect=409)
+    elif name in ('campaign', 'quota', 'blocking', 'shortfall', 'handover'):
+        campaign = sample['campaign']
+        body = {'snapshot_id': ident, 'campaign': campaign}
+        outcome = call('schedule', body)
+        require(outcome['planned'], '示例排程必须存在全期排法')
+        evidence = outcome['evidence']
+        starts = evidence['starts']
+        if name == 'campaign':
+            require(set(starts) == {job['id'] for job in campaign['jobs']}, '每个作业都必须获得起点')
+            require(evidence['violations'] == [], '排定的计划不得违反任何约束')
+            require(evidence['naive']['status'] == 'blocked', '首周期最早位置会把后一个作业挤掉')
+            require(evidence['naive']['starts'] != starts, '精确排法必须区别于贪心排法')
+            require(len(evidence['consumption']['cycles']) == 3, '三个周期逐周期给出证据')
+        elif name == 'quota':
+            require([row['id'] for row in evidence['consumption']['cycles']]
+                    == ['day-one', 'day-two', 'day-three'], '周期必须首尾相接')
+            for row in evidence['consumption']['cycles']:
+                for tier, used in row['used'].items():
+                    require(used <= row['quotas'][tier], '实际消耗不得超过额度')
+            for job in evidence['consumption']['jobs']:
+                require(sum(piece['minutes'] for piece in job['cycles']) == job['duration'],
+                        '作业各周期分钟之和必须等于其时长')
+            long_job = next(row for row in evidence['consumption']['jobs'] if row['job'] == 'wo-splice')
+            require(long_job['minutes'] == 250 and len(long_job['cycles']) == 2, '跨界限的长作业必须分摊到两个周期')
+            for row in evidence['consumption']['cycles']:
+                require(sum(line['minutes'] for line in row['jobs']) == sum(row['used'].values()),
+                        '每周期逐作业分钟必须与该周期实际消耗一致')
+        elif name == 'blocking':
+            require(all(row['ok'] for row in evidence['gaps']), '同组相邻作业必须留出空挡')
+            require(evidence['gaps'][0]['separation'] >= evidence['gaps'][0]['required'], '空挡分钟必须达标')
+            bad = copy.deepcopy(campaign)
+            bad['gap'] = 500
+            infeasible = call('schedule', {'snapshot_id': ident, 'campaign': bad})
+            require(not infeasible['planned'] and infeasible['diagnosis']['first'], '空挡过长时须给出首个待查约束')
+            require(infeasible['diagnosis']['first']['kind'] == 'gap',
+                    '空挡过长时最先复查的应是风险空挡约束')
+        elif name == 'shortfall':
+            tight = copy.deepcopy(campaign)
+            tight['cycles'][1]['quotas']['bulk'] = 90
+            infeasible = call('schedule', {'snapshot_id': ident, 'campaign': tight})
+            require(not infeasible['planned'], '额度过紧时不得造假通过')
+            diagnosis = infeasible['diagnosis']
+            require(diagnosis['status'] == 'infeasible' and diagnosis['first'], '应指出最先需要复查的约束组合')
+            require(diagnosis['first']['kind'] == 'quota' and diagnosis['first']['cycle'] == 'day-one',
+                    '最先复查的应是首个周期的额度')
+        elif name == 'handover':
+            jia = call('audit', {'snapshot_id': ident, 'campaign': campaign,
+                                 'starts': starts, 'team': 'jia'})
+            yi = call('audit', {'snapshot_id': ident, 'campaign': campaign,
+                                'starts': starts, 'team': 'yi'})
+            require(jia['ok'] and [row['id'] for row in jia['cycles']] == ['day-one', 'day-three'],
+                    '甲班只能核对属于自身的周期')
+            require(yi['ok'] and [row['id'] for row in yi['cycles']] == ['day-two'],
+                    '乙班只能核对属于自身的周期')
+            require(jia['totals'] != yi['totals'], '两个班组各自核对不同的周期额度')
+            locked = {ident: starts[ident] for ident in starts if ident != 'wo-feeder'}
+            moved = call('adjust', {'snapshot_id': ident, 'campaign': campaign, 'locked': locked,
+                                    'open_jobs': ['wo-feeder']})
+            require(moved['planned'] and moved['moved'] == ['wo-feeder'], '锁定后只调整可动作业')
+            require(moved['evidence']['violations'] == [], '调整后全期仍须可行')
+            require(all(moved['evidence']['starts'][ident] == starts[ident]
+                        for ident in locked), '锁定起点不得移动')
+            later = call('adjust', {'snapshot_id': ident, 'campaign': campaign,
+                                    'locked': {'wo-splice': starts['wo-splice'],
+                                               'wo-brace': starts['wo-brace']},
+                                    'open_jobs': ['wo-feeder', 'wo-branch']})
+            require(later['planned'] and later['evidence']['violations'] == [],
+                    '两个班组可分别核对后继续调整剩余作业')
+            require(later['evidence']['starts']['wo-splice'] == starts['wo-splice']
+                    and later['evidence']['starts']['wo-brace'] == starts['wo-brace'],
+                    '调整不得破坏已承诺的长作业')
     elif name == 'revision':
         newer = copy.deepcopy(original)
         span = next(row for row in newer['spans'] if row['id'] == 'fn-a')
@@ -96,7 +167,9 @@ def observe(name, call, vault):
         raise ValueError(f'未知工作流 {name}')
 
 
-WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision')
+WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline',
+             'seal', 'evidence', 'verify', 'revision', 'campaign', 'quota', 'blocking', 'shortfall',
+             'handover')
 
 
 def check(name):

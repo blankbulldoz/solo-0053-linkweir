@@ -59,3 +59,9 @@ th,td {padding:8px 12px;border-top:1px solid #e1e8df;overflow-wrap:anywhere}
 th {background:#eef3eb;color:var(--muted)}
 @media(max-width:870px) {.bench,.supporting {grid-template-columns:1fr}.graph {height:270px}.tickets {max-height:310px}}
 @media(max-width:560px) {.bar {gap:10px}.bar-label,.brand small {display:none}main{padding-top:30px}.bar button{padding:6px 9px}.summary{grid-template-columns:1fr 1fr}.graph{height:225px}.panel-head{padding-inline:13px}.legend,.timeline{padding-inline:13px}}
+.campaign {margin-top:15px}
+.campaign-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 18px 14px}
+.campaign-grid table {font-size:12px}
+#campaign-note {padding:0 18px 16px;color:var(--muted);font-size:13px}
+#campaign-note[data-error] {color:#963a2c}
+@media(max-width:870px) {.campaign-grid {grid-template-columns:1fr}}
