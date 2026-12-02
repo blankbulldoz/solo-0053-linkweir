@@ -1,5 +1,6 @@
 import {get, request} from './api.js';
 import {showLibrary, showArchive} from './library.js';
+import {showPlanner} from './planner.js';
 import {drawSummary, drawSupport, drawTickets} from './readout.js';
 import {drawTimeline} from './timeline.js';
 import {paint} from './topology.js';
@@ -95,6 +96,7 @@ get('seal').onclick = async event => {
   } catch (failure) { status(failure.message, true); }
   finally { button.disabled = false; }
 };
+get('starts').onclick = () => { if (view) showPlanner(view); };
 get('inventory').onclick = () => showLibrary(view?.snapshot_id, entry =>
   rehearse(entry, {name: '空白检修草案', window:{start:0, end:120}, orders:[], bindings:[]}));
 get('records').onclick = () => showArchive(state => load(state, state.id));

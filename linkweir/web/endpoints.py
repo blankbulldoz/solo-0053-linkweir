@@ -20,6 +20,8 @@ def handle_api(handler, parts, write):
         respond(handler, 200, app.topology(parts[2]))
     elif len(parts) == 4 and parts[:2] == ['api', 'revisions'] and not write:
         respond(handler, 200, app.revisions(*parts[2:]))
+    elif parts == ['api', 'starts'] and write:
+        respond(handler, 200, app.starts(read_json(handler)))
     elif parts in (['api', 'draft'], ['api', 'rehearse'], ['api', 'archive']) and write:
         payload = read_json(handler)
         if parts[1] == 'draft':

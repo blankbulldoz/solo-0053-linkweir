@@ -16,6 +16,88 @@ def require(condition, label):
         raise RuntimeError(label)
 
 
+START_CHAIN = {
+    'steps': [{'span': 'ei', 'cap': 102, 'minutes': 6},
+              {'span': 'se', 'cap': 0, 'minutes': 10}],
+    'gaps': [8],
+}
+
+WEEK = 10_080
+
+
+def sample_week(sample):
+    """Seven copies of the sample demands plus one gold demand that spans the week."""
+    snapshot = copy.deepcopy(sample['snapshot'])
+    demands = []
+    for day in range(7):
+        for demand in snapshot['demands']:
+            copied = dict(demand)
+            copied['id'] = f"{demand['id']}-{day}"
+            copied['start'] += 1440 * day
+            copied['end'] += 1440 * day
+            demands.append(copied)
+    gold = next(demand for demand in snapshot['demands'] if demand['tier'] == 'gold')
+    spanning = dict(gold, id='gold-week', start=0, end=WEEK)
+    demands.append(spanning)
+    return snapshot, demands
+
+
+def observe_starts(call, ident, sample):
+    body = {'snapshot_id': ident, 'plan': sample['plan'], 'chain': START_CHAIN}
+    result = call('starts', body)['result']
+    return {'body': body, **result}
+
+
+def observe_week(call):
+    snapshot, demands = sample_week(call('example'))
+    snapshot['demands'] = demands
+    ident = call('topologies', snapshot)['id']
+    plan = {'name': '七日窄窗口', 'window': {'start': 0, 'end': WEEK}, 'orders': [], 'bindings': []}
+    steps = [{'span': 'fm', 'cap': 0, 'minutes': 60},
+             {'span': 'ei', 'cap': 0, 'minutes': 60}]
+    chain = {'steps': steps, 'gaps': [0]}
+    result = call('starts', {'snapshot_id': ident, 'plan': plan, 'chain': chain})['result']
+    return {'ident': ident, 'plan': plan, 'steps': steps, **result}
+
+
+def replay_minutes(call, ident, plan, steps, start):
+    """Run one chain start through the ordinary rehearsal endpoint."""
+    orders = []
+    offset = 0
+    for index, step in enumerate(steps):
+        orders.append({'id': f'candidate-{index + 1}', 'name': f'candidate-{index + 1}',
+                       'span': step['span'], 'cap': step['cap'],
+                       'start': start + offset, 'end': start + offset + step['minutes']})
+        offset += step['minutes'] + (step['gap'] if 'gap' in step else 0)
+    result = call('rehearse', {'snapshot_id': ident, 'plan': {**plan, 'orders': orders}})['result']
+    credits = {'gold': 0, 'rerouted': 0, 'blocked': 0}
+    for row in result['slices']:
+        minutes = row['end'] - row['start']
+        before = {ticket['id']: ticket for ticket in row['baseline']['tickets']}
+        for ticket in row['rehearsal']['tickets']:
+            old = before[ticket['id']]
+            if old['status'] == 'routed' and ticket['status'] == 'blocked':
+                credits['blocked'] += minutes
+                if ticket['tier'] == 'gold':
+                    credits['gold'] += minutes
+        for change in row['changes']:
+            if change['kind'] == 'rerouted':
+                credits['rerouted'] += minutes
+    return credits
+
+
+def _week_exact(call, week):
+    """Brute-force the two reported minutes through the ordinary rehearsal endpoint."""
+    def replay(start):
+        return replay_minutes(call, week['ident'], week['plan'], week['steps'], start)
+    earliest = replay(week['earliest']['start'])
+    wait = replay(week['wait_limited']['start'])
+    require(earliest['gold'] == 0 and earliest['rerouted'] == week['earliest']['rerouted'],
+            '七日最早起点与逐分钟重放不一致')
+    require(wait['rerouted'] == week['wait_limited']['rerouted'], '七日等待内最优起点与逐分钟重放不一致')
+    return earliest['rerouted'], wait['rerouted']
+
+
 def observe(name, call, vault):
     sample = call('example')
     original = sample['snapshot']
@@ -67,6 +149,29 @@ def observe(name, call, vault):
             require(rows[0]['start'] == 0 and rows[-1]['end'] == 120 and all(a['end'] == b['start'] for a, b in zip(rows, rows[1:])), '时间段必须连续')
             body['plan']['window']['end'] = 0
             call('rehearse', body, 400)
+    elif name == 'starts':
+        outcome = observe_starts(call, ident, sample)
+        require(outcome['earliest']['gold'] == 0, '最早起点不应丢失金级业务')
+        require(outcome['wait_limited']['rerouted'] <= outcome['earliest']['rerouted'], '等待内改道分钟不应高于最早起点')
+        require(outcome['wait_limited']['start'] <= outcome['earliest']['start'] + outcome['wait'], '第二个起点必须在等待上限内')
+        require(outcome['replays'] < outcome['range']['end'] - outcome['range']['start'] + 1, '跨窗口应避免逐分钟重算')
+        require(outcome['cache_hits'] > outcome['replays'], '相同形状的切片应复用重放结果')
+        explained = call('starts', outcome['body'])['explain']
+        chosen = next(row for row in explained if row['start'] == outcome['wait_limited']['start'])
+        require(chosen['start_events'] == [], '选中起点本身不应落在事件分钟上')
+        require(any(crossing['object'] == 'east-return' and crossing['step'] == 2
+                    for crossing in chosen['crossings']), '第二步应跨过回程采样的业务起点')
+        require(len(chosen['neighbours']) == 2, '需同时解释前后两个落选分钟')
+        for neighbour in chosen['neighbours']:
+            require(neighbour['delta_gold'] == 0 and neighbour['delta_blocked'] == 0
+                    and neighbour['delta_rerouted'] > 0, '落选邻分钟应只因改道分钟更多而落后')
+        week = observe_week(call)
+        span = week['range']['end'] - week['range']['start'] + 1
+        require(span > 9000 and week['replays'] < 900, '七日窗口不能逐分钟重算')
+        require(week['pieces'] > 20, '七日窗口应按断裂分钟切成多段')
+        require(week['earliest']['gold'] == 0, '七日窗口的最早安全起点必须不丢金级')
+        expected = _week_exact(call, week)
+        require((week['earliest']['rerouted'], week['wait_limited']['rerouted']) == expected, '七日窗口的线性速算必须与逐分钟重放一致')
     elif name in ('seal', 'evidence', 'verify'):
         sealed = call('archive', body, 201)
         path = f"archive/{sealed['id']}"
@@ -96,7 +201,7 @@ def observe(name, call, vault):
         raise ValueError(f'未知工作流 {name}')
 
 
-WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision')
+WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'starts', 'seal', 'evidence', 'verify', 'revision')
 
 
 def check(name):

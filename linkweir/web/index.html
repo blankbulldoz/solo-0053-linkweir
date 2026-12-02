@@ -14,7 +14,7 @@
   <header class="bar">
     <a class="brand" href="/" aria-label="堰径首页"><span class="mark" aria-hidden="true">⌘</span><span>堰径 <small>LINKWEIR</small></span></a>
     <span class="bar-label">骨干网络 / 变更预演</span>
-    <div class="bar-actions"><button id="inventory" type="button">拓扑版本</button><button id="records" type="button">证据档案</button></div>
+    <div class="bar-actions"><button id="starts" type="button">开工候选</button><button id="inventory" type="button">拓扑版本</button><button id="records" type="button">证据档案</button></div>
   </header>
   <main id="main">
     <section class="intro">
@@ -46,6 +46,7 @@
     </div>
   </main>
   <dialog id="editor"><form method="dialog" class="dialog-head"><h2>编辑检修草案</h2><button value="close" aria-label="关闭编辑">关闭</button></form><form id="plan-form" class="dialog-body"><label for="plan-text">草案 JSON</label><p>观察时刻按分钟填写。线路与需求 ID 可在拓扑版本中核对。</p><textarea id="plan-text" required spellcheck="false" rows="17"></textarea><p class="error" role="alert" id="plan-error"></p><div class="dialog-actions"><button type="submit" class="primary">运行预演</button></div></form></dialog>
+  <dialog id="planner"><form method="dialog" class="dialog-head"><h2>开工候选</h2><button value="close" aria-label="关闭开工候选">关闭</button></form><div class="dialog-body"><label for="chain-text">作业链 JSON</label><p>作业长度与空档保持锁定，只有起点会移动。可选区间按分钟填写。</p><textarea id="chain-text" required spellcheck="false" rows="11"></textarea><p class="error" role="alert" id="planner-error"></p><div class="dialog-actions"><button id="plan-starts" type="button" class="primary">选择起点</button></div><div id="planner-result" role="status"></div></div></dialog>
   <dialog id="library"><form method="dialog" class="dialog-head"><h2>拓扑版本</h2><button value="close" aria-label="关闭拓扑版本">关闭</button></form><div class="dialog-body"><label for="file">导入拓扑 JSON</label><input type="file" accept=".json,application/json" id="file"><p class="error" role="alert" id="library-error"></p><div id="versions"></div><div id="revision" class="table-wrap"></div></div></dialog>
   <dialog id="archive"><form method="dialog" class="dialog-head"><h2>证据档案</h2><button value="close" aria-label="关闭证据档案">关闭</button></form><div class="dialog-body"><p class="error" role="alert" id="archive-error"></p><div id="archive-list"></div><div id="archive-result" role="status"></div></div></dialog>
 </body>

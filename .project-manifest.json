@@ -23,11 +23,12 @@
       "name": "检修工作台",
       "paths": [
         "linkweir/web/index.html",
+        "linkweir/web/static/library.js",
         "linkweir/web/static/main.js",
-        "linkweir/web/static/topology.js",
-        "linkweir/web/static/timeline.js",
+        "linkweir/web/static/planner.js",
         "linkweir/web/static/readout.js",
-        "linkweir/web/static/library.js"
+        "linkweir/web/static/timeline.js",
+        "linkweir/web/static/topology.js"
       ],
       "responsibility": "检修工作台",
       "owned_facts": "用户当前时段、路线对照及导入交互",
@@ -83,6 +84,19 @@
         "application",
         "evaluation",
         "routing"
+      ]
+    },
+    {
+      "id": "placement",
+      "name": "开工候选起点挑选",
+      "paths": [
+        "linkweir/domain/placement.py",
+        "linkweir/engine/placement.py"
+      ],
+      "responsibility": "按固定作业长度与空档选择起点，并解释落选分钟",
+      "owned_facts": "作业链起点、逐分钟影响速算与邻分钟差异",
+      "consumers": [
+        "application"
       ]
     },
     {
@@ -288,6 +302,28 @@
         "routing",
         "evaluation",
         "archive"
+      ]
+    },
+    {
+      "id": "starts",
+      "name": "挑选开工起点并解释邻分钟",
+      "entry": "POST /api/starts",
+      "success": "最早不丢金级起点与等待内改道最少起点均与逐分钟重放一致",
+      "failure": "可选区间越界或作业链超出观察期拒绝",
+      "verification": "python3 -m linkweir --check=starts",
+      "steps": [
+        "读取固定长度作业链与可选起点区间",
+        "按断裂分钟线性速算并复核最优点",
+        "给出落选邻分钟事件与差异"
+      ],
+      "module_ids": [
+        "http",
+        "application",
+        "topology",
+        "window",
+        "routing",
+        "evaluation",
+        "placement"
       ]
     },
     {
