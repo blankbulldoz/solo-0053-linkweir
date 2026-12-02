@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "name": "鹭峡两班拼接全图",
+  "regions": {
+    "north": {
+      "ledger": "north-ledger.json"
+    },
+    "east": {
+      "ledger": "east-ledger.json"
+    }
+  },
+  "junctions": [
+    {
+      "id": "jct-bp",
+      "name": "北坪",
+      "x": 29,
+      "y": 22,
+      "members": [
+        {
+          "region": "north",
+          "site": "bp"
+        },
+        {
+          "region": "east",
+          "site": "bpj"
+        }
+      ]
+    },
+    {
+      "id": "jct-dd",
+      "name": "东堤",
+      "x": 75,
+      "y": 49,
+      "members": [
+        {
+          "region": "north",
+          "site": "dd"
+        },
+        {
+          "region": "east",
+          "site": "dt"
+        }
+      ]
+    }
+  ],
+  "demands": [
+    {
+      "id": "cross-sync",
+      "name": "跨区同步",
+      "source": "north:ferry",
+      "target": "east:isle",
+      "tier": "gold",
+      "rate": 40,
+      "limit": 30,
+      "start": 0,
+      "end": 100
+    }
+  ],
+  "plan": {
+    "name": "两班联合检修窗",
+    "window": {
+      "start": 0,
+      "end": 120
+    },
+    "orders": [
+      {
+        "id": "wo-joint",
+        "name": "交界返汇停运",
+        "span": "east:fh-01",
+        "start": 58,
+        "end": 85,
+        "cap": 0
+      }
+    ],
+    "bindings": [
+      {
+        "demand": "cross-sync",
+        "path": [
+          "north:fn-a",
+          "north:fh-01",
+          "east:di"
+        ]
+      }
+    ]
+  }
+}

@@ -1,14 +1,18 @@
 """Bounded production HTTP walkthroughs for the sample network."""
 import copy
 import json
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from .application import Workbench
+from .merge import build, load
 from .vault.folder import FolderVault
 from .web.server import create_server
+
+EXAMPLES = Path(__file__).resolve().parents[1] / 'examples'
 
 
 def require(condition, label):
@@ -92,11 +96,50 @@ def observe(name, call, vault):
         diff = call(f'revisions/{ident}/{newer_id}')
         require(diff['spans']['changed'] == [{'id': 'fn-a', 'state': 'replaced', 'fields': ['source']}], '同名线路换端点必须标记为替换')
         call(f'revisions/{ident}/' + '0' * 64, expect=404)
+    elif name == 'merge':
+        junction_path = EXAMPLES / 'merge' / 'junction.json'
+        document = load(junction_path)
+        merged = document['snapshot']
+        merged_id = call('topologies', merged)['id']
+        require(call('topologies', merged)['id'] == merged_id, '重复导入合并拓扑必须得到同一标识')
+        sites = {site['id']: site for site in merged['sites']}
+        require({'jct-bp', 'jct-dd'} <= sites.keys(), '异名同站须按交界表合一')
+        require('north_bp' not in sites and 'east_bpj' not in sites, '合一站点不应再保留班别名')
+        require(sites['north_hub']['name'] == sites['east_hub']['name'] == '中继楼', '同名异站须各自保留')
+        spans = {span['id']: span for span in merged['spans']}
+        require((spans['north_fh-01']['source'], spans['north_fh-01']['target']) == ('jct-bp', 'jct-dd'), '北班 fh-01 方向须保留')
+        require((spans['east_fh-01']['source'], spans['east_fh-01']['target']) == ('jct-dd', 'jct-bp'), '东班 fh-01 方向须保留')
+        origin = {row['id']: row['from'] for row in document['manifest']['spans']}
+        require(origin['north_fh-01'] == {'region': 'north', 'local': 'fh-01'}, '拼接清单须记录线号来源')
+        require(origin['east_fh-01'] == {'region': 'east', 'local': 'fh-01'}, '同名平行线不得并为一条')
+        body = {'snapshot_id': merged_id, 'plan': document['plan']}
+        outcome = call('rehearse', body)['result']
+        cut = next(row for row in outcome['slices'] if row['start'] == 30)
+        ticket = next(row for row in cut['rehearsal']['tickets'] if row['id'] == 'cross-sync')
+        require(ticket['reason'] == 'fixed_capacity' and ticket['limiters'] == ['north_fh-01'], '原作业须命中北班同名线而非东班')
+        cut = next(row for row in outcome['slices'] if row['start'] == 58)
+        ticket = next(row for row in cut['rehearsal']['tickets'] if row['id'] == 'east_eb-return')
+        require(ticket['status'] == 'blocked' and ticket['reason'] == 'unreachable', '联合作业须关断东班返汇方向')
+        sealed = call('archive', body, 201)
+        archive = call(f"archive/{sealed['id']}")
+        first = archive['result']['slices'][0]['rehearsal']['tickets'][0]
+        require(first['id'] == 'cross-sync' and first['path'] == ['north_fn-a', 'north_fh-01', 'east_di'], '档案须保留跨区路径')
+        require({origin[hop]['region'] for hop in first['path']} == {'north', 'east'}, '跨区路径须能回溯到两班记录')
+        require(call(f"archive/{sealed['id']}/verify")['verified'], '合并档案须独立复算通过')
+        changed = copy.deepcopy(json.loads(junction_path.read_text(encoding='utf-8')))
+        changed['junctions'].append({'id': 'jct-hub', 'name': '中继楼', 'x': 41, 'y': 77, 'members': [{'region': 'north', 'site': 'hub'}, {'region': 'east', 'site': 'hub'}]})
+        ledgers = {region: json.loads((junction_path.parent / spec['ledger']).read_text(encoding='utf-8'))
+                   for region, spec in changed['regions'].items()}
+        newer_id = call('topologies', build(changed, ledgers)['snapshot'])['id']
+        diff = call(f'revisions/{merged_id}/{newer_id}')
+        require('jct-hub' in diff['sites']['added'] and {'north_hub', 'east_hub'} <= set(diff['sites']['removed']), '交界合一须体现为站点更替')
+        replaced = {row['id'] for row in diff['spans']['changed'] if row['state'] == 'replaced'}
+        require({'north_nh-1', 'east_dh'} <= replaced, '交界变更受影响的线路须标记为替换')
     else:
         raise ValueError(f'未知工作流 {name}')
 
 
-WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision')
+WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision', 'merge')
 
 
 def check(name):

@@ -1,0 +1,105 @@
+{
+  "snapshot": {
+    "version": 1,
+    "name": "鹭峡北班台账",
+    "sites": [
+      {
+        "id": "ferry",
+        "name": "渡口",
+        "x": 8,
+        "y": 49
+      },
+      {
+        "id": "bp",
+        "name": "北坪",
+        "x": 29,
+        "y": 22
+      },
+      {
+        "id": "dd",
+        "name": "东堤(北班抄)",
+        "x": 75,
+        "y": 49
+      },
+      {
+        "id": "hub",
+        "name": "中继楼",
+        "x": 29,
+        "y": 77
+      }
+    ],
+    "spans": [
+      {
+        "id": "fn-a",
+        "source": "ferry",
+        "target": "bp",
+        "capacity": 160,
+        "delay": 3,
+        "risks": [
+          "west-duct"
+        ]
+      },
+      {
+        "id": "fn-b",
+        "source": "ferry",
+        "target": "bp",
+        "capacity": 70,
+        "delay": 4,
+        "risks": [
+          "west-duct"
+        ]
+      },
+      {
+        "id": "fh-01",
+        "source": "bp",
+        "target": "dd",
+        "capacity": 100,
+        "delay": 10,
+        "risks": [
+          "shared-port"
+        ]
+      },
+      {
+        "id": "nh-1",
+        "source": "bp",
+        "target": "hub",
+        "capacity": 60,
+        "delay": 5,
+        "risks": [
+          "north-duct"
+        ]
+      }
+    ],
+    "demands": [
+      {
+        "id": "local-sync",
+        "name": "班内同步",
+        "source": "ferry",
+        "target": "bp",
+        "tier": "silver",
+        "rate": 30,
+        "limit": 12,
+        "start": 0,
+        "end": 120
+      }
+    ]
+  },
+  "plan": {
+    "name": "北班检修窗",
+    "window": {
+      "start": 0,
+      "end": 120
+    },
+    "orders": [
+      {
+        "id": "wo-fh",
+        "name": "分汇纤芯切换",
+        "span": "fh-01",
+        "start": 30,
+        "end": 70,
+        "cap": 30
+      }
+    ],
+    "bindings": []
+  }
+}

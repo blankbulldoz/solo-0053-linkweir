@@ -1,0 +1,142 @@
+{
+  "snapshot": {
+    "version": 1,
+    "name": "鹭峡东班台账",
+    "sites": [
+      {
+        "id": "dt",
+        "name": "东堤局",
+        "x": 75,
+        "y": 49
+      },
+      {
+        "id": "bpj",
+        "name": "北坪接口",
+        "x": 29,
+        "y": 22
+      },
+      {
+        "id": "isle",
+        "name": "外汊",
+        "x": 93,
+        "y": 49
+      },
+      {
+        "id": "hub",
+        "name": "中继楼",
+        "x": 53,
+        "y": 77
+      },
+      {
+        "id": "lock",
+        "name": "峡闸",
+        "x": 75,
+        "y": 21
+      }
+    ],
+    "spans": [
+      {
+        "id": "fh-01",
+        "source": "dt",
+        "target": "bpj",
+        "capacity": 90,
+        "delay": 6,
+        "risks": [
+          "shared-port"
+        ]
+      },
+      {
+        "id": "di",
+        "source": "dt",
+        "target": "isle",
+        "capacity": 175,
+        "delay": 3,
+        "risks": [
+          "coast"
+        ]
+      },
+      {
+        "id": "dh",
+        "source": "dt",
+        "target": "hub",
+        "capacity": 80,
+        "delay": 4,
+        "risks": [
+          "east-duct"
+        ]
+      },
+      {
+        "id": "hl",
+        "source": "hub",
+        "target": "lock",
+        "capacity": 90,
+        "delay": 6,
+        "risks": [
+          "ridge-east"
+        ]
+      },
+      {
+        "id": "lk",
+        "source": "lock",
+        "target": "dt",
+        "capacity": 95,
+        "delay": 3,
+        "risks": [
+          "ridge-east"
+        ]
+      },
+      {
+        "id": "ih",
+        "source": "isle",
+        "target": "hub",
+        "capacity": 70,
+        "delay": 5,
+        "risks": [
+          "coast"
+        ]
+      }
+    ],
+    "demands": [
+      {
+        "id": "local-mirror",
+        "name": "班内镜像",
+        "source": "dt",
+        "target": "isle",
+        "tier": "bulk",
+        "rate": 50,
+        "limit": 20,
+        "start": 0,
+        "end": 120
+      },
+      {
+        "id": "eb-return",
+        "name": "回程采样",
+        "source": "isle",
+        "target": "bpj",
+        "tier": "silver",
+        "rate": 45,
+        "limit": 20,
+        "start": 34,
+        "end": 104
+      }
+    ]
+  },
+  "plan": {
+    "name": "东班检修窗",
+    "window": {
+      "start": 0,
+      "end": 120
+    },
+    "orders": [
+      {
+        "id": "wo-di",
+        "name": "出海纤限流",
+        "span": "di",
+        "start": 50,
+        "end": 90,
+        "cap": 100
+      }
+    ],
+    "bindings": []
+  }
+}
