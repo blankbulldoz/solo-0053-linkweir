@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="堰径 Linkweir · 夜班后台传输编排：剩余有向线路、速率档、暂停上限与备用路线">
+  <title>堰径 Linkweir · 夜班传输编排</title>
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/workbench.css">
+  <link rel="stylesheet" href="/static/night.css">
+  <script type="module" src="/static/night.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">⌘</span><span>堰径 <small>LINKWEIR</small></span></a>
+    <span class="bar-label">骨干网络 / 夜班后台传输</span>
+    <div class="bar-actions">
+      <a class="bar-nav" href="/">检修预演工作台</a>
+      <button id="reload" type="button">重新载入夜谷示例</button>
+    </div>
+  </header>
+  <main class="night-main">
+    <div class="night-head">
+      <div>
+        <p class="network-id"><span></span><b id="scenario-name">正在读取夜班输入</b><code id="ruleset"></code></p>
+        <h1>夜班后台传输编排</h1>
+        <p class="sub">在现有在线业务承载与检修限额之后，用剩余的有向线路把总量编成可复算的分钟级计划；对照“少数时段跑满”与“更多时段低速”两类排法，并按目标给出推荐与核算明细。</p>
+      </div>
+      <div class="objective-toggle" role="group" aria-label="用户目标">
+        <button type="button" data-objective="earliest_finish" aria-pressed="true">较早完成</button>
+        <button type="button" data-objective="fewest_reconnects" aria-pressed="false">较少重开连接</button>
+      </div>
+    </div>
+
+    <div id="status" class="context" role="status" aria-live="polite" style="margin:14px 0 0"></div>
+
+    <section class="answer" id="answer" aria-live="polite" hidden></section>
+    <div class="chips" id="chips"></div>
+
+    <section class="compare" id="compare" aria-label="两类排法对照"></section>
+
+    <section class="section panel" aria-labelledby="routes-title">
+      <div class="panel-head"><div><h2 id="routes-title">路线核查与逐档可行窗口</h2><p>端到端时延预算内的路线才可进入排法；窗口为在线业务与检修之后的逐分钟瓶颈余量。</p></div></div>
+      <div class="table-wrap" id="routes-table"></div>
+    </section>
+
+    <section class="section" aria-labelledby="rejected-title">
+      <h2 id="rejected-title">被规则否决的直觉排法</h2>
+      <div id="rejected"></div>
+    </section>
+
+    <section class="section panel" aria-labelledby="online-title">
+      <div class="panel-head"><div><h2 id="online-title">原先在线需求状态（同一时轴）</h2><p>夜班编排复用检修预演重放：高等级需求先签、同等级按 ID 排序，维护停用期间固定路径需求会被阻断。</p></div></div>
+      <div id="online-slices"></div>
+    </section>
+
+    <section class="section panel" aria-labelledby="ledger-title">
+      <div class="panel-head"><div><h2 id="ledger-title">核算明细</h2><p>逐段台账与逐切片、逐线路的在线/夜班合计占用；不同方案为互斥备选，按方案切换查看。</p></div></div>
+      <div class="plan-select" id="accounting-select"></div>
+      <div class="table-wrap" id="link-table"></div>
+      <details class="accounting">
+        <summary>逐段传输台账（全部方案）</summary>
+        <div class="table-wrap" id="ledger-table"></div>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

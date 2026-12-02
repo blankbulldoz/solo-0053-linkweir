@@ -62,6 +62,10 @@
     {
       "workflow_id": "revision",
       "command": "python3 -m linkweir --check=revision"
+    },
+    {
+      "workflow_id": "nightshift",
+      "command": "python3 -m linkweir --check=nightshift"
     }
   ]
 }

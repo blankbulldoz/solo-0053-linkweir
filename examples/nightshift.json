@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "name": "夜谷夜班后台传输编排",
+  "snapshot": {
+    "version": 1,
+    "name": "夜谷干线（合成）",
+    "sites": [
+      {"id": "west", "name": "西台", "x": 6, "y": 50},
+      {"id": "ridge", "name": "石脊", "x": 28, "y": 26},
+      {"id": "gate", "name": "闸口", "x": 52, "y": 26},
+      {"id": "lake", "name": "东仓", "x": 94, "y": 50},
+      {"id": "marsh", "name": "苇汊", "x": 28, "y": 74},
+      {"id": "inlet", "name": "小湾", "x": 52, "y": 74},
+      {"id": "spur", "name": "北支", "x": 66, "y": 12},
+      {"id": "lock", "name": "峡港", "x": 78, "y": 88}
+    ],
+    "spans": [
+      {"id": "p-wr", "source": "west", "target": "ridge", "capacity": 120, "delay": 3, "risks": ["main-corridor"]},
+      {"id": "p-rg", "source": "ridge", "target": "gate", "capacity": 120, "delay": 4, "risks": ["main-corridor"]},
+      {"id": "p-gl", "source": "gate", "target": "lake", "capacity": 120, "delay": 3, "risks": ["main-corridor"]},
+      {"id": "q-wm", "source": "west", "target": "marsh", "capacity": 90, "delay": 5, "risks": ["south-loop"]},
+      {"id": "q-mi", "source": "marsh", "target": "inlet", "capacity": 70, "delay": 5, "risks": ["south-loop"]},
+      {"id": "q-il", "source": "inlet", "target": "lake", "capacity": 100, "delay": 6, "risks": ["south-loop"]},
+      {"id": "d-ws", "source": "west", "target": "spur", "capacity": 200, "delay": 9, "risks": ["far-detour"]},
+      {"id": "d-sk", "source": "spur", "target": "lock", "capacity": 200, "delay": 9, "risks": ["far-detour"]},
+      {"id": "d-kl", "source": "lock", "target": "lake", "capacity": 200, "delay": 9, "risks": ["far-detour"]}
+    ],
+    "demands": [
+      {"id": "ol-p1", "name": "主走廊在途同步", "source": "west", "target": "gate", "tier": "gold", "rate": 40, "limit": 20, "start": 0, "end": 240},
+      {"id": "ol-p3", "name": "闸口出库", "source": "gate", "target": "lake", "tier": "silver", "rate": 30, "limit": 12, "start": 0, "end": 240},
+      {"id": "ol-q1", "name": "南环中继", "source": "west", "target": "inlet", "tier": "silver", "rate": 45, "limit": 16, "start": 0, "end": 240},
+      {"id": "ol-q2", "name": "小湾入库", "source": "inlet", "target": "lake", "tier": "bulk", "rate": 25, "limit": 12, "start": 0, "end": 240},
+      {"id": "ol-rg-a", "name": "石脊短时批传甲", "source": "ridge", "target": "gate", "tier": "bulk", "rate": 55, "limit": 10, "start": 0, "end": 28},
+      {"id": "ol-rg-b", "name": "石脊短时批传乙", "source": "ridge", "target": "gate", "tier": "bulk", "rate": 55, "limit": 10, "start": 46, "end": 75},
+      {"id": "ol-rg-c", "name": "石脊夜间长批传", "source": "ridge", "target": "gate", "tier": "bulk", "rate": 65, "limit": 10, "start": 152, "end": 240}
+    ]
+  },
+  "online_plan": {
+    "name": "夜谷在线业务承载与主走廊检修",
+    "window": {"start": 0, "end": 240},
+    "orders": [
+      {"id": "wo-cross", "name": "主走廊 p-rg 夜间切换停用", "span": "p-rg", "start": 75, "end": 135, "cap": 0}
+    ],
+    "bindings": [
+      {"demand": "ol-p1", "path": ["p-wr", "p-rg"]},
+      {"demand": "ol-p3", "path": ["p-gl"]},
+      {"demand": "ol-q1", "path": ["q-wm", "q-mi"]},
+      {"demand": "ol-q2", "path": ["q-il"]},
+      {"demand": "ol-rg-a", "path": ["p-rg"]},
+      {"demand": "ol-rg-b", "path": ["p-rg"]},
+      {"demand": "ol-rg-c", "path": ["p-rg"]}
+    ]
+  },
+  "transfer": {
+    "id": "night-batch-01",
+    "name": "东仓备份库夜班后台同步",
+    "source": "west",
+    "target": "lake",
+    "volume_mb": 30000,
+    "earliest_start": 28,
+    "latest_finish": 240,
+    "rate_tiers": [20, 40, 60],
+    "max_pause_minutes": 10,
+    "delay_limit_ms": 18,
+    "route_candidates": [
+      {"id": "route-primary", "role": "primary", "path": ["p-wr", "p-rg", "p-gl"]},
+      {"id": "route-backup", "role": "backup", "path": ["q-wm", "q-mi", "q-il"]}
+    ]
+  }
+}

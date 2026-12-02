@@ -132,6 +132,27 @@
         "application",
         "http"
       ]
+    },
+    {
+      "id": "nightshift",
+      "name": "夜班后台传输编排",
+      "paths": [
+        "linkweir/nightshift/schema.py",
+        "linkweir/nightshift/residual.py",
+        "linkweir/nightshift/planner.py",
+        "linkweir/nightshift/render.py",
+        "linkweir/web/static/night.js",
+        "linkweir/web/night.html",
+        "examples/nightshift.json",
+        "tests/test_nightshift.py"
+      ],
+      "responsibility": "把夜班传输总量编成受暂停上限、速率档、时延预算与剩余有向容量约束的分钟级计划，并对照两类排法与核算明细",
+      "owned_facts": "逐分钟余量、路线时延核查、事件网格 DP 排法、否决方案原因与逐段核算",
+      "consumers": [
+        "http",
+        "screen",
+        "evaluation"
+      ]
     }
   ],
   "workflows": [
@@ -364,6 +385,27 @@
         "application",
         "archive",
         "topology"
+      ]
+    },
+    {
+      "id": "nightshift",
+      "name": "夜班后台传输两类排法对照与推荐",
+      "entry": "POST /api/nightshift/plan",
+      "success": "夜谷场景产出 158 分钟/4 段满档排法与 228 分钟/1 段低速排法，推荐与核算明细可复算",
+      "failure": "暂停超上限或路线时延超预算的直觉方案以结构化违规返回；无可行排法时 feasible=false",
+      "verification": "python3 -m linkweir --check=nightshift",
+      "steps": [
+        "校验夜班输入并复用在线业务重放派生逐分钟剩余有向容量",
+        "核查主用/备用与发现路线的端到端时延和速率档窗口",
+        "事件网格 DP 求最早完成与最少连接段排法，构造并复核直觉反例",
+        "输出逐段台账、逐切片合计占用与目标推荐"
+      ],
+      "module_ids": [
+        "nightshift",
+        "http",
+        "routing",
+        "evaluation",
+        "screen"
       ]
     }
   ],

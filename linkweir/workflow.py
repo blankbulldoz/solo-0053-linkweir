@@ -37,6 +37,50 @@ def observe(name, call, vault):
         require(len(call('draft', body)['plan']['orders']) == 3, '已验证草案应保留全部作业')
         body['plan']['orders'][0]['end'] = 121
         call('draft', body, 400)
+    elif name == 'nightshift':
+        ns_doc = call('nightshift/example')
+        transfer = ns_doc['transfer']
+        require(transfer['volume_mb'] == 30000 and transfer['earliest_start'] == 28
+                and transfer['latest_finish'] == 240, '夜班输入总量与时间窗不符')
+        require(transfer['rate_tiers'] == [20, 40, 60]
+                and transfer['max_pause_minutes'] == 10
+                and transfer['delay_limit_ms'] == 18, '夜班速率档/暂停/时延输入不符')
+        report = call('nightshift/plan', ns_doc)
+        require(report['feasible'], '夜谷场景应存在可行编排')
+        burst = report['plans']['burst']
+        spread = report['plans']['spread']
+        require(burst['validation']['ok'] and spread['validation']['ok'], '两类交付排法都必须通过复核')
+        require(burst['id'] == 'burst-few-windows-full-rate' and spread['id'] == 'spread-more-minutes-low-rate',
+                '两类排法应有稳定语义 ID')
+        require(burst['metrics']['completion_min'] == 158 and burst['metrics']['run_count'] == 4,
+                f"满档排法应为 158 分钟/4 段，实际 {burst['metrics']['completion_min']}/{burst['metrics']['run_count']}")
+        require(spread['metrics']['completion_min'] == 228 and spread['metrics']['run_count'] == 1,
+                f"低速排法应为 228 分钟/1 段，实际 {spread['metrics']['completion_min']}/{spread['metrics']['run_count']}")
+        require(burst['metrics']['completion_min'] < spread['metrics']['completion_min'],
+                '满档排法应更早完成')
+        require(spread['metrics']['run_count'] < burst['metrics']['run_count'],
+                '低速铺开排法应更少连接段')
+        require(report['recommendation']['earliest_finish']['plan_id'] == burst['id'], '较早完成推荐应指向满档排法')
+        require(report['recommendation']['fewest_reconnects']['plan_id'] == spread['id'], '较少重开推荐应指向低速排法')
+        codes = {violation['code'] for plan in report['rejected_candidates']
+                 for violation in plan['validation']['violations']}
+        require({'pause_exceeded', 'route_latency'} <= codes, f'直觉反例应覆盖暂停与时延失败，实际 {codes}')
+        gap_failure = next(v for plan in report['rejected_candidates']
+                           for v in plan['validation']['violations'] if v['code'] == 'pause_exceeded')
+        require(gap_failure['pause_minutes'] == 89 and gap_failure['limit_minutes'] == 10,
+                '两个短空档之间的暂停应为 89 分钟并超过 10 分钟上限')
+        delay_route = next(route for route in report['routes'] if not route['delay_ok'])
+        require(delay_route['delay_ms'] == 27 and delay_route['path'] == ['d-ws', 'd-sk', 'd-kl'],
+                '应自动核查出 27ms 的高容量绕行路线')
+        require(report['online_view']['summary']['minutes'].get('blocked') == 60,
+                '维护期间原在线 gold 需求应有 60 个阻断分钟，状态需与夜班同报告查看')
+        for plan_id, rows in report['accounting']['link_slices'].items():
+            require(all(row['combined_peak_mbps'] <= row['cap_mbps']
+                         and row['headroom_after_night_mbps'] >= 0 for row in rows),
+                    f'{plan_id} 逐切片合计占用不得超过线路限额')
+        # 直接调用纯函数，确认 HTTP 之外的 Python 入口与报告可复算。
+        from .nightshift import plan_night_shift
+        require(plan_night_shift(ns_doc)['ruleset'] == report['ruleset'], 'Python 入口应返回同一规约报告')
     elif name in ('sweep', 'route', 'compare', 'impact', 'timeline'):
         if name == 'route':
             body['plan']['bindings'] = [{'demand': 'gold-pulse', 'path': ['fn-a', 'ns', 'se', 'ei']}]
@@ -96,7 +140,8 @@ def observe(name, call, vault):
         raise ValueError(f'未知工作流 {name}')
 
 
-WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline', 'seal', 'evidence', 'verify', 'revision')
+WORKFLOWS = ('import', 'inventory', 'maintenance', 'sweep', 'route', 'compare', 'impact', 'timeline',
+             'seal', 'evidence', 'verify', 'revision', 'nightshift')
 
 
 def check(name):
